@@ -1,0 +1,14 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid transparent; border-radius: var(--radius); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background var(--animation-duration-fast), box-shadow var(--animation-duration-fast); min-height: 2.5rem; padding: 0 1rem; }
+.btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.default { background: var(--primary); color: var(--primary-foreground); }
+.default:hover:not(:disabled) { background: #0f343c; }
+.destructive { background: var(--error); color: var(--error-foreground); }
+.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.outline:hover:not(:disabled) { background: var(--muted); }
+.ghost { background: transparent; color: var(--foreground); }
+.ghost:hover:not(:disabled) { background: var(--muted); }
+.sm { min-height: 2rem; padding: 0 .75rem; font-size: .875rem; }
+.md { }
+.lg { min-height: var(--tap-size); padding: 0 1.25rem; font-size: 1rem; }
+.icon-md { min-height: 2.5rem; width: 2.5rem; padding: 0; }

@@ -1,0 +1,2 @@
+.skeleton { background: linear-gradient(90deg, var(--muted), var(--surface), var(--muted)); background-size: 200% 100%; animation: sh 1.4s infinite; border-radius: var(--radius); min-height: 1rem; }
+@keyframes sh { to { background-position: -200% 0; } }

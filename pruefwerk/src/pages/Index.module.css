@@ -1,0 +1,186 @@
+.seite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.kopfzeile {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.titel {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.untertitel {
+  margin: var(--spacing-1) 0 0;
+  color: var(--muted-foreground);
+}
+
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-4);
+}
+
+.zahl {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-3);
+  min-height: 4.5rem;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zahl:hover {
+  background: var(--surface);
+}
+
+.zahlWert {
+  font-family: var(--font-family-monospace);
+  font-size: 2rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rot {
+  border-left-color: var(--error);
+}
+
+.gelb {
+  border-left-color: var(--accent);
+}
+
+.gruen {
+  border-left-color: var(--success);
+}
+
+.werkzeug {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.suche {
+  position: relative;
+  flex: 1 1 18rem;
+}
+
+.sucheIcon {
+  position: absolute;
+  left: var(--spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.sucheFeld {
+  padding-left: 2.5rem;
+  min-height: var(--tap-size);
+}
+
+.containerWahl {
+  min-width: 13rem;
+  min-height: var(--tap-size);
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.zeile {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: var(--spacing-4);
+  min-height: 4.5rem;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background var(--animation-duration-fast);
+}
+
+.zeile:hover {
+  background: var(--surface);
+}
+
+.zeile:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.haupt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nummer {
+  font-family: var(--font-family-monospace);
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.fotoMarke {
+  color: var(--muted-foreground);
+}
+
+.pfeil {
+  color: var(--muted-foreground);
+}
+
+.leer {
+  padding: var(--spacing-8);
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 900px) {
+  .zeile {
+    grid-template-columns: auto 1fr auto auto;
+  }
+  .meta {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .kennzahlen {
+    grid-template-columns: 1fr;
+  }
+}

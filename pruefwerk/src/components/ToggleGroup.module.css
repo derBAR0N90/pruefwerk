@@ -1,0 +1,5 @@
+.group { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; background: var(--muted); border-radius: var(--radius-md); }
+.item { border: 0; background: transparent; border-radius: var(--radius); padding: 0 1rem; min-height: 2.5rem; font-weight: 600; cursor: pointer; }
+.lg .item { min-height: var(--tap-size); }
+.item[data-state="on"] { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow); }
+.item:focus-visible { outline: none; box-shadow: var(--shadow-focus); }

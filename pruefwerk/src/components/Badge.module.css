@@ -1,0 +1,7 @@
+.badge { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .6rem; border-radius: var(--radius-full); font-size: .8rem; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+.default { background: var(--primary); color: var(--primary-foreground); }
+.outline { border-color: var(--border); background: transparent; }
+.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.destructive { background: var(--error); color: var(--error-foreground); }
+.success { background: var(--success); color: var(--success-foreground); }
+.warning { background: var(--warning); color: var(--warning-foreground); }
