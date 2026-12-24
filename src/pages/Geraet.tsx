@@ -14,6 +14,8 @@ import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 import { formatDatum } from "../helpers/pruefStatus";
+import { naechstePruefung } from "../helpers/naechstePruefung";
+import { Input } from "../components/Input";
 import type { Betriebsmittel, Pruefung } from "../helpers/dbTypes";
 
 const zahl = (v: number | null, einheit: string) =>
@@ -64,6 +66,40 @@ export default function GeraetDetail() {
     },
     onError: (e) =>
       toast.error(e instanceof Error ? e.message : "Foto konnte nicht gespeichert werden."),
+  });
+
+  const [datumEdit, setDatumEdit] = useState<{ id: string; datum: string } | null>(null);
+
+  const datumSpeichern = useMutation({
+    mutationFn: async ({ id, datum }: { id: string; datum: string }) => {
+      await supabase.update("pruefungen", `id=eq.${id}`, { pruefdatum: datum });
+      // Gerät an die (neue) jüngste Prüfung anpassen
+      const liste = (historie.data ?? []).map((p) =>
+        p.id === id ? { ...p, pruefdatum: datum } : p,
+      );
+      const juengste = [...liste].sort((a, b) =>
+        b.pruefdatum.localeCompare(a.pruefdatum),
+      )[0];
+      const g = geraet.data;
+      if (juengste && g) {
+        const bestanden = juengste.ergebnis === "bestanden";
+        await supabase.update("betriebsmittel", `id=eq.${geraetId}`, {
+          letzte_pruefung: juengste.pruefdatum,
+          naechste_pruefung: bestanden
+            ? naechstePruefung(juengste.pruefdatum, g.pruefintervall)
+            : juengste.pruefdatum,
+        });
+      }
+    },
+    onSuccess: () => {
+      setDatumEdit(null);
+      queryClient.invalidateQueries({ queryKey: ["pruefungen", geraetId] });
+      queryClient.invalidateQueries({ queryKey: ["geraet", geraetId] });
+      queryClient.invalidateQueries({ queryKey: ["betriebsmittel"] });
+      toast.success("Prüfdatum geändert");
+    },
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Datum konnte nicht gespeichert werden."),
   });
 
   if (geraet.isLoading)
@@ -187,7 +223,39 @@ export default function GeraetDetail() {
               <tbody>
                 {historie.data.map((p) => (
                   <tr key={p.id}>
-                    <td className={styles.mono}>{formatDatum(p.pruefdatum)}</td>
+                    <td className={styles.mono}>
+                      {datumEdit?.id === p.id ? (
+                        <span style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+                          <Input
+                            type="date"
+                            value={datumEdit.datum}
+                            onChange={(e) => setDatumEdit({ id: p.id, datum: e.target.value })}
+                          />
+                          <Button
+                            size="sm"
+                            disabled={!datumEdit.datum || datumSpeichern.isPending}
+                            onClick={() => datumSpeichern.mutate(datumEdit)}
+                          >
+                            OK
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setDatumEdit(null)}>
+                            ✕
+                          </Button>
+                        </span>
+                      ) : (
+                        <span style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+                          {formatDatum(p.pruefdatum)}
+                          <Button
+                            size="icon-md"
+                            variant="ghost"
+                            aria-label="Prüfdatum ändern"
+                            onClick={() => setDatumEdit({ id: p.id, datum: p.pruefdatum })}
+                          >
+                            <Pencil size={14} />
+                          </Button>
+                        </span>
+                      )}
+                    </td>
                     <td>
                       {p.ergebnis === "bestanden" ? (
                         <span className={styles.gut}>
