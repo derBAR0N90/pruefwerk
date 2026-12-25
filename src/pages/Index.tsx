@@ -1,7 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Camera, ChevronRight, Plus, Printer, Search } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Camera, ChevronRight, Plus, Printer, Search, Trash2 } from "lucide-react";
 import styles from "./Index.module.css";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/Dialog";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Badge } from "../components/Badge";
@@ -20,6 +29,9 @@ import {
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { useContainerListe } from "../helpers/useContainerListe";
 import { pruefStatus } from "../helpers/pruefStatus";
+import { supabase } from "../helpers/supabase";
+import { toast } from "../helpers/toast";
+import type { Betriebsmittel } from "../helpers/dbTypes";
 
 type Ansicht = "alle" | "faellig" | "ohneid";
 
@@ -31,6 +43,26 @@ export default function Uebersicht() {
   const [containerFilter, setContainerFilter] = useState("alle");
   const [ansicht, setAnsicht] = useState<Ansicht>("alle");
   const [neu, setNeu] = useState(false);
+  const [zuLoeschen, setZuLoeschen] = useState<Betriebsmittel | null>(null);
+  const queryClient = useQueryClient();
+
+  // Die Prüfungen des Geräts löscht die Datenbank automatisch mit.
+  const loeschen = useMutation({
+    mutationFn: async (id: string) => {
+      const geloescht = await supabase.remove("betriebsmittel", `id=eq.${id}`);
+      if (geloescht.length === 0)
+        throw new Error("Das Gerät konnte nicht gelöscht werden.");
+    },
+    onSuccess: () => {
+      setZuLoeschen(null);
+      toast.success("Gerät gelöscht");
+    },
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Löschen fehlgeschlagen"),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["betriebsmittel"] });
+    },
+  });
 
   const zaehler = useMemo(() => {
     const z = { ueberfaellig: 0, bald: 0, ok: 0 };
@@ -158,7 +190,12 @@ export default function Uebersicht() {
           <p className={styles.leer}>Keine Geräte gefunden.</p>
         )}
         {gefiltert.map((g) => (
-          <Link key={g.id} to={`/geraet/${g.id}`} className={styles.zeile}>
+          <div key={g.id} style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
+          <Link
+            to={`/geraet/${g.id}`}
+            className={styles.zeile}
+            style={{ flex: 1, minWidth: 0 }}
+          >
             <GeraeteBild
               geraeteart={g.geraeteart}
               hersteller={g.hersteller}
@@ -180,8 +217,58 @@ export default function Uebersicht() {
             <StatusBadge naechste={g.naechste_pruefung} />
             <ChevronRight size={20} className={styles.pfeil} />
           </Link>
+          <Button
+            variant="ghost"
+            size="icon-md"
+            aria-label={`Gerät ${g.etiketten_id} löschen`}
+            title="Gerät löschen"
+            onClick={() => setZuLoeschen(g)}
+          >
+            <Trash2 size={18} />
+          </Button>
+          </div>
         ))}
       </div>
+
+      <Dialog
+        open={!!zuLoeschen}
+        onOpenChange={(offen) => {
+          if (!offen && !loeschen.isPending) setZuLoeschen(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Gerät löschen?</DialogTitle>
+            <DialogDescription>
+              {zuLoeschen &&
+                [zuLoeschen.etiketten_id, zuLoeschen.hersteller, zuLoeschen.geraeteart]
+                  .filter(Boolean)
+                  .join(" · ")}
+              {" – "}
+              Das Gerät und alle seine Prüfungen werden endgültig gelöscht. Das lässt
+              sich nicht rückgängig machen.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={loeschen.isPending}
+              onClick={() => setZuLoeschen(null)}
+            >
+              Abbrechen
+            </Button>
+            <Button
+              variant="destructive"
+              size="lg"
+              disabled={loeschen.isPending}
+              onClick={() => zuLoeschen && loeschen.mutate(zuLoeschen.id)}
+            >
+              {loeschen.isPending ? "Löscht …" : "Endgültig löschen"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <BetriebsmittelForm
         open={neu}
