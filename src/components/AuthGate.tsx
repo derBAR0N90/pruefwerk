@@ -1,12 +1,15 @@
 import { FormEvent, ReactNode, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Boxes, ClipboardCheck, LogOut, Printer, ShieldAlert } from "lucide-react";
+import { ClipboardCheck, LogOut, MapPin, Menu, Printer, ShieldAlert, Users } from "lucide-react";
 import styles from "./AuthGate.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { Skeleton } from "./Skeleton";
 import { supabase } from "../helpers/supabase";
+import { useMenue } from "../helpers/useMenue";
+import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
+import { KundenWahl } from "./KundenWahl";
 import { useSession } from "../helpers/useSession";
 import { toast } from "../helpers/toast";
 
@@ -99,8 +102,37 @@ const Anmeldung = () => {
   );
 };
 
+const navKlasse = ({ isActive }: { isActive: boolean }) =>
+  `${styles.navLink} ${isActive ? styles.aktiv : ""}`;
+
+const Navigation = () => {
+  const kundeId = useAktuelleKundeId();
+  return (
+    <nav className={styles.nav} aria-label="Seiten">
+      <NavLink to="/" end className={navKlasse}>
+        <Users size={20} /> Kunden
+      </NavLink>
+      {kundeId && (
+        <>
+          <KundenWahl kundeId={kundeId} />
+          <NavLink to={`/kunde/${kundeId}`} end className={navKlasse}>
+            <ClipboardCheck size={20} /> Geräte
+          </NavLink>
+          <NavLink to={`/kunde/${kundeId}/orte`} className={navKlasse}>
+            <MapPin size={20} /> Orte
+          </NavLink>
+          <NavLink to={`/kunde/${kundeId}/protokoll`} className={navKlasse}>
+            <Printer size={20} /> Protokolle
+          </NavLink>
+        </>
+      )}
+    </nav>
+  );
+};
+
 export const AuthGate = ({ children }: { children: ReactNode }) => {
   const session = useSession();
+  const menue = useMenue();
   const zulassung = useQuery({
     queryKey: ["zugelassen", session?.email],
     queryFn: () => supabase.istZugelassen(),
@@ -139,34 +171,20 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
   return (
     <div className={styles.rahmen}>
       <header className={styles.kopf}>
-        <Marke />
-        <nav className={styles.nav}>
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${styles.navLink} ${isActive ? styles.aktiv : ""}`
-            }
-          >
-            <ClipboardCheck size={20} /> Geräte
-          </NavLink>
-          <NavLink
-            to="/container"
-            className={({ isActive }) =>
-              `${styles.navLink} ${isActive ? styles.aktiv : ""}`
-            }
-          >
-            <Boxes size={20} /> Container
-          </NavLink>
-          <NavLink
-            to="/protokoll"
-            className={({ isActive }) =>
-              `${styles.navLink} ${isActive ? styles.aktiv : ""}`
-            }
-          >
-            <Printer size={20} /> Protokolle
-          </NavLink>
-        </nav>
+        <Button
+          variant="ghost"
+          size="icon-md"
+          className={styles.burger}
+          aria-label={menue.offen ? "Menü zuklappen" : "Menü aufklappen"}
+          aria-expanded={menue.offen}
+          aria-controls="seitenmenue"
+          onClick={menue.umschalten}
+        >
+          <Menu size={24} />
+        </Button>
+        <Link to="/" className={styles.markeLink}>
+          <Marke />
+        </Link>
         <div className={styles.nutzer}>
           <span className={styles.mail}>{session.email}</span>
           <Button
@@ -182,7 +200,17 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
           </Button>
         </div>
       </header>
-      <main className={styles.inhalt}>{children}</main>
+      <div className={styles.koerper}>
+        {menue.offen && (
+          <>
+            <div className={styles.abdunklung} onClick={menue.schliessen} />
+            <aside id="seitenmenue" className={styles.menue}>
+              <Navigation />
+            </aside>
+          </>
+        )}
+        <main className={styles.inhalt}>{children}</main>
+      </div>
     </div>
   );
 };

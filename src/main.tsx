@@ -6,8 +6,10 @@ import { Toaster } from "sonner";
 import "./base.css";
 import "./global.css";
 import { AuthGate } from "./components/AuthGate";
-import Index from "./pages/Index";
-import Container from "./pages/Container";
+import Kunden from "./pages/Kunden";
+import { KundeRahmen } from "./pages/KundeRahmen";
+import Geraete from "./pages/Geraete";
+import Orte from "./pages/Orte";
 import Geraet from "./pages/Geraet";
 import Pruefung from "./pages/Pruefung";
 import Protokoll from "./pages/Protokoll";
@@ -22,11 +24,14 @@ createRoot(document.getElementById("root")!).render(
       <HashRouter>
         <AuthGate>
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/container" element={<Container />} />
+            <Route path="/" element={<Kunden />} />
+            <Route path="/kunde/:kundeId" element={<KundeRahmen />}>
+              <Route index element={<Geraete />} />
+              <Route path="orte" element={<Orte />} />
+              <Route path="protokoll" element={<Protokoll />} />
+            </Route>
             <Route path="/geraet/:geraetId" element={<Geraet />} />
             <Route path="/pruefung/:geraetId" element={<Pruefung />} />
-            <Route path="/protokoll" element={<Protokoll />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthGate>

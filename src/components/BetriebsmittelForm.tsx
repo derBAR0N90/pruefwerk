@@ -23,34 +23,36 @@ import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
 import { FotoAufnahme } from "./FotoAufnahme";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
-import { useContainerListe } from "../helpers/useContainerListe";
+import { useOrte } from "../helpers/useOrte";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 import type { Betriebsmittel } from "../helpers/dbTypes";
 
 type Props = {
   open: boolean;
+  kundeId: string;
   onOpenChange: (offen: boolean) => void;
   geraet?: Betriebsmittel | null;
   onGespeichert?: (id: string) => void;
 };
 
-const KEIN_CONTAINER = "__keiner";
+const KEIN_ORT = "__keiner";
 
 export const BetriebsmittelForm = ({
   open,
+  kundeId,
   onOpenChange,
   geraet,
   onGespeichert,
 }: Props) => {
   const queryClient = useQueryClient();
-  const container = useContainerListe();
+  const orte = useOrte(kundeId);
   const [etikett, setEtikett] = useState("");
   const [geraeteart, setGeraeteart] = useState("");
   const [hersteller, setHersteller] = useState("");
   const [typ, setTyp] = useState("");
   const [serie, setSerie] = useState("");
   const [klasse, setKlasse] = useState<"1" | "2">("1");
-  const [containerId, setContainerId] = useState(KEIN_CONTAINER);
+  const [ortId, setOrtId] = useState(KEIN_ORT);
   const [intervall, setIntervall] = useState("6");
   const [bemerkung, setBemerkung] = useState("");
   const [foto, setFoto] = useState<Blob | null>(null);
@@ -65,7 +67,7 @@ export const BetriebsmittelForm = ({
     setTyp(geraet?.typenbezeichnung ?? "");
     setSerie(geraet?.seriennummer ?? "");
     setKlasse(geraet?.schutzklasse === 2 ? "2" : "1");
-    setContainerId(geraet?.container_id ?? KEIN_CONTAINER);
+    setOrtId(geraet?.container_id ?? KEIN_ORT);
     setIntervall(String(geraet?.pruefintervall ?? 6));
     setBemerkung(geraet?.bemerkungen ?? "");
     setFoto(null);
@@ -96,13 +98,13 @@ export const BetriebsmittelForm = ({
         typenbezeichnung: typ.trim() || null,
         seriennummer: serie.trim() || null,
         schutzklasse: Number(klasse),
-        container_id: containerId === KEIN_CONTAINER ? null : containerId,
+        container_id: ortId === KEIN_ORT ? null : ortId,
         pruefintervall: Math.max(1, Number(intervall) || 6),
         bemerkungen: bemerkung.trim() || null,
         foto_pfad: fotoPfad,
       };
       if (geraet) await supabase.update("betriebsmittel", `id=eq.${id}`, werte);
-      else await supabase.insert("betriebsmittel", { id, ...werte });
+      else await supabase.insert("betriebsmittel", { id, kunde_id: kundeId, ...werte });
       return id;
     },
     onSuccess: (id) => {
@@ -117,7 +119,7 @@ export const BetriebsmittelForm = ({
       const msg = err instanceof Error ? err.message : "Speichern fehlgeschlagen";
       toast.error(
         /duplicate|unique/i.test(msg)
-          ? "Diese Etiketten-ID gibt es schon."
+          ? "Diese Etiketten-ID gibt es bei diesem Kunden schon."
           : msg,
       );
     },
@@ -209,14 +211,14 @@ export const BetriebsmittelForm = ({
               </label>
             </div>
             <div className={styles.feld}>
-              <span>Container</span>
-              <Select value={containerId} onValueChange={setContainerId}>
+              <span>Ort</span>
+              <Select value={ortId} onValueChange={setOrtId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Container wählen" />
+                  <SelectValue placeholder="Ort wählen" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={KEIN_CONTAINER}>Kein Container</SelectItem>
-                  {container.data?.map((c) => (
+                  <SelectItem value={KEIN_ORT}>Kein Ort</SelectItem>
+                  {orte.data?.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}
                     </SelectItem>

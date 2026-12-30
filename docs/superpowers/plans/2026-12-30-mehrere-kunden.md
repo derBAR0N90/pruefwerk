@@ -19,18 +19,18 @@
 - Alter Link `/geraet/:id`: funktioniert, Kunde wird aus dem Gerät ermittelt.
 
 ### Task 1: Datenbank
-- [ ] `supabase/migrations/20261230120000_mehrere_kunden.sql` samt Übernahme des Bestands
-- [ ] `tests/migration.sh`: lokales Postgres, alter Stand, Migration, Prüfungen von Zuordnung, Eindeutigkeit, Fremdschlüssel, Löschen, Zugriffsrechten
+- [x] `supabase/migrations/20261230120000_mehrere_kunden.sql` samt Übernahme des Bestands
+- [x] `tests/migration.sh`: lokales Postgres, alter Stand, Migration, Prüfungen von Zuordnung, Eindeutigkeit, Fremdschlüssel, Löschen, Zugriffsrechten
 
 ### Task 2: Datenzugriff und Logik
-- [ ] `selectAlle` in `helpers/supabase.tsx`: seitenweise zu 1000
-- [ ] `kundenStatistik(geraete, orte)` → `Map<string, {orte, geraete, ueberfaellig, bald}>`, mit Test
-- [ ] `kopfVomKunden(kunde)` → `{kundenNr, betreiber}`, mit Test
-- [ ] Hooks `useKunden`, `useOrte(kundeId)`, `useBetriebsmittelListe(kundeId)`, `useGeraet(id)`, `useAktuellerKunde`
+- [x] `selectAlle` in `helpers/supabase.tsx`: seitenweise zu 1000
+- [x] `kundenStatistik(geraete, orte)` → `Map<string, {orte, geraete, ueberfaellig, bald}>`, mit Test
+- [x] `kopfVomKunden(kunde)` → `{kundenNr, betreiber}`, mit Test
+- [x] Hooks `useKunden`, `useOrte(kundeId)`, `useBetriebsmittelListe(kundeId)`, `useGeraet(id)`, `useAktuellerKunde`
 
 ### Task 3: Oberfläche
-- [ ] `Kunden.tsx`, `KundeRahmen.tsx`, `Orte.tsx`, `Geraete.tsx`; Kopfleiste mit Kundenwahl
-- [ ] Gerät, Prüfung, Formular und Protokoll auf den Kunden umstellen
+- [x] `Kunden.tsx`, `KundeRahmen.tsx`, `Orte.tsx`, `Geraete.tsx`; Kopfleiste mit Kundenwahl
+- [x] Gerät, Prüfung, Formular und Protokoll auf den Kunden umstellen
 
 ### Task 4: Durchlauf im Browser
-- [ ] Gegen lokales Postgres + PostgREST: anlegen, wechseln, Protokoll, löschen; Bau und Tests grün
+- [x] Gegen lokales Postgres + PostgREST: anlegen, wechseln, Protokoll, löschen; Bau und Tests grün

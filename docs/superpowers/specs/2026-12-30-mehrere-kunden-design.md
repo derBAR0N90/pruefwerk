@@ -24,3 +24,4 @@ Geräte, Prüfungen und Fotos bleiben. Zwei Kunden werden angelegt: Praxis-Räum
 ## Festlegungen beim Bauen
 - Tabelle `containers` und Spalte `container_id` behalten ihren Namen, damit die alte Seite während der Umstellung noch lesen kann.
 - Datenbank-Migration und Veröffentlichung gehören zusammen und erfolgen erst nach Freigabe.
+- Nachtrag vom Nutzer: Seitenauswahl links in einem auf- und zuklappbaren Menü (am Handy als Überblendung).

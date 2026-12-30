@@ -16,7 +16,8 @@ import { useFotoUrl } from "../helpers/useFotoUrl";
 import { formatDatum } from "../helpers/pruefStatus";
 import { naechstePruefung } from "../helpers/naechstePruefung";
 import { Input } from "../components/Input";
-import type { Betriebsmittel, Pruefung } from "../helpers/dbTypes";
+import { useGeraet } from "../helpers/useGeraet";
+import type { Pruefung } from "../helpers/dbTypes";
 
 const zahl = (v: number | null, einheit: string) =>
   v === null || v === undefined
@@ -28,16 +29,7 @@ export default function GeraetDetail() {
   const queryClient = useQueryClient();
   const [bearbeiten, setBearbeiten] = useState(false);
 
-  const geraet = useQuery({
-    queryKey: ["geraet", geraetId],
-    queryFn: async () => {
-      const r = await supabase.select<Betriebsmittel>(
-        "betriebsmittel",
-        `select=*,containers(name)&id=eq.${geraetId}`,
-      );
-      return r[0] ?? null;
-    },
-  });
+  const geraet = useGeraet(geraetId);
 
   const historie = useQuery({
     queryKey: ["pruefungen", geraetId],
@@ -124,7 +116,7 @@ export default function GeraetDetail() {
   return (
     <div className={styles.seite}>
       <title>{`${g.geraeteart ?? "Gerät"} – PrüfWerk`}</title>
-      <Link to="/" className={styles.zurueck}>
+      <Link to={`/kunde/${g.kunde_id}`} className={styles.zurueck}>
         <ArrowLeft size={18} /> Zur Übersicht
       </Link>
 
@@ -133,7 +125,7 @@ export default function GeraetDetail() {
           <div className={styles.nummer}>{g.etiketten_id}</div>
           <h1 className={styles.titel}>{g.geraeteart || "Ohne Bezeichnung"}</h1>
           <div className={styles.badges}>
-            <Badge variant="outline">{g.containers?.name ?? "Kein Container"}</Badge>
+            <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
             <Badge variant="secondary">
               Schutzklasse {g.schutzklasse === 2 ? "II" : "I"}
             </Badge>
@@ -145,7 +137,7 @@ export default function GeraetDetail() {
             <Pencil size={18} /> Bearbeiten
           </Button>
           <Button variant="outline" size="lg" asChild>
-            <Link to={`/protokoll?ids=${g.id}`}>
+            <Link to={`/kunde/${g.kunde_id}/protokoll?ids=${g.id}`}>
               <Printer size={18} /> Protokoll
             </Link>
           </Button>
@@ -283,7 +275,12 @@ export default function GeraetDetail() {
         )}
       </section>
 
-      <BetriebsmittelForm open={bearbeiten} onOpenChange={setBearbeiten} geraet={g} />
+      <BetriebsmittelForm
+        kundeId={g.kunde_id}
+        open={bearbeiten}
+        onOpenChange={setBearbeiten}
+        geraet={g}
+      />
     </div>
   );
 }

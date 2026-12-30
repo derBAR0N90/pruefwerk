@@ -1,3 +1,4 @@
+import { alleSeiten } from "./alleSeiten";
 import type { Session } from "./dbTypes";
 
 // Direkte Anbindung an Supabase über die Web-Schnittstelle (ohne Bibliothek).
@@ -144,6 +145,13 @@ export const supabase = {
 
   select<T>(tabelle: string, abfrage = "select=*"): Promise<T[]> {
     return rest<T>("GET", `${tabelle}?${abfrage}`);
+  },
+
+  /** Wie select, aber ohne die Grenze von 1000 Zeilen. Braucht eine eindeutige Sortierung. */
+  selectAlle<T>(tabelle: string, abfrage: string): Promise<T[]> {
+    return alleSeiten((ab, anzahl) =>
+      rest<T>("GET", `${tabelle}?${abfrage}&limit=${anzahl}&offset=${ab}`),
+    );
   },
 
   insert<T>(tabelle: string, zeile: unknown): Promise<T[]> {

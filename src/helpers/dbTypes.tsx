@@ -5,8 +5,25 @@ export type Session = {
   email: string;
 };
 
-export type Container = {
+export type Kunde = {
   id: string;
+  name: string;
+  kunden_nr: string | null;
+  anschrift: string | null;
+  ansprechpartner: string | null;
+  telefon: string | null;
+  email: string | null;
+  bemerkungen: string | null;
+  archiviert: boolean;
+};
+
+export type OrtTyp = "gebaeude" | "raum" | "container";
+
+/** Ort eines Kunden; die Tabelle heißt aus der ersten Version noch "containers". */
+export type Ort = {
+  id: string;
+  kunde_id: string;
+  typ: OrtTyp;
   name: string;
   etiketten_id: string | null;
   bemerkungen: string | null;
@@ -14,6 +31,7 @@ export type Container = {
 
 export type Betriebsmittel = {
   id: string;
+  kunde_id: string;
   etiketten_id: string;
   hersteller: string | null;
   geraeteart: string | null;

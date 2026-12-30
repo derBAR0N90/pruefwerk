@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Boxes, Pencil, Plus, Printer } from "lucide-react";
-import styles from "./Container.module.css";
+import { Pencil, Plus, Printer } from "lucide-react";
+import styles from "./Orte.module.css";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Textarea } from "../components/Textarea";
@@ -17,16 +17,21 @@ import {
 } from "../components/Dialog";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
-import { useContainerListe } from "../helpers/useContainerListe";
+import { useOrte } from "../helpers/useOrte";
+import { ORT_TYPEN } from "../helpers/ortTypen";
+import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
+import { useKunde } from "./KundeRahmen";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
-import type { Container } from "../helpers/dbTypes";
+import type { Ort, OrtTyp } from "../helpers/dbTypes";
 
-export default function Container() {
-  const container = useContainerListe();
-  const geraete = useBetriebsmittelListe();
+export default function Orte() {
+  const kunde = useKunde();
+  const orte = useOrte(kunde.id);
+  const geraete = useBetriebsmittelListe(kunde.id);
   const queryClient = useQueryClient();
-  const [bearbeiten, setBearbeiten] = useState<Container | "neu" | null>(null);
+  const [bearbeiten, setBearbeiten] = useState<Ort | "neu" | null>(null);
   const [name, setName] = useState("");
+  const [typ, setTyp] = useState<OrtTyp>("container");
   const [etikett, setEtikett] = useState("");
   const [bemerkung, setBemerkung] = useState("");
 
@@ -38,9 +43,11 @@ export default function Container() {
     return m;
   }, [geraete.data]);
 
-  const oeffnen = (c: Container | "neu") => {
+  const oeffnen = (c: Ort | "neu") => {
     setBearbeiten(c);
     setName(c === "neu" ? "" : c.name);
+    // Neuer Ort: die Art vorschlagen, die dieser Kunde schon benutzt
+    setTyp(c === "neu" ? (orte.data?.at(-1)?.typ ?? "raum") : c.typ);
     setEtikett(c === "neu" ? "" : (c.etiketten_id ?? ""));
     setBemerkung(c === "neu" ? "" : (c.bemerkungen ?? ""));
   };
@@ -48,51 +55,57 @@ export default function Container() {
   const speichern = useMutation({
     mutationFn: async () => {
       const werte = {
+        typ,
         name: name.trim(),
         etiketten_id: etikett.trim() || null,
         bemerkungen: bemerkung.trim() || null,
       };
-      if (bearbeiten === "neu") await supabase.insert("containers", werte);
+      if (bearbeiten === "neu") await supabase.insert("containers", { kunde_id: kunde.id, ...werte });
       else if (bearbeiten)
         await supabase.update("containers", `id=eq.${bearbeiten.id}`, werte);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["containers"] });
+      queryClient.invalidateQueries({ queryKey: ["orte"] });
       queryClient.invalidateQueries({ queryKey: ["betriebsmittel"] });
-      toast.success("Container gespeichert");
+      toast.success("Ort gespeichert");
       setBearbeiten(null);
     },
     onError: (err) => {
       const msg = err instanceof Error ? err.message : "Speichern fehlgeschlagen";
-      toast.error(/duplicate|unique/i.test(msg) ? "Diesen Namen gibt es schon." : msg);
+      toast.error(/duplicate|unique/i.test(msg) ? "Diesen Ort gibt es bei diesem Kunden schon." : msg);
     },
   });
 
   return (
     <div className={styles.seite}>
-      <title>Container – PrüfWerk</title>
+      <title>{`Orte ${kunde.name} – PrüfWerk`}</title>
       <div className={styles.kopfzeile}>
         <div>
-          <h1 className={styles.titel}>Container</h1>
+          <h1 className={styles.titel}>Orte</h1>
           <p className={styles.untertitel}>
-            Der Container ist der Lagerort. Platzhalter-Namen kannst du nach dem
-            Scannen des Hilti-Etiketts ersetzen.
+            {kunde.name} · Gebäude, Räume oder Container, in denen Geräte liegen
           </p>
         </div>
         <Button size="lg" onClick={() => oeffnen("neu")}>
-          <Plus size={20} /> Neuer Container
+          <Plus size={20} /> Neuer Ort
         </Button>
       </div>
 
       <div className={styles.raster}>
-        {container.isLoading &&
+        {orte.isLoading &&
           Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} style={{ height: "7rem", borderRadius: "var(--radius-md)" }} />
           ))}
-        {container.data?.map((c) => (
+        {orte.isError && (
+          <p>Die Orte konnten nicht geladen werden: {orte.error.message}</p>
+        )}
+        {orte.data?.length === 0 && <p>Dieser Kunde hat noch keine Orte.</p>}
+        {orte.data?.map((c) => {
+          const { label, Icon } = ORT_TYPEN[c.typ];
+          return (
           <div key={c.id} className={styles.karte}>
             <div className={styles.kartenKopf}>
-              <Boxes size={22} className={styles.icon} />
+              <Icon size={22} className={styles.icon} aria-label={label} />
               <h2 className={styles.name}>{c.name}</h2>
               <Button
                 variant="ghost"
@@ -112,26 +125,42 @@ export default function Container() {
             {c.bemerkungen && <p className={styles.bemerkung}>{c.bemerkungen}</p>}
             {(anzahl.get(c.id) ?? 0) > 0 && (
               <Button variant="outline" asChild>
-                <Link to={`/protokoll?container=${c.id}`}>
+                <Link to={`/kunde/${kunde.id}/protokoll?ort=${c.id}`}>
                   <Printer size={18} /> Protokolle drucken
                 </Link>
               </Button>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <Dialog open={bearbeiten !== null} onOpenChange={(o) => !o && setBearbeiten(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {bearbeiten === "neu" ? "Neuer Container" : "Container bearbeiten"}
+              {bearbeiten === "neu" ? "Neuer Ort" : "Ort bearbeiten"}
             </DialogTitle>
             <DialogDescription>
-              Name und optional die Nummer vom Hilti-Etikett.
+              Name und optional die Nummer vom Etikett.
             </DialogDescription>
           </DialogHeader>
           <div className={styles.form}>
+            <div className={styles.feld}>
+              <span>Art</span>
+              <ToggleGroup
+                type="single"
+                size="lg"
+                value={typ}
+                onValueChange={(v) => v && setTyp(v as OrtTyp)}
+              >
+                {Object.entries(ORT_TYPEN).map(([wert, { label }]) => (
+                  <ToggleGroupItem key={wert} value={wert}>
+                    {label}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
             <label className={styles.feld}>
               <span>Name *</span>
               <Input value={name} onChange={(e) => setName(e.target.value)} />

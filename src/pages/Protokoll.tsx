@@ -19,27 +19,28 @@ import {
 } from "../components/Select";
 import { supabase } from "../helpers/supabase";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
-import { useContainerListe } from "../helpers/useContainerListe";
+import { useOrte } from "../helpers/useOrte";
+import { kopfVomKunden } from "../helpers/kopfVomKunden";
+import { useKunde } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
-import type { Pruefung } from "../helpers/dbTypes";
+import type { Kunde, Pruefung } from "../helpers/dbTypes";
 
 const KOPF_KEY = "pruefwerk.protokollkopf";
-const LEER: ProtokollKopf = {
-  kundenNr: "",
-  auftragNr: "",
-  betreiber: "",
-  pruefgeraet: "",
-  pruefer: "",
-};
 
-function ladeKopf(): ProtokollKopf {
+// Prüfer und Prüfgerät merkt sich der Browser, alles andere gehört zum Kunden.
+function ladeKopf(kunde: Kunde): ProtokollKopf {
+  let gemerkt: Partial<ProtokollKopf> = {};
   try {
-    const raw = localStorage.getItem(KOPF_KEY);
-    if (raw) return { ...LEER, ...JSON.parse(raw) };
+    gemerkt = JSON.parse(localStorage.getItem(KOPF_KEY) ?? "{}");
   } catch {
     /* ohne Speicher einfach leer starten */
   }
-  return LEER;
+  return {
+    ...kopfVomKunden(kunde),
+    auftragNr: "",
+    pruefer: gemerkt.pruefer ?? "",
+    pruefgeraet: gemerkt.pruefgeraet ?? "",
+  };
 }
 
 const PRO_SEITE = 7;
@@ -54,7 +55,7 @@ function seitenAufteilen(
       a.geraet.etiketten_id.localeCompare(b.geraet.etiketten_id),
     )
     .forEach((e) => {
-      const name = e.geraet.containers?.name ?? "Ohne Container";
+      const name = e.geraet.containers?.name ?? "Ohne Ort";
       gruppen.set(name, [...(gruppen.get(name) ?? []), e]);
     });
   const seiten: { standort: string; eintraege: ProtokollEintrag[]; letzte: boolean }[] = [];
@@ -73,38 +74,39 @@ function seitenAufteilen(
 
 export default function Protokoll() {
   const [params] = useSearchParams();
-  const liste = useBetriebsmittelListe();
-  const container = useContainerListe();
+  const kunde = useKunde();
+  const liste = useBetriebsmittelListe(kunde.id);
+  const orte = useOrte(kunde.id);
 
   const vorgabe = (params.get("ids") ?? "").split(",").filter(Boolean);
   const [gewaehlt, setGewaehlt] = useState<string[]>(vorgabe);
   const [vorschau, setVorschau] = useState(vorgabe.length > 0);
   const [suche, setSuche] = useState("");
-  const containerParam = params.get("container");
-  const [containerFilter, setContainerFilter] = useState(containerParam ?? "alle");
+  const ortParam = params.get("ort");
+  const [ortFilter, setOrtFilter] = useState(ortParam ?? "alle");
   const [ansicht, setAnsicht] = useState<"alle" | "faellig">("alle");
-  const [kopf, setKopf] = useState<ProtokollKopf>(ladeKopf);
+  const [kopf, setKopf] = useState<ProtokollKopf>(() => ladeKopf(kunde));
 
-  // Aus der Container-Seite: alle Geräte dieses Containers gleich vorwählen
-  const [containerVorgewaehlt, setContainerVorgewaehlt] = useState(false);
+  // Aus der Orte-Seite: alle Geräte dieses Orts gleich vorwählen
+  const [ortVorgewaehlt, setOrtVorgewaehlt] = useState(false);
   useEffect(() => {
-    if (!containerParam || containerVorgewaehlt || !liste.data) return;
-    setGewaehlt(liste.data.filter((g) => g.container_id === containerParam).map((g) => g.id));
-    setContainerVorgewaehlt(true);
-  }, [containerParam, containerVorgewaehlt, liste.data]);
+    if (!ortParam || ortVorgewaehlt || !liste.data) return;
+    setGewaehlt(liste.data.filter((g) => g.container_id === ortParam).map((g) => g.id));
+    setOrtVorgewaehlt(true);
+  }, [ortParam, ortVorgewaehlt, liste.data]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(KOPF_KEY, JSON.stringify(kopf));
+      localStorage.setItem(KOPF_KEY, JSON.stringify({ pruefer: kopf.pruefer, pruefgeraet: kopf.pruefgeraet }));
     } catch {
       /* egal */
     }
-  }, [kopf]);
+  }, [kopf.pruefer, kopf.pruefgeraet]);
 
   const gefiltert = useMemo(() => {
     const q = suche.trim().toLowerCase();
     return (liste.data ?? []).filter((g) => {
-      if (containerFilter !== "alle" && g.container_id !== containerFilter) return false;
+      if (ortFilter !== "alle" && g.container_id !== ortFilter) return false;
       if (ansicht === "faellig") {
         const t = pruefStatus(g.naechste_pruefung).tone;
         if (t !== "ueberfaellig" && t !== "bald") return false;
@@ -114,7 +116,7 @@ export default function Protokoll() {
         .filter(Boolean)
         .some((t) => String(t).toLowerCase().includes(q));
     });
-  }, [liste.data, suche, containerFilter, ansicht]);
+  }, [liste.data, suche, ortFilter, ansicht]);
 
   const auswahl = useMemo(
     () => (liste.data ?? []).filter((g) => gewaehlt.includes(g.id)),
@@ -165,7 +167,7 @@ export default function Protokoll() {
   if (vorschau) {
     return (
       <div className={styles.vorschau}>
-        <title>Prüfprotokolle – PrüfWerk</title>
+        <title>{`Prüfprotokolle ${kunde.name} – PrüfWerk`}</title>
         <div className={styles.leiste}>
           <Button variant="outline" size="lg" onClick={() => setVorschau(false)}>
             <ArrowLeft size={18} /> Zurück zur Auswahl
@@ -203,13 +205,13 @@ export default function Protokoll() {
 
   return (
     <div className={styles.seite}>
-      <title>Prüfprotokolle – PrüfWerk</title>
+      <title>{`Prüfprotokolle ${kunde.name} – PrüfWerk`}</title>
       <div className={styles.kopfzeile}>
         <div>
           <h1 className={styles.titel}>Prüfprotokolle</h1>
           <p className={styles.untertitel}>
-            Geräte auswählen – es zählt die letzte Prüfung. Bis zu 7 Geräte pro A4-Seite, nach
-            Container getrennt.
+            {kunde.name} · Geräte auswählen – es zählt die letzte Prüfung. Bis zu 7 Geräte pro A4-Seite, nach
+            Orten getrennt.
           </p>
         </div>
       </div>
@@ -269,13 +271,13 @@ export default function Protokoll() {
             className={styles.sucheFeld}
           />
         </div>
-        <Select value={containerFilter} onValueChange={setContainerFilter}>
+        <Select value={ortFilter} onValueChange={setOrtFilter}>
           <SelectTrigger className={styles.containerWahl}>
-            <SelectValue placeholder="Container" />
+            <SelectValue placeholder="Ort" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="alle">Alle Container</SelectItem>
-            {container.data?.map((c) => (
+            <SelectItem value="alle">Alle Orte</SelectItem>
+            {orte.data?.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 {c.name}
               </SelectItem>
@@ -323,7 +325,7 @@ export default function Protokoll() {
       </div>
 
       <div className={styles.fussleiste}>
-        <Link to="/" className={styles.zurueck}>
+        <Link to={`/kunde/${kunde.id}`} className={styles.zurueck}>
           <ArrowLeft size={18} /> Geräte
         </Link>
         <span>

@@ -129,7 +129,7 @@ const ABSCHLUSS: Schritt = {
   tun: [
     "Ergebnis wählen: bestanden oder durchgefallen.",
     "Prüfplakette mit dem nächsten Termin am Gerät anbringen. Bei „durchgefallen“ das Gerät sperren und kennzeichnen.",
-    "„Prüfung abschließen“ drücken und angeben, in welchem Container das Gerät danach liegt.",
+    "„Prüfung abschließen“ drücken und angeben, an welchem Ort das Gerät danach liegt.",
   ],
   tipp: "Richtwert für Baustellen: alle 6 Monate prüfen.",
 };

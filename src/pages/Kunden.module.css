@@ -1,0 +1,55 @@
+.karte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.karte:hover {
+  border-color: var(--primary);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 1.375rem;
+}
+
+.name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Die ganze Karte öffnet den Kunden, die Knöpfe liegen darüber. */
+.name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.klein {
+  margin: 0;
+  color: var(--muted-foreground);
+  white-space: pre-line;
+}
+
+.aktionen {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--spacing-1);
+  align-self: flex-start;
+  margin-top: auto;
+}

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Camera, ChevronRight, Plus, Printer, Search, Trash2 } from "lucide-react";
-import styles from "./Index.module.css";
+import styles from "./Geraete.module.css";
 import {
   Dialog,
   DialogContent,
@@ -27,7 +27,8 @@ import {
   SelectValue,
 } from "../components/Select";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
-import { useContainerListe } from "../helpers/useContainerListe";
+import { useOrte } from "../helpers/useOrte";
+import { useKunde } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
@@ -35,12 +36,13 @@ import type { Betriebsmittel } from "../helpers/dbTypes";
 
 type Ansicht = "alle" | "faellig" | "ohneid";
 
-export default function Uebersicht() {
-  const liste = useBetriebsmittelListe();
-  const container = useContainerListe();
+export default function Geraete() {
+  const kunde = useKunde();
+  const liste = useBetriebsmittelListe(kunde.id);
+  const orte = useOrte(kunde.id);
   const navigate = useNavigate();
   const [suche, setSuche] = useState("");
-  const [containerFilter, setContainerFilter] = useState("alle");
+  const [ortFilter, setOrtFilter] = useState("alle");
   const [ansicht, setAnsicht] = useState<Ansicht>("alle");
   const [neu, setNeu] = useState(false);
   const [zuLoeschen, setZuLoeschen] = useState<Betriebsmittel | null>(null);
@@ -78,7 +80,7 @@ export default function Uebersicht() {
   const gefiltert = useMemo(() => {
     const q = suche.trim().toLowerCase();
     return (liste.data ?? []).filter((g) => {
-      if (containerFilter !== "alle" && g.container_id !== containerFilter)
+      if (ortFilter !== "alle" && g.container_id !== ortFilter)
         return false;
       const tone = pruefStatus(g.naechste_pruefung).tone;
       if (ansicht === "faellig" && tone !== "ueberfaellig" && tone !== "bald")
@@ -90,16 +92,16 @@ export default function Uebersicht() {
         .filter(Boolean)
         .some((t) => String(t).toLowerCase().includes(q));
     });
-  }, [liste.data, suche, containerFilter, ansicht]);
+  }, [liste.data, suche, ortFilter, ansicht]);
 
   return (
     <div className={styles.seite}>
-      <title>Geräte – PrüfWerk</title>
+      <title>{`Geräte ${kunde.name} – PrüfWerk`}</title>
       <div className={styles.kopfzeile}>
         <div>
           <h1 className={styles.titel}>Geräte</h1>
           <p className={styles.untertitel}>
-            {liste.data ? `${liste.data.length} Betriebsmittel` : "Wird geladen …"}
+            {liste.data ? `${kunde.name} · ${liste.data.length} Betriebsmittel` : "Wird geladen …"}
           </p>
         </div>
         <Button size="lg" onClick={() => setNeu(true)}>
@@ -144,22 +146,22 @@ export default function Uebersicht() {
             className={styles.sucheFeld}
           />
         </div>
-        <Select value={containerFilter} onValueChange={setContainerFilter}>
+        <Select value={ortFilter} onValueChange={setOrtFilter}>
           <SelectTrigger className={styles.containerWahl}>
-            <SelectValue placeholder="Container" />
+            <SelectValue placeholder="Ort" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="alle">Alle Container</SelectItem>
-            {container.data?.map((c) => (
+            <SelectItem value="alle">Alle Orte</SelectItem>
+            {orte.data?.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 {c.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {containerFilter !== "alle" && (
+        {ortFilter !== "alle" && (
           <Button variant="outline" size="lg" asChild>
-            <Link to={`/protokoll?container=${containerFilter}`}>
+            <Link to={`/kunde/${kunde.id}/protokoll?ort=${ortFilter}`}>
               <Printer size={18} /> Protokolle drucken
             </Link>
           </Button>
@@ -187,7 +189,7 @@ export default function Uebersicht() {
           </p>
         )}
         {liste.data && gefiltert.length === 0 && (
-          <p className={styles.leer}>Keine Geräte gefunden.</p>
+          <p className={styles.leer}>{liste.data.length === 0 ? "Dieser Kunde hat noch keine Geräte." : "Keine Geräte gefunden."}</p>
         )}
         {gefiltert.map((g) => (
           <div key={g.id} style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
@@ -208,7 +210,7 @@ export default function Uebersicht() {
               </span>
             </div>
             <div className={styles.meta}>
-              <Badge variant="outline">{g.containers?.name ?? "Kein Container"}</Badge>
+              <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
               <Badge variant="secondary">
                 Klasse {g.schutzklasse === 2 ? "II" : "I"}
               </Badge>
@@ -271,6 +273,7 @@ export default function Uebersicht() {
       </Dialog>
 
       <BetriebsmittelForm
+        kundeId={kunde.id}
         open={neu}
         onOpenChange={setNeu}
         onGespeichert={(id) => navigate(`/geraet/${id}`)}

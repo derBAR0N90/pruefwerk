@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import styles from "./Pruefung.module.css";
 import { Button } from "../components/Button";
@@ -31,10 +31,10 @@ import { toast } from "../helpers/toast";
 import { heuteIso } from "../helpers/heuteIso";
 import { naechstePruefung } from "../helpers/naechstePruefung";
 import { formatDatum } from "../helpers/pruefStatus";
-import { useContainerListe } from "../helpers/useContainerListe";
-import type { Betriebsmittel } from "../helpers/dbTypes";
+import { useOrte } from "../helpers/useOrte";
+import { useGeraet } from "../helpers/useGeraet";
 
-const KEIN_CONTAINER = "__keiner";
+const KEIN_ORT = "__keiner";
 const PRUEFER_KEY = "pruefwerk.pruefer";
 
 const zahl = (s: string): number | null => {
@@ -56,18 +56,9 @@ export default function Pruefung() {
   const { geraetId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const container = useContainerListe();
 
-  const geraet = useQuery({
-    queryKey: ["geraet", geraetId],
-    queryFn: async () => {
-      const r = await supabase.select<Betriebsmittel>(
-        "betriebsmittel",
-        `select=*,containers(name)&id=eq.${geraetId}`,
-      );
-      return r[0] ?? null;
-    },
-  });
+  const geraet = useGeraet(geraetId);
+  const orte = useOrte(geraet.data?.kunde_id);
 
   const [aktiv, setAktiv] = useState<SchrittId>("start");
   const [sicht, setSicht] = useState(false);
@@ -82,13 +73,13 @@ export default function Pruefung() {
   const [ergebnis, setErgebnis] = useState<"bestanden" | "durchgefallen">("bestanden");
   const [angefasst, setAngefasst] = useState(false);
   const [abschluss, setAbschluss] = useState(false);
-  const [lagerort, setLagerort] = useState(KEIN_CONTAINER);
+  const [lagerort, setLagerort] = useState(KEIN_ORT);
 
   const g = geraet.data;
   const klasse: 1 | 2 = g?.schutzklasse === 2 ? 2 : 1;
 
   useEffect(() => {
-    if (g) setLagerort(g.container_id ?? KEIN_CONTAINER);
+    if (g) setLagerort(g.container_id ?? KEIN_ORT);
   }, [g?.id]);
 
   const werte = {
@@ -156,7 +147,7 @@ export default function Pruefung() {
         letzte_pruefung: datum,
         naechste_pruefung: bestanden ? naechstePruefung(datum, g.pruefintervall) : datum,
         letztes_ergebnis: ergebnis,
-        container_id: lagerort === KEIN_CONTAINER ? null : lagerort,
+        container_id: lagerort === KEIN_ORT ? null : lagerort,
       });
     },
     onSuccess: () => {
@@ -216,7 +207,7 @@ export default function Pruefung() {
             <h1 className={styles.titel}>{g.geraeteart || "Ohne Bezeichnung"}</h1>
             <div className={styles.badges}>
               <Badge variant="secondary">Schutzklasse {klasse === 1 ? "I" : "II"}</Badge>
-              <Badge variant="outline">{g.containers?.name ?? "Kein Container"}</Badge>
+              <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
               <span className={styles.letzte}>
                 Letzte Prüfung: {formatDatum(g.letzte_pruefung)}
               </span>
@@ -393,17 +384,17 @@ export default function Pruefung() {
           <DialogHeader>
             <DialogTitle>Wo liegt das Gerät jetzt?</DialogTitle>
             <DialogDescription>
-              Wähle den Container, in dem das Gerät nach der Prüfung gelagert wird.
+              Wähle den Ort, an dem das Gerät nach der Prüfung gelagert wird.
             </DialogDescription>
           </DialogHeader>
           <div className={styles.dialogFeld}>
             <Select value={lagerort} onValueChange={setLagerort}>
               <SelectTrigger>
-                <SelectValue placeholder="Container wählen" />
+                <SelectValue placeholder="Ort wählen" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={KEIN_CONTAINER}>Kein Container</SelectItem>
-                {container.data?.map((c) => (
+                <SelectItem value={KEIN_ORT}>Kein Ort</SelectItem>
+                {orte.data?.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.name}
                   </SelectItem>

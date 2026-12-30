@@ -22,7 +22,7 @@ type Props = {
   kopf: ProtokollKopf;
   seite: number;
   seiten: number;
-  /** Unterschrift nur auf der letzten Seite eines Protokolls (je Container) */
+  /** Unterschrift nur auf der letzten Seite eines Protokolls (je Ort) */
   letzteSeite: boolean;
 };
 
@@ -152,7 +152,7 @@ export function Pruefprotokoll({ standort, eintraege, kopf, seite, seiten, letzt
           <strong>{kopf.auftragNr || " "}</strong>
         </div>
         <div>
-          <span>Geräte / Container</span>
+          <span>Geräte / Ort</span>
           <strong>{standort}</strong>
         </div>
       </div>
