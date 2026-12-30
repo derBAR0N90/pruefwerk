@@ -1,10 +1,16 @@
 import ceeBlau from "../assets/cee-blau.webp";
 import drucker from "../assets/drucker.webp";
+import ekg from "../assets/ekg.webp";
 import kabeltrommel from "../assets/kabeltrommel.webp";
+import kartenleser from "../assets/kartenleser.webp";
 import monitor from "../assets/monitor.webp";
 import pc from "../assets/pc.webp";
 import schuko from "../assets/schuko.webp";
 import steckdosenleiste from "../assets/steckdosenleiste.webp";
+import zentrifuge from "../assets/zentrifuge.webp";
+
+/** Weiße Geräte brauchen im Dunkelmodus keine Aufhellung. */
+export const istHellesBild = (bild: string) => [ekg, kartenleser, zentrifuge].includes(bild);
 
 /**
  * Beispielbild für Geräte ohne eigenes Foto; null = gezeichnetes Symbol zeigen.
@@ -13,6 +19,9 @@ import steckdosenleiste from "../assets/steckdosenleiste.webp";
  */
 export function platzhalterBild(gruppe: string, geraeteart: string): string | null {
   if (gruppe === "Drucker") return /etikett/i.test(geraeteart) ? null : drucker;
+  if (gruppe === "Zentrifuge") return zentrifuge;
+  if (gruppe === "EKG") return ekg;
+  if (gruppe === "Kartenlesegerät") return kartenleser;
   if (gruppe === "Bildschirm") return monitor;
   if (gruppe === "Computer") return pc;
   if (gruppe === "Kabeltrommel") return kabeltrommel;

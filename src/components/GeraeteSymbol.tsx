@@ -3,11 +3,14 @@ import {
   BatteryCharging,
   Cable,
   Cog,
+  CreditCard,
   Disc3,
   Drill,
   Flame,
+  HeartPulse,
   Lightbulb,
   Monitor,
+  Orbit,
   PcCase,
   Plug,
   Printer,
@@ -18,7 +21,8 @@ import {
   Zap,
 } from "lucide-react";
 import styles from "./GeraeteSymbol.module.css";
-import { platzhalterBild } from "../helpers/platzhalterBild";
+import { istFreigestellt } from "../helpers/bildKomprimieren";
+import { istHellesBild, platzhalterBild } from "../helpers/platzhalterBild";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 
 type Gruppe = {
@@ -29,6 +33,9 @@ type Gruppe = {
 
 // Reihenfolge zählt: der erste Treffer gewinnt.
 const GRUPPEN: Gruppe[] = [
+  { name: "Zentrifuge", Icon: Orbit, muster: /zentrifuge/i },
+  { name: "EKG", Icon: HeartPulse, muster: /(^|\s)ekg/i },
+  { name: "Kartenlesegerät", Icon: CreditCard, muster: /kartenles/i },
   { name: "Drucker", Icon: Printer, muster: /drucker|printer/i },
   { name: "Bildschirm", Icon: Monitor, muster: /(^|\s)(pc[- ]?)?(monitor|bildschirm)/i },
   { name: "Computer", Icon: PcCase, muster: /(^|\s)pc(\s|$)|computer/i },
@@ -79,7 +86,7 @@ export function GeraeteBild({
       <img
         src={foto.data}
         alt={`Foto von ${geraeteart ?? "Gerät"}`}
-        className={styles.vorschau}
+        className={`${styles.vorschau} ${istFreigestellt(fotoPfad) ? styles.frei : ""}`}
         loading="lazy"
       />
     );
@@ -106,7 +113,7 @@ export function GeraeteSymbol({
       aria-label={name}
     >
       {bild ? (
-        <img src={bild} alt="" className={styles.bild} />
+        <img src={bild} alt="" className={`${styles.bild} ${istHellesBild(bild) ? "" : styles.dunklesBild}`} />
       ) : (
         <Icon size={px} strokeWidth={1.6} />
       )}

@@ -21,6 +21,7 @@ import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { useFotoUrl } from "../helpers/useFotoUrl";
+import { istFreigestellt } from "../helpers/bildKomprimieren";
 import { formatDatum } from "../helpers/pruefStatus";
 import { geraetStand } from "../helpers/geraetStand";
 import { Input } from "../components/Input";
@@ -169,7 +170,7 @@ export default function GeraetDetail() {
           <h2 className={styles.h2}>Foto</h2>
           <div className={styles.fotoFlaeche}>
             {foto.data ? (
-              <img src={foto.data} alt={`Foto von ${g.geraeteart ?? "Gerät"}`} className={styles.foto} />
+              <img src={foto.data} alt={`Foto von ${g.geraeteart ?? "Gerät"}`} className={`${styles.foto} ${istFreigestellt(geraet.data?.foto_pfad) ? styles.frei : ""}`} />
             ) : (
               foto.isLoading ? (
                 <span className={styles.kein}>Foto wird geladen …</span>

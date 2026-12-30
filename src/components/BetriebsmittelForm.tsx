@@ -16,6 +16,7 @@ import { Select } from "./Select";
 import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
 import { CodeScanner } from "./CodeScanner";
 import { FotoAufnahme } from "./FotoAufnahme";
+import { fotoEndung } from "../helpers/bildKomprimieren";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
@@ -87,7 +88,7 @@ export const BetriebsmittelForm = ({
       const id = geraet?.id ?? crypto.randomUUID();
       let fotoPfad = geraet?.foto_pfad ?? null;
       if (foto) {
-        fotoPfad = `${id}/${Date.now()}.jpg`;
+        fotoPfad = `${id}/${Date.now()}.${fotoEndung(foto)}`;
         await supabase.uploadFoto(fotoPfad, foto);
       }
       const werte = {

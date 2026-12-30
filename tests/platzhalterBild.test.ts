@@ -28,6 +28,9 @@ test.each([
   ["PC Bildschirm", "monitor"],
   ["PC Monitor", "monitor"],
   ["USV", null],
+  ["Zentrifuge", "zentrifuge"],
+  ["EKG Tester/Prüfer", "ekg"],
+  ["Kartenlesegerät", "kartenleser"],
 ])("%s → %s", (art, bild) => {
   const url = platzhalterBild(gruppeFuer(art).name, art);
   if (bild === null) expect(url).toBeNull();
