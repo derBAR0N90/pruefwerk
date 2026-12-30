@@ -212,7 +212,12 @@ export function Pruefprotokoll({ kunde, eintraege, alle, kopf, grenzwerte, seite
           <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
           <p className={styles.untertitel}>
             Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und {normenVon(alle)}
-            {kopf.pruefgeraet && ohnePruefgeraet ? ` · Prüfgerät: ${kopf.pruefgeraet}` : ""}
+            {kopf.pruefgeraet && ohnePruefgeraet && (
+              <>
+                <br />
+                Prüfgerät: {kopf.pruefgeraet}
+              </>
+            )}
           </p>
           {kunde && <Kundendaten kunde={kunde} auftragNr={kopf.auftragNr} />}
         </>
