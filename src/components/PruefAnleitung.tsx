@@ -290,7 +290,7 @@ export const PruefAnleitung = ({ schutzklasse, grenzen, aktiv, onWaehle }: Props
         <h2 className={styles.titel}>So wird geprüft</h2>
         <p className={styles.unter}>
           Schutzklasse {schutzklasse === 1 ? "I" : "II"} · nach DGUV Vorschrift 3 und
-          DIN VDE 0701-0702
+          DIN EN 50699 (VDE 0702)
         </p>
       </div>
 

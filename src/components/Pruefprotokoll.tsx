@@ -158,8 +158,8 @@ export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, s
 
       <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
       <p className={styles.untertitel}>
-        Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und DIN VDE
-        0701-0702
+        Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und DIN EN 50699
+        (VDE 0702)
         {kopf.pruefgeraet ? ` · Prüfgerät: ${kopf.pruefgeraet}` : ""}
       </p>
 
@@ -190,7 +190,7 @@ export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, s
           </div>
         )}
         <div className={styles.seitenzahl}>
-          Messungen nach DIN VDE 0701-0702 · Seite {seite}/{seiten}
+          Messungen nach DIN EN 50699 (VDE 0702) · Seite {seite}/{seiten}
         </div>
       </footer>
     </article>
