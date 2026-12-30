@@ -1,0 +1,27 @@
+PrüfWerk auf dem eigenen Webspace
+=================================
+
+Das brauchst du beim Anbieter:
+- PHP 8.1 oder neuer, eine MySQL- oder MariaDB-Datenbank, ein SSL-Zertifikat (https)
+
+Einrichten
+1. In der Verwaltung des Anbieters eine neue Datenbank anlegen und Server, Name,
+   Benutzer und Passwort notieren.
+2. Das SSL-Zertifikat für die Domain einschalten.
+3. Den gesamten Inhalt dieses Ordners in das Hauptverzeichnis der Domain hochladen
+   (auch die Datei ".htaccess", die manche Programme verstecken).
+4. Im Browser https://DEINE-DOMAIN/einrichten.php öffnen und das Formular ausfüllen.
+   Mach das direkt nach dem Hochladen.
+5. In der App anmelden. Unter "Einstellungen" bei "Sicherung" die Datei aus der
+   bisherigen App einspielen.
+
+Neue Version einspielen
+- Alle Dateien erneut hochladen und überschreiben. Die Datei "api/config.php" gehört
+  nicht zum Paket und muss auf dem Webspace bleiben. Vorher eine Sicherung herunterladen.
+
+Passwort vergessen
+- "api/config.php" löschen und einrichten.php noch einmal ausfüllen, mit derselben
+  Datenbank und derselben E-Mail-Adresse. Die Daten bleiben erhalten.
+
+Zweite Person dazunehmen
+- Genauso vorgehen, aber mit der E-Mail-Adresse der zweiten Person.

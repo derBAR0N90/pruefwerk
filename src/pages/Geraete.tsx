@@ -23,7 +23,7 @@ import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { pfad } from "../helpers/pfad";
 import { useAuswahl } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import type { Betriebsmittel } from "../helpers/dbTypes";
 
@@ -48,7 +48,7 @@ export default function Geraete() {
   // Die Prüfungen des Geräts löscht die Datenbank automatisch mit.
   const loeschen = useMutation({
     mutationFn: async (id: string) => {
-      const geloescht = await supabase.remove("betriebsmittel", `id=eq.${id}`);
+      const geloescht = await daten.remove("betriebsmittel", `id=eq.${id}`);
       if (geloescht.length === 0)
         throw new Error("Das Gerät konnte nicht gelöscht werden.");
     },

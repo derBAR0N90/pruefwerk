@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "./supabase";
+import { daten } from "./daten";
 import { Grenzwerte, grenzwerteAus } from "./grenzwerte";
 import { useSession } from "./useSession";
 
@@ -40,7 +40,7 @@ export const useEinstellungen = () => {
     refetchOnMount: "always",
     queryFn: async (): Promise<Einstellungen> => {
       // Die Datenbank liefert nur die eigene Zeile.
-      const [z] = await supabase.select<Zeile>("einstellungen");
+      const [z] = await daten.select<Zeile>("einstellungen");
       const alt = z ? null : ausDemBrowser();
       return {
         pruefer: alt?.pruefer ?? z?.pruefer ?? "",
@@ -53,7 +53,7 @@ export const useEinstellungen = () => {
 };
 
 export const einstellungenSpeichern = (e: Einstellungen) =>
-  supabase.upsert("einstellungen", "nutzer", {
+  daten.einstellungenSpeichern({
     ...e,
     pruefer: e.pruefer || null,
     pruefgeraet: e.pruefgeraet || null,

@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
-import { supabase } from "./supabase";
+import { daten } from "./daten";
 import type { Session } from "./dbTypes";
 
-export const useSession = (): Session | null =>
+export const useSession = (): Pick<Session, "email"> | null =>
   useSyncExternalStore(
-    supabase.subscribe,
-    supabase.getSession,
-    supabase.getSession,
+    daten.subscribe,
+    daten.getSession,
+    daten.getSession,
   );

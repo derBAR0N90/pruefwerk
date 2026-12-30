@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:webspace": "tsc --noEmit && vite build --mode webspace && node server/packen.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -22,6 +23,10 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

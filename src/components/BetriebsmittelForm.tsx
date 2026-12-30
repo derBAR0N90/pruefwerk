@@ -17,7 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
 import { CodeScanner } from "./CodeScanner";
 import { FotoAufnahme } from "./FotoAufnahme";
 import { fotoEndung } from "../helpers/bildKomprimieren";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
 import { useFotoUrl } from "../helpers/useFotoUrl";
@@ -89,7 +89,7 @@ export const BetriebsmittelForm = ({
       let fotoPfad = geraet?.foto_pfad ?? null;
       if (foto) {
         fotoPfad = `${id}/${Date.now()}.${fotoEndung(foto)}`;
-        await supabase.uploadFoto(fotoPfad, foto);
+        await daten.uploadFoto(fotoPfad, foto);
       }
       const werte = {
         etiketten_id: etikett.trim(),
@@ -102,8 +102,8 @@ export const BetriebsmittelForm = ({
         bemerkungen: bemerkung.trim() || null,
         foto_pfad: fotoPfad,
       };
-      if (geraet) await supabase.update("betriebsmittel", `id=eq.${id}`, werte);
-      else await supabase.insert("betriebsmittel", { id, kunde_id: kundeId, ...werte });
+      if (geraet) await daten.update("betriebsmittel", `id=eq.${id}`, werte);
+      else await daten.insert("betriebsmittel", { id, kunde_id: kundeId, ...werte });
       return id;
     },
     onSuccess: (id) => {

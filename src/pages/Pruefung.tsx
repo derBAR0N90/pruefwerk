@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from "../components/Dialog";
 import { Select } from "../components/Select";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { heuteIso } from "../helpers/heuteIso";
 import { naechstePruefung } from "../helpers/naechstePruefung";
@@ -124,7 +124,7 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
     mutationFn: async () => {
       if (!g) return;
       const bestanden = ergebnis === "bestanden";
-      await supabase.insert("pruefungen", {
+      await daten.insert("pruefungen", {
         betriebsmittel_id: g.id,
         etiketten_id: g.etiketten_id,
         geraete_name: g.geraeteart,
@@ -141,7 +141,7 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         bemerkungen: bemerkung.trim() || null,
         grenzwerte,
       });
-      await supabase.update("betriebsmittel", `id=eq.${g.id}`, {
+      await daten.update("betriebsmittel", `id=eq.${g.id}`, {
         letzte_pruefung: datum,
         naechste_pruefung: bestanden ? naechstePruefung(datum, g.pruefintervall) : datum,
         letztes_ergebnis: ergebnis,

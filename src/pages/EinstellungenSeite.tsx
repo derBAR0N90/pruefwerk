@@ -6,7 +6,10 @@ import styles from "./EinstellungenSeite.module.css";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { MitEinstellungen } from "../components/MitEinstellungen";
+import { PasswortBlock } from "../components/PasswortBlock";
+import { SicherungBlock } from "../components/SicherungBlock";
 import { ThemaWahl } from "../components/ThemaWahl";
+import { daten } from "../helpers/daten";
 import { alsOhm, Grenzwerte, grenzwerteFehler, STANDARD_GRENZWERTE } from "../helpers/grenzwerte";
 import { Einstellungen, einstellungenSpeichern } from "../helpers/useEinstellungen";
 import { toast } from "../helpers/toast";
@@ -183,6 +186,8 @@ export default function EinstellungenSeite() {
         <ThemaWahl />
       </section>
       <MitEinstellungen>{(e) => <Formular start={e} />}</MitEinstellungen>
+      <SicherungBlock />
+      {daten.passwortAendern && <PasswortBlock />}
     </div>
   );
 }

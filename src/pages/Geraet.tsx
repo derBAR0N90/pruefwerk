@@ -18,7 +18,7 @@ import { SchutzklasseSymbol } from "../components/SchutzklasseSymbol";
 import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteSymbol } from "../components/GeraeteSymbol";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 import { istFreigestellt } from "../helpers/bildKomprimieren";
@@ -48,7 +48,7 @@ export default function GeraetDetail() {
   const historie = useQuery({
     queryKey: ["pruefungen", geraetId],
     queryFn: () =>
-      supabase.select<Pruefung>(
+      daten.select<Pruefung>(
         "pruefungen",
         `select=*&betriebsmittel_id=eq.${geraetId}&order=pruefdatum.desc,created_at.desc`,
       ),
@@ -63,11 +63,11 @@ export default function GeraetDetail() {
   /** Nach einer Änderung an der Historie: Gerät an die jüngste Prüfung anpassen. */
   const standAktualisieren = async () => {
     if (!geraet.data) return;
-    const [juengste] = await supabase.select<Pruefung>(
+    const [juengste] = await daten.select<Pruefung>(
       "pruefungen",
       `select=pruefdatum,ergebnis&betriebsmittel_id=eq.${geraetId}&order=pruefdatum.desc,created_at.desc&limit=1`,
     );
-    await supabase.update(
+    await daten.update(
       "betriebsmittel",
       `id=eq.${geraetId}`,
       geraetStand(juengste, geraet.data.pruefintervall),
@@ -76,7 +76,7 @@ export default function GeraetDetail() {
 
   const pruefungLoeschen = useMutation({
     mutationFn: async (id: string) => {
-      const geloescht = await supabase.remove("pruefungen", `id=eq.${id}`);
+      const geloescht = await daten.remove("pruefungen", `id=eq.${id}`);
       if (geloescht.length === 0) throw new Error("Die Prüfung konnte nicht gelöscht werden.");
       await standAktualisieren();
     },
@@ -93,7 +93,7 @@ export default function GeraetDetail() {
 
   const datumSpeichern = useMutation({
     mutationFn: async ({ id, datum }: { id: string; datum: string }) => {
-      await supabase.update("pruefungen", `id=eq.${id}`, { pruefdatum: datum });
+      await daten.update("pruefungen", `id=eq.${id}`, { pruefdatum: datum });
       await standAktualisieren();
     },
     onSuccess: () => {

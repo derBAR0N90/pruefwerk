@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../components/Dialog";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
 import { pfad } from "../helpers/pfad";
@@ -72,9 +72,9 @@ export default function Orte() {
         etiketten_id: etikett.trim() || null,
         bemerkungen: bemerkung.trim() || null,
       };
-      if (bearbeiten === "neu") await supabase.insert("containers", { kunde_id: neuFuer, ...werte });
+      if (bearbeiten === "neu") await daten.insert("containers", { kunde_id: neuFuer, ...werte });
       else if (bearbeiten)
-        await supabase.update("containers", `id=eq.${bearbeiten.id}`, werte);
+        await daten.update("containers", `id=eq.${bearbeiten.id}`, werte);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orte"] });

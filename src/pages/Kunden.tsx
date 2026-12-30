@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../components/Dialog";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { useKunden } from "../helpers/useKunden";
 import { useKundenStatistik } from "../helpers/useKundenStatistik";
@@ -34,7 +34,7 @@ export default function Kunden() {
 
   const archivieren = useMutation({
     mutationFn: (k: Kunde) =>
-      supabase.update("kunden", `id=eq.${k.id}`, { archiviert: !k.archiviert }),
+      daten.update("kunden", `id=eq.${k.id}`, { archiviert: !k.archiviert }),
     onSuccess: (_, k) => toast.success(k.archiviert ? "Kunde wieder aktiv" : "Kunde archiviert"),
     onError: (e) => toast.error(e.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["kunden"] }),
@@ -43,7 +43,7 @@ export default function Kunden() {
   // Seine Orte löscht die Datenbank mit; hat der Kunde Geräte, lehnt sie ab.
   const loeschen = useMutation({
     mutationFn: async (k: Kunde) => {
-      const geloescht = await supabase.remove("kunden", `id=eq.${k.id}`);
+      const geloescht = await daten.remove("kunden", `id=eq.${k.id}`);
       if (geloescht.length === 0) throw new Error("Der Kunde konnte nicht gelöscht werden.");
     },
     onSuccess: () => toast.success("Kunde gelöscht"),

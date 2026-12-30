@@ -9,7 +9,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": { "#datenquelle": ["./src/helpers/supabase.tsx"] }
   },
   "include": ["src"]
 }

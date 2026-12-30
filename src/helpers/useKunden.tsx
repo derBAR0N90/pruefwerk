@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "./supabase";
+import { daten } from "./daten";
 import type { Kunde } from "./dbTypes";
 
 export const useKunden = () =>
   useQuery({
     queryKey: ["kunden"],
-    queryFn: () => supabase.selectAlle<Kunde>("kunden", "select=*&order=name.asc,id.asc"),
+    queryFn: () => daten.selectAlle<Kunde>("kunden", "select=*&order=name.asc,id.asc"),
   });

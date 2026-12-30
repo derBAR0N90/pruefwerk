@@ -1,4 +1,5 @@
 import { alleSeiten } from "./alleSeiten";
+import type { Datenquelle } from "./daten";
 import type { Session } from "./dbTypes";
 
 // Direkte Anbindung an Supabase über die Web-Schnittstelle (ohne Bibliothek).
@@ -111,7 +112,7 @@ async function rest<T>(
   return text ? (JSON.parse(text) as T[]) : [];
 }
 
-export const supabase = {
+export const daten: Datenquelle = {
   getSession: (): Session | null => session,
 
   subscribe: (listener: () => void) => {
@@ -158,12 +159,11 @@ export const supabase = {
     return rest<T>("POST", tabelle, zeile);
   },
 
-  /** Legt die Zeile an oder ändert sie, wenn es sie (gleicher Wert in `spalte`) schon gibt. */
-  upsert<T>(tabelle: string, spalte: string, zeile: unknown): Promise<T[]> {
-    return rest<T>("POST", `${tabelle}?on_conflict=${spalte}`, zeile, {
+  /** Jeder hat genau eine Zeile: anlegen oder überschreiben. */
+  einstellungenSpeichern: (zeile) =>
+    rest("POST", "einstellungen?on_conflict=nutzer", zeile, {
       Prefer: "return=representation,resolution=merge-duplicates",
-    });
-  },
+    }),
 
   update<T>(tabelle: string, filter: string, werte: unknown): Promise<T[]> {
     return rest<T>("PATCH", `${tabelle}?${filter}`, werte);

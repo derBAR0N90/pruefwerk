@@ -7,7 +7,7 @@ import styles from "./AuthGate.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { Skeleton } from "./Skeleton";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { pfad } from "../helpers/pfad";
 import { useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
@@ -38,13 +38,13 @@ const Anmeldung = () => {
     setHinweis(null);
     try {
       if (neu) {
-        const mailNoetig = await supabase.signUp(email.trim(), passwort);
+        const mailNoetig = await daten.signUp!(email.trim(), passwort);
         if (mailNoetig)
           setHinweis(
             "Fast geschafft: Wir haben dir eine Mail geschickt. Bitte den Link darin anklicken und danach hier anmelden.",
           );
       } else {
-        await supabase.signIn(email.trim(), passwort);
+        await daten.signIn(email.trim(), passwort);
       }
     } catch (err) {
       setFehler(err instanceof Error ? err.message : "Das hat nicht geklappt.");
@@ -89,17 +89,19 @@ const Anmeldung = () => {
         <Button type="submit" size="lg" disabled={laeuft}>
           {laeuft ? "Einen Moment …" : neu ? "Konto anlegen" : "Anmelden"}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => {
-            setNeu(!neu);
-            setFehler(null);
-            setHinweis(null);
-          }}
-        >
-          {neu ? "Ich habe schon ein Konto" : "Zum ersten Mal hier? Konto anlegen"}
-        </Button>
+        {daten.signUp && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setNeu(!neu);
+              setFehler(null);
+              setHinweis(null);
+            }}
+          >
+            {neu ? "Ich habe schon ein Konto" : "Zum ersten Mal hier? Konto anlegen"}
+          </Button>
+        )}
       </form>
     </div>
   );
@@ -138,7 +140,7 @@ const Navigation = ({ kundeId }: { kundeId: string | undefined }) => {
           aria-label="Abmelden"
           title="Abmelden"
           onClick={() => {
-            supabase.signOut();
+            daten.signOut();
             toast("Abgemeldet");
           }}
         >
@@ -155,7 +157,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
   const kundeId = useAktuelleKundeId();
   const zulassung = useQuery({
     queryKey: ["zugelassen", session?.email],
-    queryFn: () => supabase.istZugelassen(),
+    queryFn: () => daten.istZugelassen(),
     enabled: !!session,
     staleTime: 5 * 60 * 1000,
     retry: false,
@@ -170,6 +172,18 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
       </div>
     );
 
+  if (zulassung.isError)
+    return (
+      <div className={styles.loginSeite}>
+        <div className={styles.loginKarte} role="alert">
+          <Marke />
+          <h1 className={styles.loginTitel}>Gerade nicht erreichbar</h1>
+          <p className={styles.loginText}>{zulassung.error.message}</p>
+          <Button onClick={() => zulassung.refetch()}>Noch einmal versuchen</Button>
+        </div>
+      </div>
+    );
+
   if (!zulassung.data)
     return (
       <div className={styles.loginSeite}>
@@ -181,7 +195,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
             Das Konto <strong>{session.email}</strong> hat noch keinen Zugriff.
             Bitte lass die Adresse in die Zugriffsliste eintragen.
           </p>
-          <Button variant="outline" onClick={() => supabase.signOut()}>
+          <Button variant="outline" onClick={() => daten.signOut()}>
             Abmelden
           </Button>
         </div>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "./supabase";
+import { daten } from "./daten";
 import { kundenStatistik } from "./kundenStatistik";
 import type { Betriebsmittel, Ort } from "./dbTypes";
 
@@ -9,11 +9,11 @@ export const useKundenStatistik = () =>
     queryKey: ["betriebsmittel", "statistik"],
     queryFn: async () => {
       const [geraete, orte] = await Promise.all([
-        supabase.selectAlle<Pick<Betriebsmittel, "kunde_id" | "naechste_pruefung">>(
+        daten.selectAlle<Pick<Betriebsmittel, "kunde_id" | "naechste_pruefung">>(
           "betriebsmittel",
           "select=kunde_id,naechste_pruefung&order=id.asc",
         ),
-        supabase.selectAlle<Pick<Ort, "kunde_id">>("containers", "select=kunde_id&order=id.asc"),
+        daten.selectAlle<Pick<Ort, "kunde_id">>("containers", "select=kunde_id&order=id.asc"),
       ]);
       return kundenStatistik(geraete, orte);
     },

@@ -12,7 +12,7 @@ import {
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { Textarea } from "./Textarea";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import type { Kunde } from "../helpers/dbTypes";
 
@@ -58,8 +58,8 @@ export const KundeForm = ({ kunde, onSchliessen, onAngelegt }: Props) => {
       );
       const [gespeichert] =
         kunde === "neu"
-          ? await supabase.insert<Kunde>("kunden", zeile)
-          : await supabase.update<Kunde>("kunden", `id=eq.${kunde!.id}`, zeile);
+          ? await daten.insert<Kunde>("kunden", zeile)
+          : await daten.update<Kunde>("kunden", `id=eq.${kunde!.id}`, zeile);
       if (!gespeichert) throw new Error("Der Kunde konnte nicht gespeichert werden.");
       return gespeichert.id;
     },

@@ -11,7 +11,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { Pruefprotokoll, ProtokollKopf } from "../components/Pruefprotokoll";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
 import { OrtFilter } from "../components/OrtFilter";
-import { supabase } from "../helpers/supabase";
+import { daten } from "../helpers/daten";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { useKunden } from "../helpers/useKunden";
 import { inPaketen } from "../helpers/inPaketen";
@@ -121,7 +121,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
     gcTime: 0,
     queryFn: async () => {
       const alle = await inPaketen(gewaehlt, 50, (ids) =>
-        supabase.selectAlle<Pruefung>(
+        daten.selectAlle<Pruefung>(
           "pruefungen",
           `select=*&betriebsmittel_id=in.(${ids.join(",")})&order=pruefdatum.desc,created_at.desc,id.asc`,
         ),

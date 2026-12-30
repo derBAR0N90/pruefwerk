@@ -2,7 +2,7 @@
 .blatt {
   /* Eigene Schriften: Das gedruckte Protokoll hängt nicht am Aussehen der App. */
   --font-family-base: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-family-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-family-display: 'Bricolage Grotesque Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --font-family-monospace: 'IBM Plex Mono', ui-monospace, monospace;
   position: relative;
   width: 210mm;
@@ -326,7 +326,7 @@
   .blatt {
   /* Eigene Schriften: Das gedruckte Protokoll hängt nicht am Aussehen der App. */
   --font-family-base: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-family-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-family-display: 'Bricolage Grotesque Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --font-family-monospace: 'IBM Plex Mono', ui-monospace, monospace;
     width: 190mm;
     height: 276mm;
