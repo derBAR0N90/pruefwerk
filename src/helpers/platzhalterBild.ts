@@ -6,6 +6,7 @@ import hobelBosch from "../assets/hobel-bosch.webp";
 import hobelMakita from "../assets/hobel-makita.webp";
 import kabeltrommel from "../assets/kabeltrommel.webp";
 import kartenleser from "../assets/kartenleser.webp";
+import ladegeraetHilti from "../assets/ladegeraet-hilti.webp";
 import ladegeraetMakita from "../assets/ladegeraet-makita.webp";
 import ladegeraetMilwaukee from "../assets/ladegeraet-milwaukee.webp";
 import monitor from "../assets/monitor.webp";
@@ -19,7 +20,7 @@ import winkelschleifer from "../assets/winkelschleifer.webp";
 import zentrifuge from "../assets/zentrifuge.webp";
 
 /** Weiße und kräftig farbige Geräte brauchen im Dunkelmodus keine Aufhellung. */
-const HELLE = [ekg, hobelBosch, hobelMakita, kartenleser, ladegeraetMilwaukee, winkelschleifer, zentrifuge];
+const HELLE = [ekg, hobelBosch, hobelMakita, kartenleser, ladegeraetHilti, ladegeraetMilwaukee, winkelschleifer, zentrifuge];
 export const istHellesBild = (bild: string) => HELLE.includes(bild);
 
 /**
@@ -47,9 +48,11 @@ export function platzhalterBild(
   if (gruppe === "Computer") return pc;
   if (gruppe === "Kabeltrommel") return kabeltrommel;
   // Werkzeuge und Ladegeräte nur bei passender Marke: Farbe und Schriftzug wären sonst falsch.
-  const marke = /bosch|makita|milwaukee/i.exec(`${geraeteart} ${hersteller}`)?.[0].toLowerCase();
-  if (gruppe === "Ladegerät")
+  const marke = /bosch|hilti|makita|milwaukee/i.exec(`${geraeteart} ${hersteller}`)?.[0].toLowerCase();
+  if (gruppe === "Ladegerät") {
+    if (marke === "hilti") return ladegeraetHilti;
     return marke === "milwaukee" ? ladegeraetMilwaukee : marke === "makita" ? ladegeraetMakita : null;
+  }
   if (gruppe === "Winkelschleifer") return marke === "bosch" ? winkelschleifer : null;
   if (/bohrhammer/i.test(geraeteart)) return marke === "bosch" ? bohrhammer : null;
   if (/(^|\s)hobel/i.test(geraeteart))

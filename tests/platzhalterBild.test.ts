@@ -46,7 +46,8 @@ test("Telefon: Tischgerät oder schnurlos je nach Hersteller", () => {
 test.each([
   ["Ladegerät", "Milwaukee", "ladegeraet-milwaukee"],
   ["Ladegerät", "Makita", "ladegeraet-makita"],
-  ["Ladegerät", "Hilti", null],
+  ["Ladegerät", "Hilti", "ladegeraet-hilti"],
+  ["Ladegerät", "Bosch", null],
   ["Hobel", "Bosch", "hobel-bosch"],
   ["Hobel", "Makita", "hobel-makita"],
   ["Dickenhobel", "Holzstar", null],
