@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   BatteryCharging,
+  BatteryFull,
   Cable,
   Cog,
   CreditCard,
@@ -11,6 +12,7 @@ import {
   Lightbulb,
   Monitor,
   Orbit,
+  Phone,
   PcCase,
   Plug,
   Printer,
@@ -37,6 +39,8 @@ const GRUPPEN: Gruppe[] = [
   { name: "EKG", Icon: HeartPulse, muster: /(^|\s)ekg/i },
   { name: "Kartenlesegerät", Icon: CreditCard, muster: /kartenles/i },
   { name: "Drucker", Icon: Printer, muster: /drucker|printer/i },
+  { name: "Telefon", Icon: Phone, muster: /telefon/i },
+  { name: "USV", Icon: BatteryFull, muster: /(^|\s)usv(\s|$)/i },
   { name: "Bildschirm", Icon: Monitor, muster: /(^|\s)(pc[- ]?)?(monitor|bildschirm)/i },
   { name: "Computer", Icon: PcCase, muster: /(^|\s)pc(\s|$)|computer/i },
   { name: "Ladegerät", Icon: BatteryCharging, muster: /ladeger|akku/i },
@@ -104,7 +108,7 @@ export function GeraeteSymbol({
   groesse?: "klein" | "gross";
 }) {
   const { Icon, name } = gruppeFuer(`${geraeteart ?? ""} ${hersteller ?? ""}`);
-  const bild = platzhalterBild(name, geraeteart ?? "");
+  const bild = platzhalterBild(name, geraeteart ?? "", hersteller ?? "");
   const px = groesse === "gross" ? 72 : 22;
   return (
     <div

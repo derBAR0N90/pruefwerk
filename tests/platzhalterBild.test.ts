@@ -27,7 +27,8 @@ test.each([
   ["PC", "pc"],
   ["PC Bildschirm", "monitor"],
   ["PC Monitor", "monitor"],
-  ["USV", null],
+  ["USV", "usv"],
+  ["Telefon", "telefon."],
   ["Zentrifuge", "zentrifuge"],
   ["EKG Tester/Prüfer", "ekg"],
   ["Kartenlesegerät", "kartenleser"],
@@ -35,4 +36,9 @@ test.each([
   const url = platzhalterBild(gruppeFuer(art).name, art);
   if (bild === null) expect(url).toBeNull();
   else expect(url).toContain(bild);
+});
+
+test("Telefon: Tischgerät oder schnurlos je nach Hersteller", () => {
+  expect(platzhalterBild("Telefon", "Telefon", "Auerswald")).toMatch(/telefon\.webp/);
+  expect(platzhalterBild("Telefon", "Telefon", "Siemens")).toMatch(/telefon-schnurlos\.webp/);
 });
