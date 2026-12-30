@@ -13,6 +13,7 @@ import Geraete from "./pages/Geraete";
 import Orte from "./pages/Orte";
 import Geraet from "./pages/Geraet";
 import EinstellungenSeite from "./pages/EinstellungenSeite";
+import Hilfe from "./pages/Hilfe";
 import Pruefung from "./pages/Pruefung";
 import Protokoll from "./pages/Protokoll";
 
@@ -44,6 +45,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/protokoll" element={<Protokoll />} />
             </Route>
             <Route path="/einstellungen" element={<EinstellungenSeite />} />
+            <Route path="/hilfe" element={<Hilfe />} />
             <Route path="/geraet/:geraetId" element={<Geraet />} />
             <Route path="/pruefung/:geraetId" element={<Pruefung />} />
             <Route path="*" element={<Navigate to="/" replace />} />

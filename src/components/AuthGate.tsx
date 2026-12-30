@@ -1,7 +1,8 @@
 import { FormEvent, ReactNode, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardCheck, LogOut, MapPin, Menu, Printer, Settings, ShieldAlert, Users } from "lucide-react";
+import { ClipboardCheck, CircleHelp,
+  LogOut, MapPin, Menu, Printer, Settings, ShieldAlert, Users } from "lucide-react";
 import styles from "./AuthGate.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -124,6 +125,9 @@ const Navigation = ({ kundeId }: { kundeId: string | undefined }) => {
         <Printer size={20} /> Protokolle
       </NavLink>
       <div className={styles.unten}>
+        <NavLink to="/hilfe" className={(z) => `${navKlasse(z)} ${styles.hilfe}`}>
+          <CircleHelp size={20} /> Hilfe
+        </NavLink>
         <NavLink to="/einstellungen" className={navKlasse}>
           <Settings size={20} /> Einstellungen
         </NavLink>

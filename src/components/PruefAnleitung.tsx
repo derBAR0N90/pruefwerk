@@ -69,7 +69,7 @@ const ISO1: Schritt = {
     "Messung starten und warten, bis der Wert steht.",
     "Wert eintragen. Zeigt das Prüfgerät „über Messbereich“, die Taste „> 200 MΩ“ drücken.",
   ],
-  grenze: (g) => `Schutzklasse I: ≥ ${komma(g.iso)} MΩ. Mit Heizelementen (über 3,5 kW): ≥ 0,3 MΩ.`,
+  grenze: (g) => `Schutzklasse I: ≥ ${komma(g.iso)} MΩ. Geräte mit Heizelementen: ≥ 0,3 MΩ.`,
   tipp: "Ein niedriger Wert bei feuchtem Gerät kann am Wetter liegen – trocknen lassen und neu messen.",
 };
 
@@ -134,7 +134,7 @@ const ABSCHLUSS: Schritt = {
     "Prüfplakette mit dem nächsten Termin am Gerät anbringen. Bei „durchgefallen“ das Gerät sperren und kennzeichnen.",
     "„Prüfung abschließen“ drücken und angeben, an welchem Ort das Gerät danach liegt.",
   ],
-  tipp: "Richtwert für Baustellen: alle 6 Monate prüfen.",
+  tipp: "Richtwert: alle 6 Monate prüfen, auf Baustellen alle 3 Monate.",
 };
 
 export function schritteFuer(klasse: 1 | 2): Schritt[] {
@@ -183,7 +183,7 @@ const Messgeraet = ({ beschriftung }: { beschriftung: string }) => (
   </g>
 );
 
-const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }) => {
+export const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }) => {
   return (
     <svg viewBox="0 0 160 100" className={styles.skizze} role="img" aria-hidden="true">
       {art === "start" && (

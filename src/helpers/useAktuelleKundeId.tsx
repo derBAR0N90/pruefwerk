@@ -12,13 +12,13 @@ function gemerkt(): string | undefined {
 }
 
 /**
- * Der gewählte Kunde; undefined = alle Kunden. Er steht in der Adresse. Geräte-, Prüfungs-
- * und Einstellungsseite ändern die Auswahl nicht, dort gilt die zuletzt gemerkte weiter.
+ * Der gewählte Kunde; undefined = alle Kunden. Er steht in der Adresse. Geräte-, Prüfungs-,
+ * Einstellungs- und Hilfeseite ändern die Auswahl nicht, dort gilt die zuletzt gemerkte weiter.
  */
 export const useAktuelleKundeId = (): string | undefined => {
   const { pathname } = useLocation();
   const inAdresse = useMatch("/kunde/:kundeId/*")?.params.kundeId;
-  const neutral = /^\/(geraet|pruefung|einstellungen)(\/|$)/.test(pathname);
+  const neutral = /^\/(geraet|pruefung|einstellungen|hilfe)(\/|$)/.test(pathname);
   const kundeId = neutral ? gemerkt() : inAdresse;
 
   useEffect(() => {

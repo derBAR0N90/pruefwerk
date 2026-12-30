@@ -79,6 +79,10 @@
   font-weight: 600;
 }
 
+.hilfe {
+  grid-column: 1 / -1;
+}
+
 .unten .abmelden {
   width: var(--tap-size);
   min-height: var(--tap-size);
