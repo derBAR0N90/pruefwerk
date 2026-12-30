@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Printer, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Printer, Search, Trash2 } from "lucide-react";
 import styles from "./Geraete.module.css";
 import {
   Dialog,
@@ -18,16 +18,21 @@ import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteBild } from "../components/GeraeteSymbol";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
+import { Select } from "../components/Select";
 import { OrtFilter } from "../components/OrtFilter";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { pfad } from "../helpers/pfad";
 import { useAuswahl } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
+import { sortieren, Sortierung, Spalte, SPALTEN } from "../helpers/sortierung";
 import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import type { Betriebsmittel } from "../helpers/dbTypes";
 
 type Ansicht = "alle" | "faellig" | "ohneid";
+
+// Bleibt beim Wechsel zu einem Gerät und zurück erhalten, bis die App neu geladen wird.
+let gemerkt: Sortierung = { spalte: "pruefung", ab: false };
 
 export default function Geraete() {
   const { kunde, kunden } = useAuswahl();
@@ -41,6 +46,7 @@ export default function Geraete() {
   const [suche, setSuche] = useState("");
   const [ortFilter, setOrtFilter] = useState("alle");
   const [ansicht, setAnsicht] = useState<Ansicht>("alle");
+  const [gewaehlteSortierung, setGewaehlteSortierung] = useState(gemerkt);
   const [neu, setNeu] = useState(false);
   const [zuLoeschen, setZuLoeschen] = useState<Betriebsmittel | null>(null);
   const queryClient = useQueryClient();
@@ -90,6 +96,36 @@ export default function Geraete() {
         .some((t) => String(t).toLowerCase().includes(q));
     });
   }, [sichtbar, kundenName, kunde, suche, ortFilter, ansicht]);
+
+  // Mit gewähltem Kunden gibt es die Spalte "Kunde" nicht.
+  const { spalte, ab } =
+    kunde && gewaehlteSortierung.spalte === "kunde"
+      ? { spalte: "pruefung" as const, ab: false }
+      : gewaehlteSortierung;
+  const sortiert = useMemo(
+    () => sortieren(gefiltert, { spalte, ab }, kundenName),
+    [gefiltert, spalte, ab, kundenName],
+  );
+  const sortiere = (s: Sortierung) => {
+    gemerkt = s;
+    setGewaehlteSortierung(s);
+  };
+  const richtung = ab ? "absteigend" : "aufsteigend";
+  const Pfeil = ab ? ArrowDown : ArrowUp;
+  const kopf = (s: Spalte) => {
+    const aktiv = s === spalte;
+    const Zeichen = aktiv ? Pfeil : ArrowUpDown;
+    return (
+      <button
+        type="button"
+        className={`${styles.spaltenKopf} ${aktiv ? styles.sortiert : ""}`}
+        aria-label={`Nach ${SPALTEN[s]} sortieren${aktiv ? `, jetzt ${richtung}` : ""}`}
+        onClick={() => sortiere({ spalte: s, ab: aktiv && !ab })}
+      >
+        {SPALTEN[s]} <Zeichen size={15} aria-hidden />
+      </button>
+    );
+  };
 
   return (
     <div className={styles.seite}>
@@ -183,15 +219,44 @@ export default function Geraete() {
           <p className={styles.leer}>{sichtbar.length === 0 ? "Noch keine Geräte angelegt." : "Keine Geräte gefunden."}</p>
         )}
         {gefiltert.length > 0 && (
-          <div className={styles.spalten} aria-hidden="true">
-            <span />
-            <span>Gerät</span>
-            <span>{kunde ? "Ort" : "Ort und Kunde"}</span>
-            <span>Etikett</span>
-            <span>Nächste Prüfung</span>
-          </div>
+          <>
+            <div className={styles.spalten}>
+              <span />
+              <span>{kopf("geraet")}</span>
+              <span>
+                {kopf("ort")}
+                {!kunde && kopf("kunde")}
+              </span>
+              <span>{kopf("etikett")}</span>
+              <span>{kopf("pruefung")}</span>
+            </div>
+            <div className={styles.sortierwahl}>
+              <Select
+                aria-label="Sortieren nach"
+                value={spalte}
+                onValueChange={(s) => sortiere({ spalte: s as Spalte, ab: false })}
+              >
+                {(Object.keys(SPALTEN) as Spalte[])
+                  .filter((s) => s !== "kunde" || !kunde)
+                  .map((s) => (
+                    <option key={s} value={s}>
+                      Sortiert nach: {SPALTEN[s]}
+                    </option>
+                  ))}
+              </Select>
+              <Button
+                variant="outline"
+                size="icon-md"
+                aria-label={`Reihenfolge umkehren, jetzt ${richtung}`}
+                title={`Jetzt ${richtung}`}
+                onClick={() => sortiere({ spalte, ab: !ab })}
+              >
+                <Pfeil size={18} />
+              </Button>
+            </div>
+          </>
         )}
-        {gefiltert.map((g) => (
+        {sortiert.map((g) => (
           <div key={g.id} className={styles.reihe}>
             <Link to={`/geraet/${g.id}`} className={styles.zeile}>
               <GeraeteBild

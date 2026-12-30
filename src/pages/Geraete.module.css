@@ -127,6 +127,52 @@
   font-size: 0.875rem;
 }
 
+.spaltenKopf {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-height: 2rem;
+  margin-left: calc(-1 * var(--spacing-2));
+  padding: 0 var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.spaltenKopf + .spaltenKopf {
+  margin-left: 0;
+}
+
+.spaltenKopf svg {
+  opacity: 0.55;
+}
+
+.spaltenKopf:hover {
+  background: var(--muted);
+}
+
+.spaltenKopf:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.sortiert {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.sortiert svg {
+  opacity: 1;
+}
+
+.sortierwahl {
+  display: none;
+}
+
 .reihe {
   display: flex;
   align-items: center;
@@ -210,6 +256,24 @@
 @container (max-width: 800px) {
   .spalten {
     display: none;
+  }
+  .sortierwahl {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) var(--spacing-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .sortierwahl > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .sortierwahl select,
+  .sortierwahl button {
+    min-height: var(--tap-size);
+  }
+  .sortierwahl button {
+    min-width: var(--tap-size);
   }
   .zeile {
     grid-template-columns: 3rem auto minmax(0, 1fr);
