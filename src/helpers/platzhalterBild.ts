@@ -1,8 +1,13 @@
+import bohrhammer from "../assets/bohrhammer.webp";
 import ceeBlau from "../assets/cee-blau.webp";
 import drucker from "../assets/drucker.webp";
 import ekg from "../assets/ekg.webp";
+import hobelBosch from "../assets/hobel-bosch.webp";
+import hobelMakita from "../assets/hobel-makita.webp";
 import kabeltrommel from "../assets/kabeltrommel.webp";
 import kartenleser from "../assets/kartenleser.webp";
+import ladegeraetMakita from "../assets/ladegeraet-makita.webp";
+import ladegeraetMilwaukee from "../assets/ladegeraet-milwaukee.webp";
 import monitor from "../assets/monitor.webp";
 import pc from "../assets/pc.webp";
 import schuko from "../assets/schuko.webp";
@@ -10,10 +15,12 @@ import steckdosenleiste from "../assets/steckdosenleiste.webp";
 import telefon from "../assets/telefon.webp";
 import telefonSchnurlos from "../assets/telefon-schnurlos.webp";
 import usv from "../assets/usv.webp";
+import winkelschleifer from "../assets/winkelschleifer.webp";
 import zentrifuge from "../assets/zentrifuge.webp";
 
-/** Weiße Geräte brauchen im Dunkelmodus keine Aufhellung. */
-export const istHellesBild = (bild: string) => [ekg, kartenleser, zentrifuge].includes(bild);
+/** Weiße und kräftig farbige Geräte brauchen im Dunkelmodus keine Aufhellung. */
+const HELLE = [ekg, hobelBosch, hobelMakita, kartenleser, ladegeraetMilwaukee, winkelschleifer, zentrifuge];
+export const istHellesBild = (bild: string) => HELLE.includes(bild);
 
 /**
  * Beispielbild für Geräte ohne eigenes Foto; null = gezeichnetes Symbol zeigen.
@@ -33,6 +40,14 @@ export function platzhalterBild(gruppe: string, geraeteart: string, hersteller =
   if (gruppe === "Bildschirm") return monitor;
   if (gruppe === "Computer") return pc;
   if (gruppe === "Kabeltrommel") return kabeltrommel;
+  // Werkzeuge und Ladegeräte nur bei passender Marke: Farbe und Schriftzug wären sonst falsch.
+  const marke = /bosch|makita|milwaukee/i.exec(`${geraeteart} ${hersteller}`)?.[0].toLowerCase();
+  if (gruppe === "Ladegerät")
+    return marke === "milwaukee" ? ladegeraetMilwaukee : marke === "makita" ? ladegeraetMakita : null;
+  if (gruppe === "Winkelschleifer") return marke === "bosch" ? winkelschleifer : null;
+  if (/bohrhammer/i.test(geraeteart)) return marke === "bosch" ? bohrhammer : null;
+  if (/(^|\s)hobel/i.test(geraeteart))
+    return marke === "bosch" ? hobelBosch : marke === "makita" ? hobelMakita : null;
   if (gruppe === "Verteiler")
     return /tischverteiler|steckdosenleiste|mehrfachsteckdose/i.test(geraeteart)
       ? steckdosenleiste

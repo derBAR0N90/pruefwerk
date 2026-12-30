@@ -50,6 +50,7 @@ const GRUPPEN: Gruppe[] = [
   { name: "Kühlgerät", Icon: Refrigerator, muster: /k[üu]hl/i },
   { name: "Pumpe", Icon: Droplets, muster: /pumpe/i },
   { name: "Kompressor", Icon: Gauge, muster: /kompressor|k[äa]ser|elmag/i },
+  { name: "Winkelschleifer", Icon: Cog, muster: /winkelschl|(^|\s)gws/i },
   { name: "Bohrmaschine", Icon: Drill, muster: /bohr|schrauber|bohrhammer|hilti/i },
   {
     name: "Elektrowerkzeug",

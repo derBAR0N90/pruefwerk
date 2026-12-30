@@ -42,3 +42,24 @@ test("Telefon: Tischgerät oder schnurlos je nach Hersteller", () => {
   expect(platzhalterBild("Telefon", "Telefon", "Auerswald")).toMatch(/telefon\.webp/);
   expect(platzhalterBild("Telefon", "Telefon", "Siemens")).toMatch(/telefon-schnurlos\.webp/);
 });
+
+test.each([
+  ["Ladegerät", "Milwaukee", "ladegeraet-milwaukee"],
+  ["Ladegerät", "Makita", "ladegeraet-makita"],
+  ["Ladegerät", "Hilti", null],
+  ["Hobel", "Bosch", "hobel-bosch"],
+  ["Hobel", "Makita", "hobel-makita"],
+  ["Dickenhobel", "Holzstar", null],
+  ["Winkelschleifer", "Bosch", "winkelschleifer"],
+  ["GWS1100", "Bosch", "winkelschleifer"],
+  ["Winkelschleifer", "Flex", null],
+  ["Bohrhammer", "Bosch", "bohrhammer"],
+  ["Bohrhammer", "Hilti", null],
+  ["Bohrmaschine", "Bosch", null],
+  ["Bandschleifer", "Makita", null],
+  ["Handkreissäge", "Milwaukee", null],
+])("Markenbild %s %s → %s", (art, hersteller, erwartet) => {
+  const bild = platzhalterBild(gruppeFuer(`${art} ${hersteller}`).name, art, hersteller);
+  if (erwartet) expect(bild).toContain(`${erwartet}.webp`);
+  else expect(bild).toBeNull();
+});
