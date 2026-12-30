@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { ChevronDown, ClipboardCheck, MapPin, Plus, Printer } from "lucide-react";
 import styles from "./KundenMenue.module.css";
 import { pfad } from "../helpers/pfad";
 import { useKunden } from "../helpers/useKunden";
 
-const ALLE = "alle";
 const SEITEN = [
   { reiter: "geraete", name: "Geräte", Symbol: ClipboardCheck },
   { reiter: "orte", name: "Orte", Symbol: MapPin },
@@ -17,23 +16,15 @@ type Props = { kundeId: string | undefined; onNeuerKunde: () => void };
 /** Kundenliste im Menü: Jeder Kunde klappt seine Seiten auf, immer nur einer ist offen. */
 export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
   const kunden = useKunden();
-  const { pathname } = useLocation();
-  const gewaehlt =
-    kundeId ?? (/^\/(geraete|orte|protokoll|ueberfaellig)$/.test(pathname) ? ALLE : null);
-  const [offen, setOffen] = useState(gewaehlt);
+  const [offen, setOffen] = useState<string | null>(kundeId ?? null);
   // Wird der Kunde woanders gewechselt (z. B. in der Übersicht), klappt er auch hier auf.
-  const [vorher, setVorher] = useState(gewaehlt);
-  if (vorher !== gewaehlt) {
-    setVorher(gewaehlt);
-    if (gewaehlt) setOffen(gewaehlt);
+  const [vorher, setVorher] = useState(kundeId);
+  if (vorher !== kundeId) {
+    setVorher(kundeId);
+    if (kundeId) setOffen(kundeId);
   }
 
-  const eintraege = [
-    ...(kunden.data ?? [])
-      .filter((k) => !k.archiviert || k.id === kundeId)
-      .map((k) => ({ id: k.id, nummer: k.kunden_nr, name: k.name })),
-    { id: ALLE, nummer: null, name: "Alle Kunden" },
-  ];
+  const sichtbar = kunden.data?.filter((k) => !k.archiviert || k.id === kundeId);
 
   return (
     <div className={styles.bereich}>
@@ -41,16 +32,16 @@ export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
         Kunden
       </NavLink>
       <ul className={styles.liste}>
-        {eintraege.map((k) => (
+        {sichtbar?.map((k) => (
           <li key={k.id}>
             <button
               type="button"
-              className={`${styles.kunde} ${k.id === gewaehlt ? styles.gewaehlt : ""}`}
+              className={`${styles.kunde} ${k.id === kundeId ? styles.gewaehlt : ""}`}
               aria-expanded={offen === k.id}
               onClick={() => setOffen(offen === k.id ? null : k.id)}
             >
               <span className={styles.text}>
-                {k.nummer && <span className={styles.nummer}>{k.nummer}</span>}
+                {k.kunden_nr && <span className={styles.nummer}>{k.kunden_nr}</span>}
                 <span>{k.name}</span>
               </span>
               <ChevronDown size={18} className={styles.pfeil} />
@@ -60,7 +51,7 @@ export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
                 {SEITEN.map(({ reiter, name, Symbol }) => (
                   <NavLink
                     key={reiter}
-                    to={pfad(reiter, k.id === ALLE ? null : k.id)}
+                    to={pfad(reiter, k.id)}
                     end
                     className={({ isActive }) => `${styles.seite} ${isActive ? styles.aktiv : ""}`}
                   >
