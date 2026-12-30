@@ -207,23 +207,26 @@ export function Pruefprotokoll({ kunde, eintraege, alle, kopf, grenzwerte, seite
   const ohnePruefgeraet = alle.some((e) => !e.pruefung?.pruefgeraet);
   return (
     <article className={`${styles.blatt} ${letzteSeite ? styles.letzte : ""}`}>
-      {seite === 1 && (
-        <>
-          <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
-          <p className={styles.untertitel}>
-            Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und {normenVon(alle)}
-            {kopf.pruefgeraet && ohnePruefgeraet && (
-              <>
-                <br />
-                Prüfgerät: {kopf.pruefgeraet}
-              </>
-            )}
-          </p>
-          {kunde && <Kundendaten kunde={kunde} auftragNr={kopf.auftragNr} />}
-        </>
-      )}
+      <div className={`${styles.kopf} ${seite > 1 ? styles.unsichtbar : ""}`} aria-hidden={seite > 1}>
+        <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
+        <p className={styles.untertitel}>
+          Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und {normenVon(alle)}
+          {kopf.pruefgeraet && ohnePruefgeraet && (
+            <>
+              <br />
+              Prüfgerät: {kopf.pruefgeraet}
+            </>
+          )}
+        </p>
+        {kunde && <Kundendaten kunde={kunde} auftragNr={kopf.auftragNr} />}
+      </div>
 
       <div className={styles.liste}>
+        {!eintraege[0].neuerStandort && (
+          <div className={`${styles.standort} ${styles.unsichtbar}`} aria-hidden>
+            Standort
+          </div>
+        )}
         {eintraege.map(({ neuerStandort, ...e }) => (
           <Fragment key={e.geraet.id}>
             {neuerStandort && (

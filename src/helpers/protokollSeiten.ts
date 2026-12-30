@@ -3,12 +3,13 @@ import { merkmaleVon, standDerPruefung } from "./grenzwerte";
 import { pruefgeraetText, PRUEFARTEN, ROEMISCH } from "./pruefangaben";
 import { komma } from "./zahl";
 
-/** Gleichmäßig neun, auch wenn ohne Standortbalken zehn passen; auf Seite 1 ist nur Platz für acht. */
-const PRO_SEITE = 9;
-/** Höhen in Pixeln: Platz auf dem Blatt; davon ab gehen Titel und Kunde auf Seite 1 und die Unterschrift am Ende. */
-const PLATZ = 994;
+/** Höhen in Pixeln: Platz auf dem Blatt; davon ab gehen Titel und Kunde (auf Folgeseiten
+    bleibt der Platz frei, damit das erste Gerät überall gleich hoch beginnt) und am Ende die Unterschrift. */
+const PLATZ = 980;
 const KOPF = 134;
-const UNTERSCHRIFT = 56;
+/** Mit beiden Normen (Wiederholung und Reparatur) braucht der Text unter dem Titel eine Zeile mehr. */
+const NORMZEILE = 15;
+const UNTERSCHRIFT = 52;
 /** Gerät und Standortbalken samt Abstand, eine Kommentarzeile */
 const GERAET = 95;
 const BALKEN = 34;
@@ -51,20 +52,21 @@ const hoehe = (e: SeitenEintrag) =>
     .split("\n")
     .reduce((n, zeile) => n + Math.ceil(zeile.length / 100), 0);
 
-const gesamthoehe = (blatt: SeitenEintrag[]) => blatt.reduce((n, e) => n + hoehe(e), 0);
+const gesamthoehe = (blatt: SeitenEintrag[]) =>
+  blatt.reduce((n, e) => n + hoehe(e), blatt[0].neuerStandort ? 0 : BALKEN);
 
 function aufBlaetter(liste: SeitenEintrag[]) {
+  const normen = new Set(liste.map((e) => PRUEFARTEN[e.pruefung?.pruefart ?? "wiederholung"].norm));
+  const platz = PLATZ - KOPF - (normen.size > 1 ? NORMZEILE : 0);
   const blaetter: SeitenEintrag[][] = [];
   liste.forEach((e) => {
     const blatt = blaetter.at(-1);
-    const platz = blaetter.length === 1 ? PLATZ - KOPF : PLATZ;
-    if (blatt && blatt.length < PRO_SEITE && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
+    if (blatt && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
     else blaetter.push([e]);
   });
   // Reicht der Platz auf dem Schlussblatt nicht für die Unterschrift, kommt das letzte Gerät auf ein eigenes.
   const schluss = blaetter.at(-1);
-  const platz = PLATZ - UNTERSCHRIFT - (blaetter.length === 1 ? KOPF : 0);
-  if (schluss && schluss.length > 1 && gesamthoehe(schluss) > platz) blaetter.push(schluss.splice(-1));
+  if (schluss && schluss.length > 1 && gesamthoehe(schluss) > platz - UNTERSCHRIFT) blaetter.push(schluss.splice(-1));
   return blaetter;
 }
 

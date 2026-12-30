@@ -28,6 +28,15 @@
   page-break-after: auto;
 }
 
+.kopf {
+  display: contents;
+}
+
+/* Hält auf Folgeseiten den Platz von Seite 1 frei, damit das erste Gerät auf gleicher Höhe beginnt */
+.unsichtbar {
+  visibility: hidden;
+}
+
 .titel {
   margin: 1mm 0 0;
   font-family: inherit;
@@ -286,7 +295,7 @@
     gap: 2mm;
     break-inside: avoid;
     margin: 0;
-    padding: 0 0 8mm;
+    padding: 16px 0 8mm;
     box-shadow: none;
   }
   .letzte {

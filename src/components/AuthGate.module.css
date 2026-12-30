@@ -223,7 +223,6 @@
     background: #fff;
   }
   .inhalt {
-    padding: 0;
     max-width: none;
   }
 }
@@ -253,5 +252,13 @@
   }
   .inhalt {
     padding: var(--spacing-4) var(--spacing-3);
+  }
+}
+
+/* Muss nach der Regel für schmale Bildschirme stehen: Im Druck gilt sie auch, und ihr Abstand
+   oben würde nur die erste Seite nach unten schieben. */
+@media print {
+  .inhalt {
+    padding: 0 var(--spacing-3);
   }
 }

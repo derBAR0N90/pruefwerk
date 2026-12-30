@@ -20,9 +20,9 @@ test("jeder Kunde bekommt ein eigenes Protokoll; Orte folgen fortlaufend mit Bal
   expect(seiten[1].eintraege.map((x) => x.neuerStandort)).toEqual(["Büro"]);
 });
 
-test("acht Geräte auf Seite 1, danach neun; auf Folgeblättern kein Balken ohne neuen Ort", () => {
+test("acht Geräte auf jeder Seite, weil Folgeseiten auf gleicher Höhe beginnen; auf Folgeblättern kein Balken ohne neuen Ort", () => {
   const seiten = seitenAufteilen(reihe(22), ["a"]);
-  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [9, 2, 3, false], [5, 3, 3, true]]);
+  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [8, 2, 3, false], [6, 3, 3, true]]);
   expect(seiten.flatMap((s) => s.eintraege.map((x) => x.neuerStandort)).filter(Boolean)).toEqual(["Ort"]);
   expect(seiten[1].alle).toHaveLength(22);
 });
@@ -39,14 +39,17 @@ test("Balken, Kommentare, Kopf und Unterschrift brauchen Platz, kein Gerät geht
   expect(anzahl(reihe(8, "Ort", 1))).toEqual([7, 1]);
   // FI-Spalte und lange Zusatzzeile machen den Kasten höher
   const fi = reihe(16).map((x) => ({ ...x, pruefung: { ...x.pruefung, fi_zeit: 24, pruefgeraet: "Prüfgerät mit langem Namen", pruefgeraet_nr: "123456", kalibriert_bis: "2027-06-30" } }));
-  expect(anzahl(fi)).toEqual([6, 7, 3]);
+  expect(anzahl(fi)).toEqual([6, 6, 4]);
   // Jedes Gerät an einem anderen Ort
-  expect(anzahl(Array.from({ length: 18 }, (_, i) => mit(`Ort ${i}`, i, "")))).toEqual([6, 7, 5]);
+  expect(anzahl(Array.from({ length: 18 }, (_, i) => mit(`Ort ${i}`, i, "")))).toEqual([6, 6, 6]);
   const lang = anzahl(Array.from({ length: 12 }, (_, i) => mit("Ort", i, "x".repeat(250))));
-  expect(lang).toEqual([5, 6, 1]);
-  // Schlussblatt ohne Kopf: neun Geräte mit zwei Kommentaren passen über die Unterschrift, mit drei nicht mehr
-  expect(anzahl([...reihe(8, "A"), ...reihe(9, "B", 2)])).toEqual([8, 9]);
-  expect(anzahl([...reihe(8, "A"), ...reihe(9, "B", 3)])).toEqual([8, 8, 1]);
+  expect(lang).toEqual([5, 5, 2]);
+  // Ein zweiter Balken passt neben acht Geräte, ein dritter nicht mehr
+  expect(anzahl([...reihe(4, "A"), ...reihe(5, "B")])).toEqual([8, 1]);
+  expect(anzahl([...reihe(3, "A"), ...reihe(3, "B"), ...reihe(3, "C")])).toEqual([7, 2]);
+  // Beide Normen: eine Zeile mehr unter dem Titel, acht Geräte und Unterschrift passen nicht mehr zusammen
+  const gemischt = reihe(8).map((x, i) => ({ ...x, pruefung: { ...x.pruefung, pruefart: i ? "wiederholung" : "reparatur" } }));
+  expect(anzahl(gemischt)).toEqual([7, 1]);
 });
 
 test("teilt lange Listen in Pakete und behält die Reihenfolge", async () => {
