@@ -1,0 +1,143 @@
+.titel {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 0 var(--spacing-3);
+  border-radius: var(--radius);
+  color: inherit;
+  font-family: var(--font-family-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Verbindungslinien wie bei einem Ordnerbaum */
+.liste > li {
+  --zeile: calc(var(--tap-size) / 2);
+  position: relative;
+  padding: var(--spacing-1) 0 var(--spacing-1) 1.75rem;
+}
+
+.liste > li::before,
+.liste > li::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  border: 0 solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.liste > li::before {
+  top: 0;
+  bottom: 0;
+  border-left-width: 1px;
+}
+
+.liste > li:last-child::before {
+  bottom: auto;
+  height: calc(var(--spacing-1) + var(--zeile));
+}
+
+.liste > li::after {
+  top: calc(var(--spacing-1) + var(--zeile));
+  width: 0.75rem;
+  border-top-width: 1px;
+}
+
+.kunde,
+.neu,
+.seite {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-height: var(--tap-size);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.titel:hover,
+.kunde:hover,
+.neu:hover,
+.seite:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.titel:focus-visible,
+.kunde:focus-visible,
+.neu:focus-visible,
+.seite:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.nummer {
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+.gewaehlt {
+  font-weight: 700;
+}
+
+.pfeil {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.kunde[aria-expanded='true'] .pfeil {
+  transform: rotate(180deg);
+}
+
+.seiten {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: var(--spacing-2);
+}
+
+.aktiv,
+.aktiv:hover {
+  background: var(--sidebar-aktiv);
+  color: var(--sidebar-aktiv-foreground);
+  font-weight: 600;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfeil {
+    transition: none;
+  }
+}

@@ -33,11 +33,6 @@
   text-decoration: none;
 }
 
-.kundenWahl {
-  margin: var(--spacing-3) 0 var(--spacing-1);
-  color: var(--foreground);
-}
-
 .unten {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -109,7 +104,7 @@
 
 /* Feste Fußleisten beginnen rechts neben dem offenen Menü. */
 .koerper:has(> .menue) {
-  --menue-breite: 16rem;
+  --menue-breite: 17rem;
 }
 
 .koerper {

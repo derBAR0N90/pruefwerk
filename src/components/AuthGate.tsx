@@ -1,18 +1,18 @@
 import { FormEvent, ReactNode, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardCheck, CircleHelp,
-  LogOut, MapPin, Menu, Printer, RefreshCw, Settings, ShieldAlert, Users } from "lucide-react";
+import { CircleHelp, LogOut, Menu, RefreshCw, Settings, ShieldAlert } from "lucide-react";
 import styles from "./AuthGate.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { Skeleton } from "./Skeleton";
 import { daten } from "../helpers/daten";
 import { pfad } from "../helpers/pfad";
-import { useMenue } from "../helpers/useMenue";
+import { istSchmal, useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { Logo } from "./Logo";
-import { KundenWahl } from "./KundenWahl";
+import { KundeForm } from "./KundeForm";
+import { KundenMenue } from "./KundenMenue";
 import { useSession } from "../helpers/useSession";
 import { toast } from "../helpers/toast";
 
@@ -110,22 +110,16 @@ const Anmeldung = () => {
 const navKlasse = ({ isActive }: { isActive: boolean }) =>
   `${styles.navLink} ${isActive ? styles.aktiv : ""}`;
 
-const Navigation = ({ kundeId }: { kundeId: string | undefined }) => {
+const Navigation = ({
+  kundeId,
+  onNeuerKunde,
+}: {
+  kundeId: string | undefined;
+  onNeuerKunde: () => void;
+}) => {
   return (
     <nav className={styles.nav} aria-label="Seiten">
-      <NavLink to="/" end className={navKlasse}>
-        <Users size={20} /> Kunden
-      </NavLink>
-      <KundenWahl kundeId={kundeId} />
-      <NavLink to={pfad("geraete", kundeId)} end className={navKlasse}>
-        <ClipboardCheck size={20} /> Geräte
-      </NavLink>
-      <NavLink to={pfad("orte", kundeId)} className={navKlasse}>
-        <MapPin size={20} /> Orte
-      </NavLink>
-      <NavLink to={pfad("protokoll", kundeId)} className={navKlasse}>
-        <Printer size={20} /> Protokolle
-      </NavLink>
+      <KundenMenue kundeId={kundeId} onNeuerKunde={onNeuerKunde} />
       <div className={styles.unten}>
         <NavLink to="/hilfe" className={(z) => `${navKlasse(z)} ${styles.hilfe}`}>
           <CircleHelp size={20} /> Hilfe
@@ -155,6 +149,8 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
   const session = useSession();
   const menue = useMenue();
   const kundeId = useAktuelleKundeId();
+  const navigate = useNavigate();
+  const [neuerKunde, setNeuerKunde] = useState(false);
   const zulassung = useQuery({
     queryKey: ["zugelassen", session?.email],
     queryFn: () => daten.istZugelassen(),
@@ -236,12 +232,23 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
           <>
             <div className={styles.abdunklung} onClick={menue.schliessen} />
             <aside id="seitenmenue" className={styles.menue}>
-              <Navigation kundeId={kundeId} />
+              <Navigation
+                kundeId={kundeId}
+                onNeuerKunde={() => {
+                  if (istSchmal()) menue.schliessen();
+                  setNeuerKunde(true);
+                }}
+              />
             </aside>
           </>
         )}
         <main className={styles.inhalt}>{children}</main>
       </div>
+      <KundeForm
+        kunde={neuerKunde ? "neu" : null}
+        onSchliessen={() => setNeuerKunde(false)}
+        onAngelegt={(id) => navigate(pfad("orte", id))}
+      />
     </div>
   );
 };
