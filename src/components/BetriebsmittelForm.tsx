@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "./Select";
 import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
+import { CodeScanner } from "./CodeScanner";
 import { FotoAufnahme } from "./FotoAufnahme";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
@@ -155,15 +156,19 @@ export const BetriebsmittelForm = ({
           </div>
 
           <div className={styles.felder}>
-            <label className={styles.feld}>
-              <span>Etiketten-ID *</span>
-              <Input
-                value={etikett}
-                onChange={(e) => setEtikett(e.target.value)}
-                placeholder="z. B. 455411320"
-                inputMode="text"
-              />
-            </label>
+            <div className={styles.feld}>
+              <label htmlFor="etikett">Etiketten-ID *</label>
+              <div className={styles.mitScanner}>
+                <Input
+                  id="etikett"
+                  value={etikett}
+                  onChange={(e) => setEtikett(e.target.value)}
+                  placeholder="z. B. 455411320"
+                  inputMode="text"
+                />
+                <CodeScanner onCode={setEtikett} />
+              </div>
+            </div>
             <label className={styles.feld}>
               <span>Bezeichnung</span>
               <Input

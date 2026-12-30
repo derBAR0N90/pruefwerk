@@ -69,3 +69,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.mitScanner {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.mitScanner input {
+  flex: 1;
+  min-width: 0;
+}
