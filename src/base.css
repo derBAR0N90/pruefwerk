@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root {
   /* Overlay layers */
@@ -22,65 +22,97 @@
   --spacing-20: 5rem;
 }
 
+/* Hell. Farbige Töne (error, warning, success) sind Textfarben, *-soft die Fläche dahinter. */
 :root {
-  --background: #f4f1ea;
-  --foreground: #1b2430;
-  --surface: #ebe6db;
-  --surface-foreground: #1b2430;
-  --sidebar: #17303a;
-  --sidebar-foreground: #eef3f2;
-  --card: #fbf9f4;
-  --card-foreground: #1b2430;
-  --popup: #fffdf8;
-  --popup-foreground: #1b2430;
-  --primary: #17454f;
-  --primary-foreground: #f7f5ef;
-  --secondary: #e3ddd0;
-  --secondary-foreground: #1b2430;
-  --accent: #e3a008;
-  --accent-foreground: #1b2430;
-  --muted: #e8e3d7;
-  --muted-foreground: #5c6670;
-  --success: #2e7d4f;
-  --success-foreground: #ffffff;
-  --error: #b3322b;
+  --background: #f6f8f8;
+  --foreground: #12262c;
+  --surface: #eef3f3;
+  --sidebar: #0c3640;
+  --sidebar-foreground: #e9f2f2;
+  --sidebar-aktiv: #ffffff;
+  --sidebar-aktiv-foreground: #0c3640;
+  --card: #ffffff;
+  --popup: #ffffff;
+  --primary: #0f4c57;
+  --primary-hover: #0b3a43;
+  --primary-foreground: #ffffff;
+  --primary-soft: #dcebec;
+  --primary-soft-foreground: #0c3640;
+  --accent: #d99a12;
+  --muted: #e8eeee;
+  --muted-foreground: #53676d;
+  --success: #1c6e46;
+  --success-soft: #e4f2ea;
+  --error: #b3261e;
+  --error-soft: #fbe9e7;
+  --error-solid: #b3261e;
+  --error-solid-hover: #8f1d17;
   --error-foreground: #ffffff;
-  --warning: #c98200;
-  --warning-foreground: #1b2430;
-  --info: #2f6f9a;
-  --info-foreground: #ffffff;
-  --info-hover: #285f85;
-  --info-active: #204f6f;
-  --border: #d6cfbf;
+  --warning: #805300;
+  --warning-soft: #fbf0d8;
+  --border: #d3dedf;
+  --field-border: #a9babd;
+  --line: #e6ecec;
 
-  --font-family-base: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-family-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
-  --font-family-monospace: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-family-cursive: 'Bricolage Grotesque', cursive;
+  --font-family-base: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-family-display: 'Hanken Grotesk', system-ui, sans-serif;
 
-  --shadow: 0 1px 2px rgba(27, 36, 48, 0.06);
-  --shadow-md: 0 4px 12px rgba(27, 36, 48, 0.08);
-  --shadow-lg: 0 12px 32px rgba(27, 36, 48, 0.14);
-  --shadow-focus: 0 0 0 3px rgba(227, 160, 8, 0.45);
+  --shadow: 0 1px 2px rgba(12, 54, 64, 0.08);
+  --shadow-md: 0 1px 2px rgba(12, 54, 64, 0.06), 0 8px 24px rgba(12, 54, 64, 0.06);
+  --shadow-lg: 0 16px 48px rgba(12, 54, 64, 0.2);
+  --shadow-focus: 0 0 0 2px var(--background), 0 0 0 4px #2b8a9b;
+  --logo-haken-karte: #1d9a63;
+  --overlay: rgba(8, 30, 36, 0.55);
 
   --radius-sm: 0.375rem;
   --radius: 0.625rem;
   --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
+  --radius-lg: 1rem;
   --radius-full: 9999px;
 
   --animation-duration-fast: 120ms;
   --animation-duration-normal: 220ms;
   --animation-duration-slow: 400ms;
 
-  --chart-color-1: #17454f;
-  --chart-color-2: #e3a008;
-  --chart-color-3: #2e7d4f;
-  --chart-color-4: #2f6f9a;
-  --chart-color-5: #b3322b;
-
   --tap-size: 3rem;
 }
 
-.dark {
+/* Dunkel – nur am Bildschirm, gedruckt wird immer hell. */
+@media screen {
+  :root { color-scheme: light; }
+  :root[data-thema='dunkel'] {
+    color-scheme: dark;
+    --background: #10191c;
+    --foreground: #e8f0f0;
+    --surface: #1f2e33;
+    --sidebar: #0a1114;
+    --sidebar-foreground: #dfe9ea;
+    --sidebar-aktiv: #22363c;
+    --sidebar-aktiv-foreground: #ffffff;
+    --card: #172327;
+    --popup: #1a282d;
+    --primary: #84cad4;
+    --primary-hover: #a3dae2;
+    --primary-foreground: #06262c;
+    --primary-soft: #20434a;
+    --primary-soft-foreground: #d8f0f3;
+    --accent: #e8b04a;
+    --muted: #25363c;
+    --muted-foreground: #9fb2b6;
+    --success: #8ad6a9;
+    --success-soft: #17382a;
+    --error: #ffa297;
+    --error-soft: #47211f;
+    --warning: #f0c673;
+    --warning-soft: #3d2f12;
+    --border: #2f4248;
+    --field-border: #536a71;
+    --line: #24343a;
+    --shadow: none;
+    --shadow-md: none;
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+    --shadow-focus: 0 0 0 2px var(--background), 0 0 0 4px #84cad4;
+    --logo-haken-karte: #7fdcab;
+    --overlay: rgba(0, 0, 0, 0.65);
+  }
 }

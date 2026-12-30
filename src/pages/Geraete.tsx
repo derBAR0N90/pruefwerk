@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Camera, ChevronRight, Plus, Printer, Search, Trash2 } from "lucide-react";
+import { Plus, Printer, Search, Trash2 } from "lucide-react";
 import styles from "./Geraete.module.css";
 import {
   Dialog,
@@ -13,7 +13,6 @@ import {
 } from "../components/Dialog";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
-import { Badge } from "../components/Badge";
 import { Skeleton } from "../components/Skeleton";
 import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteBild } from "../components/GeraeteSymbol";
@@ -95,7 +94,7 @@ export default function Geraete() {
         <div>
           <h1 className={styles.titel}>Geräte</h1>
           <p className={styles.untertitel}>
-            {liste.data ? `${kunde.name} · ${liste.data.length} Betriebsmittel` : "Wird geladen …"}
+            {liste.data ? `${kunde.name}, ${liste.data.length} Betriebsmittel` : "Wird geladen …"}
           </p>
         </div>
         <Button size="lg" onClick={() => setNeu(true)}>
@@ -106,7 +105,7 @@ export default function Geraete() {
       <div className={styles.kennzahlen}>
         <button
           type="button"
-          className={`${styles.zahl} ${styles.rot}`}
+          className={`${styles.zahl} ${zaehler.ueberfaellig ? styles.rot : ""}`}
           onClick={() => setAnsicht("faellig")}
         >
           <span className={styles.zahlWert}>{zaehler.ueberfaellig}</span>
@@ -114,15 +113,15 @@ export default function Geraete() {
         </button>
         <button
           type="button"
-          className={`${styles.zahl} ${styles.gelb}`}
+          className={`${styles.zahl} ${zaehler.bald ? styles.gelb : ""}`}
           onClick={() => setAnsicht("faellig")}
         >
           <span className={styles.zahlWert}>{zaehler.bald}</span>
-          <span>in 14 Tagen fällig</span>
+          <span title="in den nächsten 14 Tagen">bald fällig</span>
         </button>
         <button
           type="button"
-          className={`${styles.zahl} ${styles.gruen}`}
+          className={styles.zahl}
           onClick={() => setAnsicht("alle")}
         >
           <span className={styles.zahlWert}>{zaehler.ok}</span>
@@ -175,7 +174,7 @@ export default function Geraete() {
       <div className={styles.liste}>
         {liste.isLoading &&
           Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} style={{ height: "4.5rem", borderRadius: "var(--radius-md)" }} />
+            <Skeleton key={i} style={{ height: "4.25rem", margin: "0.5rem" }} />
           ))}
         {liste.isError && (
           <p className={styles.leer}>
@@ -185,37 +184,43 @@ export default function Geraete() {
         {liste.data && gefiltert.length === 0 && (
           <p className={styles.leer}>{liste.data.length === 0 ? "Dieser Kunde hat noch keine Geräte." : "Keine Geräte gefunden."}</p>
         )}
+        {gefiltert.length > 0 && (
+          <div className={styles.spalten} aria-hidden="true">
+            <span />
+            <span>Gerät</span>
+            <span>Ort</span>
+            <span>Etikett</span>
+            <span>Nächste Prüfung</span>
+          </div>
+        )}
         {gefiltert.map((g) => (
-          <div key={g.id} style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-          <Link
-            to={`/geraet/${g.id}`}
-            className={styles.zeile}
-            style={{ flex: 1, minWidth: 0 }}
-          >
-            <GeraeteBild
-              geraeteart={g.geraeteart}
-              hersteller={g.hersteller}
-              fotoPfad={g.foto_pfad}
-            />
-            <div className={styles.haupt}>
+          <div key={g.id} className={styles.reihe}>
+            <Link to={`/geraet/${g.id}`} className={styles.zeile}>
+              <GeraeteBild
+                geraeteart={g.geraeteart}
+                hersteller={g.hersteller}
+                fotoPfad={g.foto_pfad}
+              />
+              <div className={styles.haupt}>
+                <span className={styles.name}>
+                  {g.geraeteart || g.hersteller || "Ohne Bezeichnung"}
+                </span>
+                <span className={styles.klein}>
+                  {[g.geraeteart && g.hersteller, `Klasse ${g.schutzklasse === 2 ? "II" : "I"}`]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+              <span className={styles.ort}>{g.containers?.name ?? "Kein Ort"}</span>
               <span className={styles.nummer}>{g.etiketten_id}</span>
-              <span className={styles.name}>
-                {[g.hersteller, g.geraeteart].filter(Boolean).join(" ") || "Ohne Bezeichnung"}
+              <span className={styles.status}>
+                <StatusBadge naechste={g.naechste_pruefung} />
               </span>
-            </div>
-            <div className={styles.meta}>
-              <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
-              <Badge variant="secondary">
-                Klasse {g.schutzklasse === 2 ? "II" : "I"}
-              </Badge>
-              {g.foto_pfad && <Camera size={16} className={styles.fotoMarke} aria-label="Foto vorhanden" />}
-            </div>
-            <StatusBadge naechste={g.naechste_pruefung} />
-            <ChevronRight size={20} className={styles.pfeil} />
-          </Link>
+            </Link>
           <Button
             variant="ghost"
             size="icon-md"
+            className={styles.loeschen}
             aria-label={`Gerät ${g.etiketten_id} löschen`}
             title="Gerät löschen"
             onClick={() => setZuLoeschen(g)}

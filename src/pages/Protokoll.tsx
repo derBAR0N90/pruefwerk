@@ -295,7 +295,7 @@ export default function Protokoll() {
       <div className={styles.liste}>
         {liste.isLoading &&
           Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} style={{ height: "4rem", borderRadius: "var(--radius-md)" }} />
+            <Skeleton key={i} style={{ height: "4rem", margin: "0.5rem" }} />
           ))}
         {liste.data && gefiltert.length === 0 && (
           <p className={styles.leer}>Keine Geräte gefunden.</p>

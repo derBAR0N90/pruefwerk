@@ -24,49 +24,50 @@
 }
 
 .kennzahlen {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-4);
+  display: flex;
+  gap: var(--spacing-6);
+  margin-left: calc(-1 * var(--spacing-3));
 }
 
 .zahl {
   display: flex;
-  align-items: baseline;
-  gap: var(--spacing-3);
-  min-height: 4.5rem;
-  padding: var(--spacing-3) var(--spacing-4);
-  border: 1px solid var(--border);
-  border-left-width: 6px;
-  border-radius: var(--radius-md);
-  background: var(--card);
-  color: var(--foreground);
-  font-family: var(--font-family-base);
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 7rem;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
   font-size: 1rem;
   text-align: left;
   cursor: pointer;
 }
 
 .zahl:hover {
-  background: var(--surface);
+  background: var(--muted);
+}
+
+.zahl:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 .zahlWert {
-  font-family: var(--font-family-monospace);
-  font-size: 2rem;
-  font-weight: 500;
+  color: var(--foreground);
+  font-size: 2.25rem;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-.rot {
-  border-left-color: var(--error);
+.rot .zahlWert {
+  color: var(--error);
 }
 
-.gelb {
-  border-left-color: var(--accent);
-}
-
-.gruen {
-  border-left-color: var(--success);
+.gelb .zahlWert {
+  color: var(--warning);
 }
 
 .werkzeug {
@@ -95,92 +96,159 @@
   min-height: var(--tap-size);
 }
 
-.containerWahl {
+.werkzeug .containerWahl {
+  flex: 0 1 14rem;
+  width: auto;
   min-width: 13rem;
   min-height: var(--tap-size);
 }
 
 .liste {
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+}
+
+.spalten,
+.zeile {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1.6fr) minmax(0, 1fr) 8.5rem 12.5rem;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.spalten {
+  padding: var(--spacing-3) 4rem var(--spacing-2) var(--spacing-5);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.reihe {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
+  align-items: center;
+  padding-right: var(--spacing-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.reihe:last-child {
+  border-bottom: 0;
+}
+
+.reihe:hover {
+  background: var(--surface);
 }
 
 .zeile {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto auto;
-  align-items: center;
-  gap: var(--spacing-4);
-  min-height: 4.5rem;
-  padding: var(--spacing-3) var(--spacing-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--card);
+  flex: 1;
+  min-width: 0;
+  min-height: 4.25rem;
+  padding: var(--spacing-2) var(--spacing-3) var(--spacing-2) var(--spacing-5);
   color: var(--foreground);
   text-decoration: none;
-  transition: background var(--animation-duration-fast);
-}
-
-.zeile:hover {
-  background: var(--surface);
 }
 
 .zeile:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.loeschen {
+  color: var(--muted-foreground);
 }
 
 .haupt {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
-}
-
-.nummer {
-  font-family: var(--font-family-monospace);
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
 }
 
 .name {
   font-weight: 600;
   font-size: 1.0625rem;
+}
+
+.ort {
+  overflow-wrap: anywhere;
+}
+
+.name,
+.klein {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
+.klein {
+  color: var(--muted-foreground);
+  font-size: 0.9063rem;
 }
 
-.fotoMarke {
-  color: var(--muted-foreground);
-}
-
-.pfeil {
-  color: var(--muted-foreground);
+.nummer {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .leer {
+  margin: 0;
   padding: var(--spacing-8);
   text-align: center;
   color: var(--muted-foreground);
 }
 
-@media (max-width: 900px) {
+/* Schmale Liste (Handy, Tablet mit offenem Menü): Spalten untereinander. */
+@container (max-width: 800px) {
+  .spalten {
+    display: none;
+  }
   .zeile {
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: 3rem auto minmax(0, 1fr);
+    gap: 2px var(--spacing-3);
+    padding: var(--spacing-3) var(--spacing-2) var(--spacing-3) var(--spacing-4);
   }
-  .meta {
-    grid-column: 1 / -1;
-    order: 3;
+  .zeile > :first-child {
+    grid-row: 1 / span 3;
+    align-self: start;
   }
+  .haupt {
+    grid-column: 2 / -1;
+  }
+  .ort,
+  .nummer {
+    color: var(--muted-foreground);
+    font-size: 0.9063rem;
+  }
+  .nummer {
+    grid-area: 2 / 2;
+  }
+  .ort {
+    grid-area: 2 / 3;
+  }
+  .status {
+    grid-area: 3 / 2 / 4 / -1;
+    margin-top: var(--spacing-1);
+  }
+}
+
+@media (max-width: 720px) {
   .kennzahlen {
-    grid-template-columns: 1fr;
+    justify-content: space-between;
+    gap: 0;
+    margin-inline: calc(-1 * var(--spacing-2));
+  }
+  .zahl {
+    min-width: 0;
+    padding: var(--spacing-2);
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .werkzeug .containerWahl {
+    flex: 1 1 100%;
   }
 }

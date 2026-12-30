@@ -34,32 +34,8 @@
   opacity: 0.8;
 }
 
-.blau {
-  background: color-mix(in srgb, var(--primary) 12%, var(--card));
-  color: var(--primary);
-  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
-}
-
-.gelb {
-  background: color-mix(in srgb, var(--accent) 22%, var(--card));
-  color: color-mix(in srgb, var(--accent) 55%, #3a2a00);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-.gruen {
-  background: color-mix(in srgb, var(--success) 14%, var(--card));
-  color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 24%, transparent);
-}
-
-.rot {
-  background: color-mix(in srgb, var(--error) 12%, var(--card));
-  color: var(--error);
-  border-color: color-mix(in srgb, var(--error) 22%, transparent);
-}
-
-.grau {
+/* Alle Gerätearten gleich ruhig: Farbe ist dem Prüfstatus vorbehalten. */
+.kachel {
   background: var(--surface);
-  color: var(--muted-foreground);
-  border-color: var(--border);
+  color: var(--primary);
 }

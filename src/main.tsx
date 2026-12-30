@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import "./base.css";
 import "./global.css";
+import { themaStarten, useIstDunkel } from "./helpers/thema";
 import { AuthGate } from "./components/AuthGate";
 import Kunden from "./pages/Kunden";
 import { KundeRahmen } from "./pages/KundeRahmen";
@@ -13,6 +14,12 @@ import Orte from "./pages/Orte";
 import Geraet from "./pages/Geraet";
 import Pruefung from "./pages/Pruefung";
 import Protokoll from "./pages/Protokoll";
+
+themaStarten();
+
+const Hinweise = () => (
+  <Toaster position="top-center" richColors theme={useIstDunkel() ? "dark" : "light"} />
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 30_000 } },
@@ -36,7 +43,7 @@ createRoot(document.getElementById("root")!).render(
           </Routes>
         </AuthGate>
       </HashRouter>
-      <Toaster position="top-center" richColors />
+      <Hinweise />
     </QueryClientProvider>
   </StrictMode>,
 );

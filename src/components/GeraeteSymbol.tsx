@@ -20,29 +20,28 @@ import { useFotoUrl } from "../helpers/useFotoUrl";
 type Gruppe = {
   name: string;
   Icon: ComponentType<{ size?: number; strokeWidth?: number }>;
-  farbe: "blau" | "gelb" | "gruen" | "rot" | "grau";
   muster: RegExp;
 };
 
 // Reihenfolge zählt: der erste Treffer gewinnt.
 const GRUPPEN: Gruppe[] = [
-  { name: "Ladegerät", Icon: BatteryCharging, farbe: "gruen", muster: /ladeger|akku/i },
-  { name: "Staubsauger", Icon: Wind, farbe: "grau", muster: /staubsauger|sauger/i },
-  { name: "Leuchte", Icon: Lightbulb, farbe: "gelb", muster: /led|strahler|fluter|lampe|leuchte/i },
-  { name: "Heizgerät", Icon: Flame, farbe: "rot", muster: /heiz|wandheizer|heizl/i },
-  { name: "Kühlgerät", Icon: Refrigerator, farbe: "blau", muster: /k[üu]hl/i },
-  { name: "Pumpe", Icon: Droplets, farbe: "blau", muster: /pumpe/i },
-  { name: "Kompressor", Icon: Gauge, farbe: "grau", muster: /kompressor|k[äa]ser|elmag/i },
-  { name: "Bohrmaschine", Icon: Drill, farbe: "blau", muster: /bohr|schrauber|bohrhammer|hilti/i },
+  { name: "Ladegerät", Icon: BatteryCharging, muster: /ladeger|akku/i },
+  { name: "Staubsauger", Icon: Wind, muster: /staubsauger|sauger/i },
+  { name: "Leuchte", Icon: Lightbulb, muster: /led|strahler|fluter|lampe|leuchte/i },
+  { name: "Heizgerät", Icon: Flame, muster: /heiz|wandheizer|heizl/i },
+  { name: "Kühlgerät", Icon: Refrigerator, muster: /k[üu]hl/i },
+  { name: "Pumpe", Icon: Droplets, muster: /pumpe/i },
+  { name: "Kompressor", Icon: Gauge, muster: /kompressor|k[äa]ser|elmag/i },
+  { name: "Bohrmaschine", Icon: Drill, muster: /bohr|schrauber|bohrhammer|hilti/i },
   {
     name: "Elektrowerkzeug",
     Icon: Cog,
-    farbe: "gelb",
+   
     muster: /schleif|flex|säge|saege|kapp|kreis|hobel|fräse|fraese|sch[äa]rfer|stihl|metabo|makita|festool|protool/i,
   },
-  { name: "Verteiler", Icon: Plug, farbe: "gruen", muster: /verteiler|steckdose|tischverteiler/i },
-  { name: "Kabeltrommel", Icon: Disc3, farbe: "gelb", muster: /^kt\b|trommel/i },
-  { name: "Handkabel", Icon: Cable, farbe: "grau", muster: /^hk\b|kabel|cee|verl[äa]nger/i },
+  { name: "Verteiler", Icon: Plug, muster: /verteiler|steckdose|tischverteiler/i },
+  { name: "Kabeltrommel", Icon: Disc3, muster: /^kt\b|trommel/i },
+  { name: "Handkabel", Icon: Cable, muster: /^hk\b|kabel|cee|verl[äa]nger/i },
 ];
 
 export function gruppeFuer(geraeteart: string | null | undefined): Gruppe {
@@ -51,7 +50,7 @@ export function gruppeFuer(geraeteart: string | null | undefined): Gruppe {
     GRUPPEN.find((g) => g.muster.test(text)) ?? {
       name: "Betriebsmittel",
       Icon: Zap,
-      farbe: "grau",
+     
       muster: /./,
     }
   );
@@ -77,7 +76,7 @@ export function GeraeteBild({
         loading="lazy"
       />
     );
-  if (fotoPfad && foto.isLoading) return <div className={`${styles.kachel} ${styles.grau}`} />;
+  if (fotoPfad && foto.isLoading) return <div className={styles.kachel} />;
   return <GeraeteSymbol geraeteart={geraeteart} hersteller={hersteller} />;
 }
 
@@ -90,11 +89,11 @@ export function GeraeteSymbol({
   hersteller?: string | null;
   groesse?: "klein" | "gross";
 }) {
-  const { Icon, farbe, name } = gruppeFuer(`${geraeteart ?? ""} ${hersteller ?? ""}`);
+  const { Icon, name } = gruppeFuer(`${geraeteart ?? ""} ${hersteller ?? ""}`);
   const px = groesse === "gross" ? 72 : 22;
   return (
     <div
-      className={`${styles.kachel} ${styles[farbe]} ${groesse === "gross" ? styles.gross : ""}`}
+      className={`${styles.kachel} ${groesse === "gross" ? styles.gross : ""}`}
       role="img"
       aria-label={`Symbolbild ${name}`}
       title={`Symbolbild: ${name}`}

@@ -2,9 +2,10 @@
 .btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .default { background: var(--primary); color: var(--primary-foreground); }
-.default:hover:not(:disabled) { background: #0f343c; }
-.destructive { background: var(--error); color: var(--error-foreground); }
-.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.default:hover:not(:disabled) { background: var(--primary-hover); }
+.destructive:hover:not(:disabled) { background: var(--error-solid-hover); }
+.destructive { background: var(--error-solid); color: var(--error-foreground); }
+.outline { background: var(--card); color: var(--foreground); border-color: var(--field-border); }
 .outline:hover:not(:disabled) { background: var(--muted); }
 .ghost { background: transparent; color: var(--foreground); }
 .ghost:hover:not(:disabled) { background: var(--muted); }

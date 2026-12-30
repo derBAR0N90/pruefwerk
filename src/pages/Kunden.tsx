@@ -82,39 +82,36 @@ export default function Kunden() {
       {statistik.isError && (
         <p>Die Gerätezahlen konnten nicht geladen werden: {statistik.error.message}</p>
       )}
-      {sichtbar?.length === 0 && <p>Noch keine aktiven Kunden.</p>}
-
-      <div className={layout.raster}>
+      <div className={layout.liste}>
+        {sichtbar?.length === 0 && <p>Noch keine aktiven Kunden.</p>}
         {kunden.isLoading &&
           Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} style={{ height: "10rem", borderRadius: "var(--radius-md)" }} />
+            <Skeleton key={i} style={{ height: "5rem", margin: "0.5rem" }} />
           ))}
         {sichtbar?.map((k) => {
           const z = statistik.data && (statistik.data.get(k.id) ?? KEINE_ZAHLEN);
           return (
-            <article key={k.id} className={styles.karte}>
-              <h2 className={styles.name}>
-                <Link to={`/kunde/${k.id}`}>{k.name}</Link>
-              </h2>
-              {k.anschrift && <p className={styles.klein}>{k.anschrift}</p>}
-              {z && (
-                <>
-                  <p className={styles.klein}>
-                    {z.orte} {z.orte === 1 ? "Ort" : "Orte"} · {z.geraete}{" "}
-                    {z.geraete === 1 ? "Gerät" : "Geräte"}
-                  </p>
-                  <div className={styles.zeile}>
-                    {z.ueberfaellig > 0 && (
-                      <Badge variant="destructive">{z.ueberfaellig} überfällig</Badge>
-                    )}
-                    {z.bald > 0 && <Badge variant="warning">{z.bald} bald fällig</Badge>}
-                    {z.geraete > 0 && z.ueberfaellig + z.bald === 0 && (
-                      <Badge variant="success">Nichts fällig</Badge>
-                    )}
-                    {k.archiviert && <Badge variant="outline">Archiviert</Badge>}
-                  </div>
-                </>
-              )}
+            <article key={k.id} className={styles.reihe}>
+              <div>
+                <h2 className={styles.name}>
+                  <Link to={`/kunde/${k.id}`}>{k.name}</Link>
+                </h2>
+                {k.anschrift && <p className={styles.klein}>{k.anschrift}</p>}
+              </div>
+              <p className={`${styles.klein} ${styles.zahlen}`}>
+                {z &&
+                  `${z.geraete} ${z.geraete === 1 ? "Gerät" : "Geräte"}, ${z.orte} ${z.orte === 1 ? "Ort" : "Orte"}`}
+              </p>
+              <div className={styles.badges}>
+                {z && z.ueberfaellig > 0 && (
+                  <Badge variant="destructive">{z.ueberfaellig} überfällig</Badge>
+                )}
+                {z && z.bald > 0 && <Badge variant="warning">{z.bald} bald fällig</Badge>}
+                {z && z.geraete > 0 && z.ueberfaellig + z.bald === 0 && (
+                  <Badge variant="success">Nichts fällig</Badge>
+                )}
+                {k.archiviert && <Badge variant="outline">Archiviert</Badge>}
+              </div>
               <div className={styles.aktionen}>
                 <Button
                   variant="ghost"

@@ -9,4 +9,4 @@ body {
 h1, h2, h3 { font-family: var(--font-family-display); margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; }
-@media print { [data-sonner-toaster] { display: none !important; } }
+@media print { html, body { background: #fff; } [data-sonner-toaster] { display: none !important; } }

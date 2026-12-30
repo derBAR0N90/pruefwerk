@@ -42,7 +42,7 @@
 }
 
 .nummer {
-  font-family: var(--font-family-monospace);
+  font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
   font-size: 0.9375rem;
 }
@@ -50,7 +50,9 @@
 .titel {
   margin: 0;
   font-family: var(--font-family-display);
-  font-size: 2rem;
+  font-size: 2.125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
@@ -71,9 +73,10 @@
   flex-direction: column;
   gap: var(--spacing-4);
   padding: var(--spacing-6);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--card);
+  box-shadow: var(--shadow-md);
 }
 
 .h2 {
@@ -113,20 +116,19 @@
 
 .zahl {
   min-height: 3.5rem;
-  font-family: var(--font-family-monospace);
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
 
 .einheit {
   min-width: 2.5rem;
-  font-family: var(--font-family-monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 1.125rem;
   color: var(--muted-foreground);
 }
 
 .grenze {
-  font-family: var(--font-family-monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   font-weight: 400;
   color: var(--muted-foreground);
@@ -143,9 +145,8 @@
   display: flex;
   gap: var(--spacing-3);
   padding: var(--spacing-3) var(--spacing-4);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--warning-soft);
   color: var(--foreground);
 }
 

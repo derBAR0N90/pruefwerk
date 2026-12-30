@@ -3,7 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#17454f" />
+    <meta name="theme-color" content="#0c3640" />
+    <script>
+      // Vor dem ersten Bild: gewählte Darstellung setzen (siehe src/helpers/thema.ts).
+      try {
+        var t = localStorage.getItem("pruefwerk.thema");
+        if (t === "dunkel" || (t !== "hell" && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.documentElement.dataset.thema = "dunkel";
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>PrüfWerk</title>
   </head>
   <body>

@@ -15,7 +15,9 @@
 .titel {
   margin: 0;
   font-family: var(--font-family-display);
-  font-size: 2.25rem;
+  font-size: 2.125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
@@ -25,10 +27,11 @@
 }
 
 .kopfKarte {
-  padding: var(--spacing-4) var(--spacing-5);
-  border: 1px solid var(--border);
+  padding: var(--spacing-5);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--card);
+  box-shadow: var(--shadow-md);
 }
 
 .h2 {
@@ -77,15 +80,19 @@
   min-height: var(--tap-size);
 }
 
-.containerWahl {
+.werkzeug .containerWahl {
+  flex: 0 1 14rem;
+  width: auto;
   min-width: 13rem;
   min-height: var(--tap-size);
 }
 
 .liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
 }
 
 .zeile {
@@ -95,19 +102,21 @@
   gap: var(--spacing-4);
   min-height: 4rem;
   padding: var(--spacing-2) var(--spacing-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--card);
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
+}
+
+.zeile:last-child {
+  border-bottom: 0;
 }
 
 .zeile:hover {
   background: var(--surface);
 }
 
-.gewaehlt {
-  border-color: var(--primary);
-  background: var(--surface);
+.gewaehlt,
+.gewaehlt:hover {
+  background: var(--primary-soft);
 }
 
 .haupt {
@@ -118,7 +127,7 @@
 }
 
 .nummer {
-  font-family: var(--font-family-monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
@@ -236,5 +245,11 @@
 @media (max-width: 480px) {
   .fussleiste .zurueck {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .werkzeug .containerWahl {
+    flex: 1 1 100%;
   }
 }

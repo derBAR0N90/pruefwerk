@@ -9,13 +9,15 @@ import { Skeleton } from "./Skeleton";
 import { supabase } from "../helpers/supabase";
 import { useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
+import { Logo } from "./Logo";
+import { ThemaWahl } from "./ThemaWahl";
 import { KundenWahl } from "./KundenWahl";
 import { useSession } from "../helpers/useSession";
 import { toast } from "../helpers/toast";
 
 const Marke = () => (
   <div className={styles.marke}>
-    <ClipboardCheck size={26} />
+    <Logo size={32} />
     <span>PrüfWerk</span>
   </div>
 );
@@ -206,6 +208,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
             <div className={styles.abdunklung} onClick={menue.schliessen} />
             <aside id="seitenmenue" className={styles.menue}>
               <Navigation />
+              <ThemaWahl />
             </aside>
           </>
         )}

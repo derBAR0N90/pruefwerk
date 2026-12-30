@@ -83,7 +83,7 @@ export default function Orte() {
         <div>
           <h1 className={styles.titel}>Orte</h1>
           <p className={styles.untertitel}>
-            {kunde.name} · Gebäude, Räume oder Container, in denen Geräte liegen
+            {kunde.name}: Gebäude, Räume oder Container, in denen Geräte liegen
           </p>
         </div>
         <Button size="lg" onClick={() => oeffnen("neu")}>
@@ -91,10 +91,10 @@ export default function Orte() {
         </Button>
       </div>
 
-      <div className={styles.raster}>
+      <div className={styles.liste}>
         {orte.isLoading &&
           Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} style={{ height: "7rem", borderRadius: "var(--radius-md)" }} />
+            <Skeleton key={i} style={{ height: "4.5rem", margin: "0.5rem" }} />
           ))}
         {orte.isError && (
           <p>Die Orte konnten nicht geladen werden: {orte.error.message}</p>
@@ -102,34 +102,38 @@ export default function Orte() {
         {orte.data?.length === 0 && <p>Dieser Kunde hat noch keine Orte.</p>}
         {orte.data?.map((c) => {
           const { label, Icon } = ORT_TYPEN[c.typ];
+          const geraete = anzahl.get(c.id) ?? 0;
           return (
-          <div key={c.id} className={styles.karte}>
-            <div className={styles.kartenKopf}>
-              <Icon size={22} className={styles.icon} aria-label={label} />
+          <div key={c.id} className={styles.reihe}>
+            <span className={styles.icon} role="img" aria-label={label} title={label}>
+              <Icon size={22} strokeWidth={1.6} />
+            </span>
+            <div>
               <h2 className={styles.name}>{c.name}</h2>
-              <Button
-                variant="ghost"
-                size="icon-md"
-                aria-label={`${c.name} bearbeiten`}
-                onClick={() => oeffnen(c)}
-              >
-                <Pencil size={18} />
-              </Button>
+              {c.etiketten_id && <p className={styles.klein}>Etikett {c.etiketten_id}</p>}
+              {c.bemerkungen && <p className={styles.klein}>{c.bemerkungen}</p>}
             </div>
             <div className={styles.anzahl}>
-              <span className={styles.zahl}>{anzahl.get(c.id) ?? 0}</span> Geräte
+              <strong>{geraete}</strong> {geraete === 1 ? "Gerät" : "Geräte"}
             </div>
-            {c.etiketten_id && (
-              <div className={styles.etikett}>Etikett {c.etiketten_id}</div>
-            )}
-            {c.bemerkungen && <p className={styles.bemerkung}>{c.bemerkungen}</p>}
-            {(anzahl.get(c.id) ?? 0) > 0 && (
-              <Button variant="outline" asChild>
-                <Link to={`/kunde/${kunde.id}/protokoll?ort=${c.id}`}>
-                  <Printer size={18} /> Protokolle drucken
-                </Link>
-              </Button>
-            )}
+            <div className={styles.drucken}>
+              {geraete > 0 && (
+                <Button variant="outline" asChild>
+                  <Link to={`/kunde/${kunde.id}/protokoll?ort=${c.id}`}>
+                    <Printer size={18} /> Protokolle drucken
+                  </Link>
+                </Button>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="icon-md"
+              className={styles.bearbeiten}
+              aria-label={`${c.name} bearbeiten`}
+              onClick={() => oeffnen(c)}
+            >
+              <Pencil size={18} />
+            </Button>
           </div>
           );
         })}
