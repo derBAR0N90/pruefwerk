@@ -2,7 +2,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, CircleHelp,
-  LogOut, MapPin, Menu, Printer, Settings, ShieldAlert, Users } from "lucide-react";
+  LogOut, MapPin, Menu, Printer, RefreshCw, Settings, ShieldAlert, Users } from "lucide-react";
 import styles from "./AuthGate.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -219,6 +219,17 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
         <Link to="/" className={styles.markeLink}>
           <Marke />
         </Link>
+        {/* Lädt die ganze App neu: aktuelle Daten und, falls es eine gibt, die neue Version */}
+        <Button
+          variant="ghost"
+          size="icon-md"
+          className={styles.aktualisieren}
+          aria-label="Aktualisieren"
+          title="Aktualisieren"
+          onClick={() => window.location.reload()}
+        >
+          <RefreshCw size={22} />
+        </Button>
       </header>
       <div className={styles.koerper}>
         {menue.offen && (

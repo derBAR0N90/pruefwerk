@@ -17,6 +17,7 @@ import EinstellungenSeite from "./pages/EinstellungenSeite";
 import Hilfe from "./pages/Hilfe";
 import Pruefung from "./pages/Pruefung";
 import Protokoll from "./pages/Protokoll";
+import Ueberfaellig from "./pages/Ueberfaellig";
 
 themaStarten();
 
@@ -39,11 +40,13 @@ createRoot(document.getElementById("root")!).render(
               <Route index element={<Geraete />} />
               <Route path="orte" element={<Orte />} />
               <Route path="protokoll" element={<Protokoll />} />
+              <Route path="ueberfaellig" element={<Ueberfaellig />} />
             </Route>
             <Route element={<KundeRahmen />}>
               <Route path="/geraete" element={<Geraete />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/protokoll" element={<Protokoll />} />
+              <Route path="/ueberfaellig" element={<Ueberfaellig />} />
             </Route>
             <Route path="/einstellungen" element={<EinstellungenSeite />} />
             <Route path="/hilfe" element={<Hilfe />} />

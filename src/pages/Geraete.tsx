@@ -194,6 +194,13 @@ export default function Geraete() {
             </Link>
           </Button>
         )}
+        {zaehler.ueberfaellig > 0 && (
+          <Button variant="outline" size="lg" asChild>
+            <Link to={`${pfad("ueberfaellig", kunde?.id)}${ortFilter === "alle" ? "" : `?ort=${ortFilter}`}`}>
+              <Printer size={18} /> Überfällige drucken
+            </Link>
+          </Button>
+        )}
         <ToggleGroup
           type="single"
           size="lg"

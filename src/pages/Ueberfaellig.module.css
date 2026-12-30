@@ -1,0 +1,128 @@
+.seite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.leiste {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+/* Wie das Protokoll: schwarz auf weiß in Arial 9 Punkt, unabhängig vom Aussehen der App */
+.blatt {
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 10mm;
+  overflow-x: auto;
+  background: #fff;
+  color: #111;
+  font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
+  font-size: 9pt;
+  line-height: 1.2;
+  box-shadow: var(--shadow-lg);
+}
+
+.titel {
+  font-family: inherit;
+  font-size: 16pt;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.untertitel {
+  margin: 2mm 0 4mm;
+}
+
+.tabelle {
+  width: 100%;
+  min-width: 166mm;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.tabelle th,
+.tabelle td {
+  padding: 1.4mm 2mm;
+  border: 1px solid #8a8f94;
+  text-align: left;
+}
+
+.tabelle td:not(:nth-child(2)),
+.tabelle thead th {
+  white-space: nowrap;
+}
+
+.tabelle thead th {
+  background: #dfe2e4;
+}
+
+.etikett {
+  width: 24mm;
+}
+
+.letzte {
+  width: 27mm;
+}
+
+.faellig {
+  width: 20mm;
+}
+
+.tage {
+  width: 20mm;
+}
+
+.haken {
+  width: 17mm;
+}
+
+.seitenzahl {
+  margin: 2mm 0 0;
+  text-align: right;
+  color: #555;
+}
+
+.tabelle .kunde th {
+  background: #eef2f7;
+  font-size: 10pt;
+}
+
+.tabelle .standort th {
+  background: #f1f2f3;
+}
+
+.erledigt span {
+  display: block;
+  width: 3.5mm;
+  height: 3.5mm;
+  margin: 0 auto;
+  border: 1px solid #111;
+}
+
+@media (max-width: 720px) {
+  .blatt {
+    padding: var(--spacing-4);
+  }
+}
+
+@media print {
+  .leiste {
+    display: none;
+  }
+  .seite {
+    display: block;
+  }
+  .blatt {
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+    box-shadow: none;
+  }
+  .blatt:not(:last-child) {
+    break-after: page;
+  }
+}
