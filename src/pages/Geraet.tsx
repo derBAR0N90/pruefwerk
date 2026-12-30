@@ -1,9 +1,17 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, ClipboardCheck, Pencil, Printer, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ClipboardCheck, Pencil, Printer, Trash2, XCircle } from "lucide-react";
 import styles from "./Geraet.module.css";
 import { Button } from "../components/Button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/Dialog";
 import { Badge } from "../components/Badge";
 import { Skeleton } from "../components/Skeleton";
 import { StatusBadge } from "../components/StatusBadge";
@@ -14,7 +22,7 @@ import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 import { formatDatum } from "../helpers/pruefStatus";
-import { naechstePruefung } from "../helpers/naechstePruefung";
+import { geraetStand } from "../helpers/geraetStand";
 import { Input } from "../components/Input";
 import { pfad } from "../helpers/pfad";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
@@ -67,26 +75,43 @@ export default function GeraetDetail() {
 
   const [datumEdit, setDatumEdit] = useState<{ id: string; datum: string } | null>(null);
 
+  const [zuLoeschen, setZuLoeschen] = useState<Pruefung | null>(null);
+
+  /** Nach einer Änderung an der Historie: Gerät an die jüngste Prüfung anpassen. */
+  const standAktualisieren = async () => {
+    if (!geraet.data) return;
+    const [juengste] = await supabase.select<Pruefung>(
+      "pruefungen",
+      `select=pruefdatum,ergebnis&betriebsmittel_id=eq.${geraetId}&order=pruefdatum.desc,created_at.desc&limit=1`,
+    );
+    await supabase.update(
+      "betriebsmittel",
+      `id=eq.${geraetId}`,
+      geraetStand(juengste, geraet.data.pruefintervall),
+    );
+  };
+
+  const pruefungLoeschen = useMutation({
+    mutationFn: async (id: string) => {
+      const geloescht = await supabase.remove("pruefungen", `id=eq.${id}`);
+      if (geloescht.length === 0) throw new Error("Die Prüfung konnte nicht gelöscht werden.");
+      await standAktualisieren();
+    },
+    onSuccess: () => toast.success("Prüfung gelöscht"),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Die Prüfung konnte nicht gelöscht werden."),
+    onSettled: () => {
+      setZuLoeschen(null);
+      queryClient.invalidateQueries({ queryKey: ["pruefungen", geraetId] });
+      queryClient.invalidateQueries({ queryKey: ["geraet", geraetId] });
+      queryClient.invalidateQueries({ queryKey: ["betriebsmittel"] });
+    },
+  });
+
   const datumSpeichern = useMutation({
     mutationFn: async ({ id, datum }: { id: string; datum: string }) => {
       await supabase.update("pruefungen", `id=eq.${id}`, { pruefdatum: datum });
-      // Gerät an die (neue) jüngste Prüfung anpassen
-      const liste = (historie.data ?? []).map((p) =>
-        p.id === id ? { ...p, pruefdatum: datum } : p,
-      );
-      const juengste = [...liste].sort((a, b) =>
-        b.pruefdatum.localeCompare(a.pruefdatum),
-      )[0];
-      const g = geraet.data;
-      if (juengste && g) {
-        const bestanden = juengste.ergebnis === "bestanden";
-        await supabase.update("betriebsmittel", `id=eq.${geraetId}`, {
-          letzte_pruefung: juengste.pruefdatum,
-          naechste_pruefung: bestanden
-            ? naechstePruefung(juengste.pruefdatum, g.pruefintervall)
-            : juengste.pruefdatum,
-        });
-      }
+      await standAktualisieren();
     },
     onSuccess: () => {
       setDatumEdit(null);
@@ -214,6 +239,7 @@ export default function GeraetDetail() {
                   <th>Isolation</th>
                   <th>Ableitstrom</th>
                   <th>Prüfer</th>
+                  <th aria-label="Löschen" />
                 </tr>
               </thead>
               <tbody>
@@ -271,6 +297,16 @@ export default function GeraetDetail() {
                     </td>
                     <td className={styles.mono}>{zahl(p.ersatzableitstrom, "mA")}</td>
                     <td>{p.pruefer || "–"}</td>
+                    <td>
+                      <Button
+                        size="icon-md"
+                        variant="ghost"
+                        aria-label={`Prüfung vom ${formatDatum(p.pruefdatum)} löschen`}
+                        onClick={() => setZuLoeschen(p)}
+                      >
+                        <Trash2 size={18} />
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -278,6 +314,40 @@ export default function GeraetDetail() {
           </div>
         )}
       </section>
+
+      <Dialog
+        open={zuLoeschen !== null}
+        onOpenChange={(o) => !o && !pruefungLoeschen.isPending && setZuLoeschen(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Prüfung löschen?</DialogTitle>
+            <DialogDescription>
+              {zuLoeschen && `Prüfung vom ${formatDatum(zuLoeschen.pruefdatum)}, ${zuLoeschen.ergebnis}. `}
+              Sie wird mit allen Messwerten endgültig gelöscht und erscheint auf keinem Protokoll mehr. Das
+              lässt sich nicht rückgängig machen.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={pruefungLoeschen.isPending}
+              onClick={() => setZuLoeschen(null)}
+            >
+              Abbrechen
+            </Button>
+            <Button
+              variant="destructive"
+              size="lg"
+              disabled={pruefungLoeschen.isPending}
+              onClick={() => zuLoeschen && pruefungLoeschen.mutate(zuLoeschen.id)}
+            >
+              {pruefungLoeschen.isPending ? "Löscht …" : "Endgültig löschen"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <BetriebsmittelForm
         kundeId={g.kunde_id}

@@ -205,7 +205,6 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
         <Link to="/" className={styles.markeLink}>
           <Marke />
         </Link>
-        <span className={styles.mail}>{session.email}</span>
       </header>
       <div className={styles.koerper}>
         {menue.offen && (
