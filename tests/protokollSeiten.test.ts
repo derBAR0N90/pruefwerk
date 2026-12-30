@@ -18,13 +18,24 @@ test("trennt Kunden, auch wenn ihre Orte gleich heißen, und zählt je Kunde", (
   ]);
 });
 
-test("sieben Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Orts", () => {
+test("sieben Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Kunden", () => {
   const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
   expect(seiten.map((s) => [s.standort, s.eintraege.length, s.letzte])).toEqual([
-    ["Ohne Ort", 1, true],
+    ["Ohne Ort", 1, false],
     ["Ort 2", 7, false],
-    ["Ort 2", 1, true],
+    ["Ort 2", 1, false],
     ["Ort 10", 1, true],
+  ]);
+});
+
+test("jeder Kunde hat ein Unterschriftsblatt mit allen, die geprüft haben", () => {
+  const von = (kunde: string, ort: string, pruefer: string | null) => ({ ...e(kunde, ort, 1), pruefung: { pruefer } });
+  const seiten = seitenAufteilen([von("a", "Büro", "Anna"), von("a", "Lager", "Ben "), von("a", "Zelt", "Anna"), von("b", "Büro", null)], ["a", "b"]);
+  expect(seiten.map((s) => [s.kundeId, s.standort, s.letzte, s.pruefer])).toEqual([
+    ["a", "Büro", false, "Anna, Ben"],
+    ["a", "Lager", false, "Anna, Ben"],
+    ["a", "Zelt", true, "Anna, Ben"],
+    ["b", "Büro", true, ""],
   ]);
 });
 

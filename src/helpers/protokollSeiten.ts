@@ -34,8 +34,10 @@ export type ProtokollSeite = {
   kundeId: string;
   standort: string;
   eintraege: ProtokollEintrag[];
-  /** Letztes Blatt dieses Orts – dort wird unterschrieben. */
+  /** Letztes Blatt des Kunden – nur dort wird unterschrieben. */
   letzte: boolean;
+  /** Alle, die für dieses Protokoll geprüft haben, auch auf den Blättern davor. */
+  pruefer: string;
   /** Seitenzählung je Kunde, denn jeder bekommt sein eigenes Protokoll. */
   seite: number;
   seiten: number;
@@ -43,8 +45,17 @@ export type ProtokollSeite = {
 
 export function seitenAufteilen(eintraege: ProtokollEintrag[], kundenIds: string[]): ProtokollSeite[] {
   return kundenIds.flatMap((kundeId) => {
-    const seiten = nachOrten(eintraege.filter((e) => e.geraet.kunde_id === kundeId));
-    return seiten.map((s, i) => ({ ...s, kundeId, seite: i + 1, seiten: seiten.length }));
+    const eigene = eintraege.filter((e) => e.geraet.kunde_id === kundeId);
+    const pruefer = [...new Set(eigene.map((e) => e.pruefung?.pruefer?.trim()).filter(Boolean))].join(", ");
+    const seiten = nachOrten(eigene);
+    return seiten.map((s, i) => ({
+      ...s,
+      kundeId,
+      pruefer,
+      seite: i + 1,
+      seiten: seiten.length,
+      letzte: i === seiten.length - 1,
+    }));
   });
 }
 
@@ -63,10 +74,6 @@ function nachOrten(eintraege: ProtokollEintrag[]) {
   return [...gruppen.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], "de", { numeric: true }))
     .flatMap(([standort, liste]) =>
-      aufBlaetter(liste).map((blatt, i, alle) => ({
-        standort,
-        eintraege: blatt,
-        letzte: i === alle.length - 1,
-      })),
+      aufBlaetter(liste).map((blatt) => ({ standort, eintraege: blatt })),
     );
 }

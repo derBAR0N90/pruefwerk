@@ -27,8 +27,10 @@ type Props = {
   grenzwerte: Grenzwerte;
   seite: number;
   seiten: number;
-  /** Unterschrift nur auf der letzten Seite eines Protokolls (je Ort) */
+  /** Unterschrift nur auf der letzten Seite des Protokolls */
   letzteSeite: boolean;
+  /** Wer geprüft hat, laut den Prüfungen; leer = Angabe aus dem Formular */
+  pruefer: string;
 };
 
 type Urteil = "ok" | "mangel" | "offen" | "nichtErfasst" | "nichtBestaetigt";
@@ -177,9 +179,7 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
   );
 }
 
-export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, seiten, letzteSeite }: Props) {
-  // Wer geprüft hat, steht bei der Prüfung; die Angabe im Formular füllt nur Lücken.
-  const pruefer = [...new Set(eintraege.map((e) => e.pruefung?.pruefer?.trim()).filter(Boolean))].join(", ");
+export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, seiten, letzteSeite, pruefer }: Props) {
   const normen = [...new Set(eintraege.map((e) => PRUEFARTEN[e.pruefung?.pruefart ?? "wiederholung"].norm))].join(" und ");
   const ohnePruefgeraet = eintraege.some((e) => !e.pruefung?.pruefgeraet);
   return (

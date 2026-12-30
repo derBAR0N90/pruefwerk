@@ -193,6 +193,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
             seite={s.seite}
             seiten={s.seiten}
             letzteSeite={s.letzte}
+            pruefer={s.pruefer}
           />
         ))}
       </div>
