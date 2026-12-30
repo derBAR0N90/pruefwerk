@@ -188,6 +188,12 @@
   font-size: 0.9063rem;
 }
 
+.kunde {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.9063rem;
+}
+
 .nummer {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -227,6 +233,12 @@
   }
   .ort {
     grid-area: 2 / 3;
+  }
+  .kunde {
+    display: inline;
+  }
+  .kunde::before {
+    content: " · ";
   }
   .status {
     grid-area: 3 / 2 / 4 / -1;

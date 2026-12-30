@@ -18,10 +18,10 @@ import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteBild } from "../components/GeraeteSymbol";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
-import { Select } from "../components/Select";
+import { OrtFilter } from "../components/OrtFilter";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
-import { useOrte } from "../helpers/useOrte";
-import { useKunde } from "./KundeRahmen";
+import { pfad } from "../helpers/pfad";
+import { useAuswahl } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
@@ -30,9 +30,13 @@ import type { Betriebsmittel } from "../helpers/dbTypes";
 type Ansicht = "alle" | "faellig" | "ohneid";
 
 export default function Geraete() {
-  const kunde = useKunde();
-  const liste = useBetriebsmittelListe(kunde.id);
-  const orte = useOrte(kunde.id);
+  const { kunde, kunden } = useAuswahl();
+  const liste = useBetriebsmittelListe(kunde?.id ?? null);
+  const kundenName = useMemo(() => new Map(kunden.map((k) => [k.id, k.name])), [kunden]);
+  const sichtbar = useMemo(
+    () => liste.data?.filter((g) => kundenName.has(g.kunde_id)),
+    [liste.data, kundenName],
+  );
   const navigate = useNavigate();
   const [suche, setSuche] = useState("");
   const [ortFilter, setOrtFilter] = useState("alle");
@@ -61,18 +65,18 @@ export default function Geraete() {
 
   const zaehler = useMemo(() => {
     const z = { ueberfaellig: 0, bald: 0, ok: 0 };
-    liste.data?.forEach((g) => {
+    sichtbar?.forEach((g) => {
       const t = pruefStatus(g.naechste_pruefung).tone;
       if (t === "ueberfaellig") z.ueberfaellig++;
       else if (t === "bald") z.bald++;
       else if (t === "ok") z.ok++;
     });
     return z;
-  }, [liste.data]);
+  }, [sichtbar]);
 
   const gefiltert = useMemo(() => {
     const q = suche.trim().toLowerCase();
-    return (liste.data ?? []).filter((g) => {
+    return (sichtbar ?? []).filter((g) => {
       if (ortFilter !== "alle" && g.container_id !== ortFilter)
         return false;
       const tone = pruefStatus(g.naechste_pruefung).tone;
@@ -81,20 +85,20 @@ export default function Geraete() {
       if (ansicht === "ohneid" && !g.etiketten_id.startsWith("OHNE-ID"))
         return false;
       if (!q) return true;
-      return [g.etiketten_id, g.geraeteart, g.hersteller, g.seriennummer]
+      return [g.etiketten_id, g.geraeteart, g.hersteller, g.seriennummer, !kunde && kundenName.get(g.kunde_id)]
         .filter(Boolean)
         .some((t) => String(t).toLowerCase().includes(q));
     });
-  }, [liste.data, suche, ortFilter, ansicht]);
+  }, [sichtbar, kundenName, kunde, suche, ortFilter, ansicht]);
 
   return (
     <div className={styles.seite}>
-      <title>{`Geräte ${kunde.name} – PrüfWerk`}</title>
+      <title>{`Geräte ${kunde?.name ?? ""} – PrüfWerk`}</title>
       <div className={styles.kopfzeile}>
         <div>
           <h1 className={styles.titel}>Geräte</h1>
           <p className={styles.untertitel}>
-            {liste.data ? `${kunde.name}, ${liste.data.length} Betriebsmittel` : "Wird geladen …"}
+            {sichtbar ? `${kunde?.name ?? "Alle Kunden"}, ${sichtbar.length} Betriebsmittel` : "Wird geladen …"}
           </p>
         </div>
         <Button size="lg" onClick={() => setNeu(true)}>
@@ -139,22 +143,16 @@ export default function Geraete() {
             className={styles.sucheFeld}
           />
         </div>
-        <Select
-          aria-label="Ort"
+        <OrtFilter
+          kunde={kunde}
+          kunden={kunden}
           className={styles.containerWahl}
           value={ortFilter}
           onValueChange={setOrtFilter}
-        >
-          <option value="alle">Alle Orte</option>
-          {orte.data?.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
+        />
         {ortFilter !== "alle" && (
           <Button variant="outline" size="lg" asChild>
-            <Link to={`/kunde/${kunde.id}/protokoll?ort=${ortFilter}`}>
+            <Link to={`${pfad("protokoll", kunde?.id)}?ort=${ortFilter}`}>
               <Printer size={18} /> Protokolle drucken
             </Link>
           </Button>
@@ -181,14 +179,14 @@ export default function Geraete() {
             Die Geräte konnten nicht geladen werden: {liste.error.message}
           </p>
         )}
-        {liste.data && gefiltert.length === 0 && (
-          <p className={styles.leer}>{liste.data.length === 0 ? "Dieser Kunde hat noch keine Geräte." : "Keine Geräte gefunden."}</p>
+        {sichtbar && gefiltert.length === 0 && (
+          <p className={styles.leer}>{sichtbar.length === 0 ? "Noch keine Geräte angelegt." : "Keine Geräte gefunden."}</p>
         )}
         {gefiltert.length > 0 && (
           <div className={styles.spalten} aria-hidden="true">
             <span />
             <span>Gerät</span>
-            <span>Ort</span>
+            <span>{kunde ? "Ort" : "Ort und Kunde"}</span>
             <span>Etikett</span>
             <span>Nächste Prüfung</span>
           </div>
@@ -211,7 +209,10 @@ export default function Geraete() {
                     .join(" · ")}
                 </span>
               </div>
-              <span className={styles.ort}>{g.containers?.name ?? "Kein Ort"}</span>
+              <span className={styles.ort}>
+                {g.containers?.name ?? "Kein Ort"}
+                {!kunde && <span className={styles.kunde}>{kundenName.get(g.kunde_id)}</span>}
+              </span>
               <span className={styles.nummer}>{g.etiketten_id}</span>
               <span className={styles.status}>
                 <StatusBadge naechste={g.naechste_pruefung} />
@@ -272,7 +273,8 @@ export default function Geraete() {
       </Dialog>
 
       <BetriebsmittelForm
-        kundeId={kunde.id}
+        kundeId={kunde?.id ?? null}
+        kunden={kunden}
         open={neu}
         onOpenChange={setNeu}
         onGespeichert={(id) => navigate(`/geraet/${id}`)}

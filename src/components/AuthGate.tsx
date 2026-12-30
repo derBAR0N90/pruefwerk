@@ -7,6 +7,7 @@ import { Button } from "./Button";
 import { Input } from "./Input";
 import { Skeleton } from "./Skeleton";
 import { supabase } from "../helpers/supabase";
+import { pfad } from "../helpers/pfad";
 import { useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { Logo } from "./Logo";
@@ -106,27 +107,39 @@ const Anmeldung = () => {
 const navKlasse = ({ isActive }: { isActive: boolean }) =>
   `${styles.navLink} ${isActive ? styles.aktiv : ""}`;
 
-const Navigation = () => {
-  const kundeId = useAktuelleKundeId();
+const Navigation = ({ kundeId }: { kundeId: string | undefined }) => {
   return (
     <nav className={styles.nav} aria-label="Seiten">
       <NavLink to="/" end className={navKlasse}>
         <Users size={20} /> Kunden
       </NavLink>
-      {kundeId && <KundenWahl kundeId={kundeId} />}
-      <NavLink to={kundeId ? `/kunde/${kundeId}` : "/geraete"} end className={navKlasse}>
+      <KundenWahl kundeId={kundeId} />
+      <NavLink to={pfad("geraete", kundeId)} end className={navKlasse}>
         <ClipboardCheck size={20} /> Geräte
       </NavLink>
-      <NavLink to={kundeId ? `/kunde/${kundeId}/orte` : "/orte"} className={navKlasse}>
+      <NavLink to={pfad("orte", kundeId)} className={navKlasse}>
         <MapPin size={20} /> Orte
       </NavLink>
-      <NavLink to={kundeId ? `/kunde/${kundeId}/protokoll` : "/protokolle"} className={navKlasse}>
+      <NavLink to={pfad("protokoll", kundeId)} className={navKlasse}>
         <Printer size={20} /> Protokolle
       </NavLink>
       <div className={styles.unten}>
-        <NavLink to="/einstellungen" state={{ kundeId }} className={navKlasse}>
+        <NavLink to="/einstellungen" className={navKlasse}>
           <Settings size={20} /> Einstellungen
         </NavLink>
+        <Button
+          variant="ghost"
+          size="icon-md"
+          className={styles.abmelden}
+          aria-label="Abmelden"
+          title="Abmelden"
+          onClick={() => {
+            supabase.signOut();
+            toast("Abgemeldet");
+          }}
+        >
+          <LogOut size={20} />
+        </Button>
       </div>
     </nav>
   );
@@ -135,6 +148,7 @@ const Navigation = () => {
 export const AuthGate = ({ children }: { children: ReactNode }) => {
   const session = useSession();
   const menue = useMenue();
+  const kundeId = useAktuelleKundeId();
   const zulassung = useQuery({
     queryKey: ["zugelassen", session?.email],
     queryFn: () => supabase.istZugelassen(),
@@ -187,27 +201,14 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
         <Link to="/" className={styles.markeLink}>
           <Marke />
         </Link>
-        <div className={styles.nutzer}>
-          <span className={styles.mail}>{session.email}</span>
-          <Button
-            variant="ghost"
-            size="icon-md"
-            aria-label="Abmelden"
-            onClick={() => {
-              supabase.signOut();
-              toast("Abgemeldet");
-            }}
-          >
-            <LogOut size={20} />
-          </Button>
-        </div>
+        <span className={styles.mail}>{session.email}</span>
       </header>
       <div className={styles.koerper}>
         {menue.offen && (
           <>
             <div className={styles.abdunklung} onClick={menue.schliessen} />
             <aside id="seitenmenue" className={styles.menue}>
-              <Navigation />
+              <Navigation kundeId={kundeId} />
             </aside>
           </>
         )}

@@ -16,6 +16,9 @@ import { useFotoUrl } from "../helpers/useFotoUrl";
 import { formatDatum } from "../helpers/pruefStatus";
 import { naechstePruefung } from "../helpers/naechstePruefung";
 import { Input } from "../components/Input";
+import { pfad } from "../helpers/pfad";
+import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
+import { useKunden } from "../helpers/useKunden";
 import { useGeraet } from "../helpers/useGeraet";
 import type { Pruefung } from "../helpers/dbTypes";
 
@@ -30,6 +33,8 @@ export default function GeraetDetail() {
   const [bearbeiten, setBearbeiten] = useState(false);
 
   const geraet = useGeraet(geraetId);
+  const kundeId = useAktuelleKundeId();
+  const kundenName = useKunden().data?.find((k) => k.id === geraet.data?.kunde_id)?.name;
 
   const historie = useQuery({
     queryKey: ["pruefungen", geraetId],
@@ -116,7 +121,7 @@ export default function GeraetDetail() {
   return (
     <div className={styles.seite}>
       <title>{`${g.geraeteart ?? "Gerät"} – PrüfWerk`}</title>
-      <Link to={`/kunde/${g.kunde_id}`} className={styles.zurueck}>
+      <Link to={pfad("geraete", kundeId)} className={styles.zurueck}>
         <ArrowLeft size={18} /> Zur Übersicht
       </Link>
 
@@ -125,6 +130,7 @@ export default function GeraetDetail() {
           <div className={styles.nummer}>{g.etiketten_id}</div>
           <h1 className={styles.titel}>{g.geraeteart || "Ohne Bezeichnung"}</h1>
           <div className={styles.badges}>
+            {kundenName && <Badge variant="outline">{kundenName}</Badge>}
             <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
             <Badge variant="secondary">
               Schutzklasse {g.schutzklasse === 2 ? "II" : "I"}
@@ -137,7 +143,7 @@ export default function GeraetDetail() {
             <Pencil size={18} /> Bearbeiten
           </Button>
           <Button variant="outline" size="lg" asChild>
-            <Link to={`/kunde/${g.kunde_id}/protokoll?ids=${g.id}`}>
+            <Link to={`${pfad("protokoll", kundeId)}?ids=${g.id}`}>
               <Printer size={18} /> Protokoll
             </Link>
           </Button>

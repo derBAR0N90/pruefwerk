@@ -16,7 +16,8 @@ function anfangs(): boolean {
 /** Seitenmenü: am Rechner merkt es sich auf/zu, am Handy schließt es nach jeder Auswahl. */
 export const useMenue = () => {
   const [offen, setOffen] = useState(anfangs);
-  const { pathname } = useLocation();
+  // key ändert sich bei jedem Antippen, auch wenn die Seite dieselbe bleibt
+  const { key } = useLocation();
 
   const schliessen = () => setOffen(false);
   const umschalten = () => {
@@ -31,7 +32,7 @@ export const useMenue = () => {
 
   useEffect(() => {
     if (istSchmal()) setOffen(false);
-  }, [pathname]);
+  }, [key]);
 
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {

@@ -40,6 +40,22 @@
   font-size: 1.125rem;
 }
 
+.kopfText {
+  margin: 0 0 var(--spacing-4);
+  color: var(--muted-foreground);
+}
+
+.kunde {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.kundeSchmal {
+  display: none;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
 .kopfRaster {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -216,6 +232,9 @@
   }
   .container {
     display: none;
+  }
+  .kundeSchmal {
+    display: block;
   }
   .leiste {
     flex-wrap: wrap;

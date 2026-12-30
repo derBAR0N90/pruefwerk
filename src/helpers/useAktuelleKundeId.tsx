@@ -1,15 +1,34 @@
+import { useEffect } from "react";
 import { useLocation, useMatch } from "react-router-dom";
-import { useGeraet } from "./useGeraet";
+
+const KEY = "pruefwerk.kunde";
+
+function gemerkt(): string | undefined {
+  try {
+    return sessionStorage.getItem(KEY) || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
- * Kunde aus der Adresse – auf Geräte- und Prüfungsseiten der Kunde des Geräts,
- * in den Einstellungen der Kunde, von dem aus sie geöffnet wurden.
+ * Der gewählte Kunde; undefined = alle Kunden. Er steht in der Adresse. Geräte-, Prüfungs-
+ * und Einstellungsseite ändern die Auswahl nicht, dort gilt die zuletzt gemerkte weiter.
  */
 export const useAktuelleKundeId = (): string | undefined => {
-  const kunde = useMatch("/kunde/:kundeId/*");
-  const geraet = useMatch("/geraet/:geraetId");
-  const pruefung = useMatch("/pruefung/:geraetId");
-  const mitgegeben = (useLocation().state as { kundeId?: string } | null)?.kundeId;
-  const g = useGeraet(geraet?.params.geraetId ?? pruefung?.params.geraetId);
-  return kunde?.params.kundeId ?? g.data?.kunde_id ?? mitgegeben;
+  const { pathname } = useLocation();
+  const inAdresse = useMatch("/kunde/:kundeId/*")?.params.kundeId;
+  const neutral = /^\/(geraet|pruefung|einstellungen)(\/|$)/.test(pathname);
+  const kundeId = neutral ? gemerkt() : inAdresse;
+
+  useEffect(() => {
+    if (neutral) return;
+    try {
+      sessionStorage.setItem(KEY, inAdresse ?? "");
+    } catch {
+      /* dann gilt auf diesen Seiten „alle Kunden“ */
+    }
+  }, [neutral, inAdresse]);
+
+  return kundeId;
 };

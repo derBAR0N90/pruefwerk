@@ -20,11 +20,13 @@ import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
 import { useFotoUrl } from "../helpers/useFotoUrl";
-import type { Betriebsmittel } from "../helpers/dbTypes";
+import type { Betriebsmittel, Kunde } from "../helpers/dbTypes";
 
 type Props = {
   open: boolean;
-  kundeId: string;
+  /** null: Der Kunde wird im Formular gewählt (nur beim Anlegen). */
+  kundeId: string | null;
+  kunden?: Kunde[];
   onOpenChange: (offen: boolean) => void;
   geraet?: Betriebsmittel | null;
   onGespeichert?: (id: string) => void;
@@ -34,13 +36,16 @@ const KEIN_ORT = "__keiner";
 
 export const BetriebsmittelForm = ({
   open,
-  kundeId,
+  kundeId: festerKunde,
+  kunden = [],
   onOpenChange,
   geraet,
   onGespeichert,
 }: Props) => {
   const queryClient = useQueryClient();
-  const orte = useOrte(kundeId);
+  const [gewaehlterKunde, setGewaehlterKunde] = useState("");
+  const kundeId = festerKunde ?? gewaehlterKunde;
+  const orte = useOrte(kundeId || undefined);
   const [etikett, setEtikett] = useState("");
   const [geraeteart, setGeraeteart] = useState("");
   const [hersteller, setHersteller] = useState("");
@@ -56,6 +61,7 @@ export const BetriebsmittelForm = ({
 
   useEffect(() => {
     if (!open) return;
+    setGewaehlterKunde(kunden.length === 1 ? kunden[0].id : "");
     setEtikett(geraet?.etiketten_id ?? "");
     setGeraeteart(geraet?.geraeteart ?? "");
     setHersteller(geraet?.hersteller ?? "");
@@ -120,7 +126,7 @@ export const BetriebsmittelForm = ({
     },
   });
 
-  const gueltig = useMemo(() => etikett.trim().length > 0, [etikett]);
+  const gueltig = useMemo(() => etikett.trim().length > 0 && !!kundeId, [etikett, kundeId]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -150,6 +156,28 @@ export const BetriebsmittelForm = ({
           </div>
 
           <div className={styles.felder}>
+            {festerKunde === null && (
+              <div className={styles.feld}>
+                <span>Kunde *</span>
+                <Select
+                  aria-label="Kunde"
+                  value={gewaehlterKunde}
+                  onValueChange={(id) => {
+                    setGewaehlterKunde(id);
+                    setOrtId(KEIN_ORT);
+                  }}
+                >
+                  <option value="" disabled>
+                    Bitte wählen
+                  </option>
+                  {kunden.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
             <div className={styles.feld}>
               <label htmlFor="etikett">Etiketten-ID *</label>
               <div className={styles.mitScanner}>
@@ -212,7 +240,7 @@ export const BetriebsmittelForm = ({
             <div className={styles.feld}>
               <span>Ort</span>
               <Select aria-label="Ort" value={ortId} onValueChange={setOrtId}>
-                <option value={KEIN_ORT}>Kein Ort</option>
+                <option value={KEIN_ORT}>{kundeId ? "Kein Ort" : "Erst den Kunden wählen"}</option>
                 {orte.data?.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}

@@ -42,6 +42,14 @@
   text-align: center;
 }
 
+.gruppe {
+  padding: var(--spacing-3) var(--spacing-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .reihe {
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr) 7rem 14.5rem 2.5rem;

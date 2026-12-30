@@ -1,20 +1,24 @@
-import { useMatch, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import styles from "./AuthGate.module.css";
 import { Select } from "./Select";
+import { pfad } from "../helpers/pfad";
 import { useKunden } from "../helpers/useKunden";
 
-/** Kundenwechsel im Kopf; bleibt auf demselben Reiter (Geräte, Orte, Protokolle). */
-export const KundenWahl = ({ kundeId }: { kundeId: string }) => {
+const ALLE = "alle";
+
+/** Kundenwechsel im Menü; bleibt auf demselben Reiter (Geräte, Orte, Protokolle). */
+export const KundenWahl = ({ kundeId }: { kundeId: string | undefined }) => {
   const kunden = useKunden();
   const navigate = useNavigate();
-  const reiter = useMatch("/kunde/:kundeId/:reiter")?.params.reiter;
+  const reiter = useLocation().pathname.match(/\/(orte|protokoll)$/)?.[1] as "orte" | "protokoll" | undefined;
   return (
     <Select
       aria-label="Kunde wechseln"
       className={styles.kundenWahl}
-      value={kundeId}
-      onValueChange={(id) => navigate(`/kunde/${id}${reiter ? `/${reiter}` : ""}`)}
+      value={kundeId ?? ALLE}
+      onValueChange={(id) => navigate(pfad(reiter ?? "geraete", id === ALLE ? null : id))}
     >
+      <option value={ALLE}>Alle Kunden</option>
       {kunden.data
         ?.filter((k) => !k.archiviert || k.id === kundeId)
         .map((k) => (

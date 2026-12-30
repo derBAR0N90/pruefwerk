@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Printer } from "lucide-react";
@@ -18,18 +18,24 @@ import {
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
+import { pfad } from "../helpers/pfad";
+import { Select } from "../components/Select";
 import { ORT_TYPEN } from "../helpers/ortTypen";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
-import { useKunde } from "./KundeRahmen";
+import { useAuswahl } from "./KundeRahmen";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import type { Ort, OrtTyp } from "../helpers/dbTypes";
 
 export default function Orte() {
-  const kunde = useKunde();
-  const orte = useOrte(kunde.id);
-  const geraete = useBetriebsmittelListe(kunde.id);
+  const { kunde, kunden } = useAuswahl();
+  const orte = useOrte(kunde?.id ?? null);
+  const geraete = useBetriebsmittelListe(kunde?.id ?? null);
+  const gruppen = kunden
+    .map((k) => ({ kunde: k, orte: (orte.data ?? []).filter((o) => o.kunde_id === k.id) }))
+    .filter((g) => g.orte.length > 0);
   const queryClient = useQueryClient();
   const [bearbeiten, setBearbeiten] = useState<Ort | "neu" | null>(null);
+  const [neuFuer, setNeuFuer] = useState("");
   const [name, setName] = useState("");
   const [typ, setTyp] = useState<OrtTyp>("container");
   const [etikett, setEtikett] = useState("");
@@ -43,11 +49,17 @@ export default function Orte() {
     return m;
   }, [geraete.data]);
 
+  // Neuer Ort: die Art vorschlagen, die dieser Kunde schon benutzt
+  const kundeFuerNeuen = (id: string) => {
+    setNeuFuer(id);
+    setTyp(orte.data?.filter((o) => o.kunde_id === id).at(-1)?.typ ?? "raum");
+  };
+
   const oeffnen = (c: Ort | "neu") => {
     setBearbeiten(c);
+    if (c === "neu") kundeFuerNeuen(kunden.length === 1 ? kunden[0].id : "");
+    else setTyp(c.typ);
     setName(c === "neu" ? "" : c.name);
-    // Neuer Ort: die Art vorschlagen, die dieser Kunde schon benutzt
-    setTyp(c === "neu" ? (orte.data?.at(-1)?.typ ?? "raum") : c.typ);
     setEtikett(c === "neu" ? "" : (c.etiketten_id ?? ""));
     setBemerkung(c === "neu" ? "" : (c.bemerkungen ?? ""));
   };
@@ -60,7 +72,7 @@ export default function Orte() {
         etiketten_id: etikett.trim() || null,
         bemerkungen: bemerkung.trim() || null,
       };
-      if (bearbeiten === "neu") await supabase.insert("containers", { kunde_id: kunde.id, ...werte });
+      if (bearbeiten === "neu") await supabase.insert("containers", { kunde_id: neuFuer, ...werte });
       else if (bearbeiten)
         await supabase.update("containers", `id=eq.${bearbeiten.id}`, werte);
     },
@@ -78,12 +90,12 @@ export default function Orte() {
 
   return (
     <div className={styles.seite}>
-      <title>{`Orte ${kunde.name} – PrüfWerk`}</title>
+      <title>{`Orte ${kunde?.name ?? ""} – PrüfWerk`}</title>
       <div className={styles.kopfzeile}>
         <div>
           <h1 className={styles.titel}>Orte</h1>
           <p className={styles.untertitel}>
-            {kunde.name}: Gebäude, Räume oder Container, in denen Geräte liegen
+            {kunde?.name ?? "Alle Kunden"}: Gebäude, Räume oder Container, in denen Geräte liegen
           </p>
         </div>
         <Button size="lg" onClick={() => oeffnen("neu")}>
@@ -99,44 +111,49 @@ export default function Orte() {
         {orte.isError && (
           <p>Die Orte konnten nicht geladen werden: {orte.error.message}</p>
         )}
-        {orte.data?.length === 0 && <p>Dieser Kunde hat noch keine Orte.</p>}
-        {orte.data?.map((c) => {
-          const { label, Icon } = ORT_TYPEN[c.typ];
-          const geraete = anzahl.get(c.id) ?? 0;
-          return (
-          <div key={c.id} className={styles.reihe}>
-            <span className={styles.icon} role="img" aria-label={label} title={label}>
-              <Icon size={22} strokeWidth={1.6} />
-            </span>
-            <div>
-              <h2 className={styles.name}>{c.name}</h2>
-              {c.etiketten_id && <p className={styles.klein}>Etikett {c.etiketten_id}</p>}
-              {c.bemerkungen && <p className={styles.klein}>{c.bemerkungen}</p>}
-            </div>
-            <div className={styles.anzahl}>
-              <strong>{geraete}</strong> {geraete === 1 ? "Gerät" : "Geräte"}
-            </div>
-            <div className={styles.drucken}>
-              {geraete > 0 && (
-                <Button variant="outline" asChild>
-                  <Link to={`/kunde/${kunde.id}/protokoll?ort=${c.id}`}>
-                    <Printer size={18} /> Protokolle drucken
-                  </Link>
-                </Button>
-              )}
-            </div>
-            <Button
-              variant="ghost"
-              size="icon-md"
-              className={styles.bearbeiten}
-              aria-label={`${c.name} bearbeiten`}
-              onClick={() => oeffnen(c)}
-            >
-              <Pencil size={18} />
-            </Button>
-          </div>
-          );
-        })}
+        {orte.data && gruppen.length === 0 && <p>Noch keine Orte angelegt.</p>}
+        {gruppen.map((gruppe) => (
+          <Fragment key={gruppe.kunde.id}>
+            {!kunde && <h2 className={styles.gruppe}>{gruppe.kunde.name}</h2>}
+            {gruppe.orte.map((c) => {
+              const { label, Icon } = ORT_TYPEN[c.typ];
+              const geraete = anzahl.get(c.id) ?? 0;
+              return (
+                <div key={c.id} className={styles.reihe}>
+                  <span className={styles.icon} role="img" aria-label={label} title={label}>
+                    <Icon size={22} strokeWidth={1.6} />
+                  </span>
+                  <div>
+                    <h3 className={styles.name}>{c.name}</h3>
+                    {c.etiketten_id && <p className={styles.klein}>Etikett {c.etiketten_id}</p>}
+                    {c.bemerkungen && <p className={styles.klein}>{c.bemerkungen}</p>}
+                  </div>
+                  <div className={styles.anzahl}>
+                    <strong>{geraete}</strong> {geraete === 1 ? "Gerät" : "Geräte"}
+                  </div>
+                  <div className={styles.drucken}>
+                    {geraete > 0 && (
+                      <Button variant="outline" asChild>
+                        <Link to={`${pfad("protokoll", kunde?.id)}?ort=${c.id}`}>
+                          <Printer size={18} /> Protokolle drucken
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon-md"
+                    className={styles.bearbeiten}
+                    aria-label={`${c.name} bearbeiten`}
+                    onClick={() => oeffnen(c)}
+                  >
+                    <Pencil size={18} />
+                  </Button>
+                </div>
+              );
+            })}
+          </Fragment>
+        ))}
       </div>
 
       <Dialog open={bearbeiten !== null} onOpenChange={(o) => !o && setBearbeiten(null)}>
@@ -150,6 +167,21 @@ export default function Orte() {
             </DialogDescription>
           </DialogHeader>
           <div className={styles.form}>
+            {bearbeiten === "neu" && !kunde && (
+              <div className={styles.feld}>
+                <span>Kunde *</span>
+                <Select aria-label="Kunde" value={neuFuer} onValueChange={kundeFuerNeuen}>
+                  <option value="" disabled>
+                    Bitte wählen
+                  </option>
+                  {kunden.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
             <div className={styles.feld}>
               <span>Art</span>
               <ToggleGroup
@@ -184,7 +216,7 @@ export default function Orte() {
             </Button>
             <Button
               size="lg"
-              disabled={!name.trim() || speichern.isPending}
+              disabled={!name.trim() || (bearbeiten === "neu" && !neuFuer) || speichern.isPending}
               onClick={() => speichern.mutate()}
             >
               Speichern
