@@ -163,8 +163,6 @@ export default function GeraetDetail() {
         </div>
       </div>
 
-      {g.bemerkungen && <div className={styles.hinweis}>{g.bemerkungen}</div>}
-
       <div className={styles.raster}>
         <section className={styles.karte}>
           <h2 className={styles.h2}>Foto</h2>
@@ -199,6 +197,8 @@ export default function GeraetDetail() {
             <dd className={styles.mono}>{formatDatum(g.naechste_pruefung)}</dd>
             <dt>Letztes Ergebnis</dt>
             <dd>{g.letztes_ergebnis || "–"}</dd>
+            <dt>Bemerkungen</dt>
+            <dd className={styles.bemerkung}>{g.bemerkungen || "–"}</dd>
           </dl>
         </section>
       </div>

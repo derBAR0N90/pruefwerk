@@ -51,12 +51,6 @@
   gap: var(--spacing-3);
 }
 
-.hinweis {
-  padding: var(--spacing-3) var(--spacing-4);
-  border-radius: var(--radius);
-  background: var(--warning-soft);
-}
-
 .raster {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -127,7 +121,7 @@
 
 .daten {
   display: grid;
-  grid-template-columns: 10rem 1fr;
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--spacing-3) var(--spacing-4);
   margin: 0;
   width: 100%;
@@ -140,6 +134,12 @@
 .daten dd {
   margin: 0;
   font-weight: 500;
+}
+
+/* Zeilenumbrüche aus dem Eingabefeld bleiben erhalten. */
+.bemerkung {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .mono {
@@ -198,6 +198,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .daten {
-    grid-template-columns: 8rem 1fr;
+    grid-template-columns: 8rem minmax(0, 1fr);
   }
 }
