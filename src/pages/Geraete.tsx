@@ -85,7 +85,7 @@ export default function Geraete() {
       if (ansicht === "ohneid" && !g.etiketten_id.startsWith("OHNE-ID"))
         return false;
       if (!q) return true;
-      return [g.etiketten_id, g.geraeteart, g.hersteller, g.seriennummer, !kunde && kundenName.get(g.kunde_id)]
+      return [g.etiketten_id, g.geraeteart, g.hersteller, !kunde && kundenName.get(g.kunde_id)]
         .filter(Boolean)
         .some((t) => String(t).toLowerCase().includes(q));
     });

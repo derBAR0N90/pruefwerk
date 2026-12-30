@@ -185,8 +185,6 @@ export default function GeraetDetail() {
             <dd>{g.hersteller || "–"}</dd>
             <dt>Typ</dt>
             <dd>{g.typenbezeichnung || "–"}</dd>
-            <dt>Seriennummer</dt>
-            <dd className={styles.mono}>{g.seriennummer || "–"}</dd>
             <dt>Prüfintervall</dt>
             <dd>{g.pruefintervall} Monate</dd>
             <dt>Letzte Prüfung</dt>

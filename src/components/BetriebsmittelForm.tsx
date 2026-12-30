@@ -50,7 +50,6 @@ export const BetriebsmittelForm = ({
   const [geraeteart, setGeraeteart] = useState("");
   const [hersteller, setHersteller] = useState("");
   const [typ, setTyp] = useState("");
-  const [serie, setSerie] = useState("");
   const [klasse, setKlasse] = useState<"1" | "2">("1");
   const [ortId, setOrtId] = useState(KEIN_ORT);
   const [intervall, setIntervall] = useState("6");
@@ -66,7 +65,6 @@ export const BetriebsmittelForm = ({
     setGeraeteart(geraet?.geraeteart ?? "");
     setHersteller(geraet?.hersteller ?? "");
     setTyp(geraet?.typenbezeichnung ?? "");
-    setSerie(geraet?.seriennummer ?? "");
     setKlasse(geraet?.schutzklasse === 2 ? "2" : "1");
     setOrtId(geraet?.container_id ?? KEIN_ORT);
     setIntervall(String(geraet?.pruefintervall ?? 6));
@@ -97,7 +95,6 @@ export const BetriebsmittelForm = ({
         geraeteart: geraeteart.trim() || null,
         hersteller: hersteller.trim() || null,
         typenbezeichnung: typ.trim() || null,
-        seriennummer: serie.trim() || null,
         schutzklasse: Number(klasse),
         container_id: ortId === KEIN_ORT ? null : ortId,
         pruefintervall: Math.max(1, Number(intervall) || 6),
@@ -209,10 +206,6 @@ export const BetriebsmittelForm = ({
                 <Input value={typ} onChange={(e) => setTyp(e.target.value)} />
               </label>
             </div>
-            <label className={styles.feld}>
-              <span>Seriennummer</span>
-              <Input value={serie} onChange={(e) => setSerie(e.target.value)} />
-            </label>
             <div className={styles.zwei}>
               <div className={styles.feld}>
                 <span>Schutzklasse</span>

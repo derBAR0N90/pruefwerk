@@ -88,7 +88,6 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
           <span className={styles.name}>{geraetename || "Ohne Bezeichnung"}</span>
           <span className={styles.klein}>
             Schutzklasse {klasse === 1 ? "I" : "II"}
-            {g.seriennummer ? ` · SN ${g.seriennummer}` : ""}
           </span>
         </div>
         <dl className={styles.daten}>

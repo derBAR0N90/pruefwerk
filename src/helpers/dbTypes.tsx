@@ -36,7 +36,6 @@ export type Betriebsmittel = {
   hersteller: string | null;
   geraeteart: string | null;
   typenbezeichnung: string | null;
-  seriennummer: string | null;
   schutzklasse: 1 | 2 | null;
   container_id: string | null;
   pruefintervall: number;
