@@ -39,3 +39,27 @@
   background: var(--surface);
   color: var(--primary);
 }
+
+/* Beispielbilder sind freigestellt und meist schwarz: auch im Dunkelmodus heller Grund. */
+.mitBild {
+  background: #eef3f3;
+  color: #0e3b43;
+}
+
+.bild {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0.1875rem;
+  object-fit: contain;
+}
+
+.gross .bild {
+  flex: 1;
+  height: 0;
+  padding: 0;
+}
+
+.gross.mitBild {
+  padding: var(--spacing-4);
+}

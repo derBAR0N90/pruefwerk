@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import styles from "./GeraeteSymbol.module.css";
+import { platzhalterBild } from "../helpers/platzhalterBild";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 
 type Gruppe = {
@@ -90,15 +91,20 @@ export function GeraeteSymbol({
   groesse?: "klein" | "gross";
 }) {
   const { Icon, name } = gruppeFuer(`${geraeteart ?? ""} ${hersteller ?? ""}`);
+  const bild = platzhalterBild(name, geraeteart ?? "");
   const px = groesse === "gross" ? 72 : 22;
   return (
     <div
-      className={`${styles.kachel} ${groesse === "gross" ? styles.gross : ""}`}
+      className={`${styles.kachel} ${groesse === "gross" ? styles.gross : ""} ${bild ? styles.mitBild : ""}`}
       role="img"
       aria-label={`Symbolbild ${name}`}
       title={`Symbolbild: ${name}`}
     >
-      <Icon size={px} strokeWidth={1.6} />
+      {bild ? (
+        <img src={bild} alt="" className={styles.bild} />
+      ) : (
+        <Icon size={px} strokeWidth={1.6} />
+      )}
       {groesse === "gross" && <span className={styles.beschriftung}>Symbolbild · {name}</span>}
     </div>
   );

@@ -1,0 +1,26 @@
+import { expect, test } from "vitest";
+import { gruppeFuer } from "../src/components/GeraeteSymbol";
+import { platzhalterBild } from "../src/helpers/platzhalterBild";
+
+test.each([
+  ["Kabeltrommel 33m 3x2,5mm² H07RN-F", "kabeltrommel"],
+  ["Tischverteiler", "steckdosenleiste"],
+  ["Tischverteiler 5xSchuko m. Schalter/IP44", "steckdosenleiste"],
+  ["Handkabel 10m 230V 3x2,5mm² H07RN-F", "schuko"],
+  ["Handkabel 3x2,5mm² H07RN-F", "schuko"],
+  ["CEE-Kabel 30m CEE 16A", "cee-blau"],
+  ["CEE-Kabel 8m CEE 32A", null],
+  ["Handkabel CEE 16A/5pol 25m", null],
+  ["Handkabel CEE 400V 16A", null],
+  ["Handkabel 400V 32A", null],
+  ["CEE-Verlängerung 400V, 5pol, 16A, 25m", null],
+  ["CEE Adapter 16A-32A m. Si", null],
+  ["CEE-Verteiler 16A", null],
+  ["Verteiler mit Si 32A>16A", null],
+  ["LED-Strahler +2xSchuko", null],
+  ["Bohrmaschine", null],
+])("%s → %s", (art, bild) => {
+  const url = platzhalterBild(gruppeFuer(art).name, art);
+  if (bild === null) expect(url).toBeNull();
+  else expect(url).toContain(bild);
+});
