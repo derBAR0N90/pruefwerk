@@ -207,7 +207,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         <div>
           <h1 className={styles.titel}>Prüfprotokolle</h1>
           <p className={styles.untertitel}>
-            {kunde?.name ?? "Alle Kunden"} · Geräte auswählen – es zählt die letzte Prüfung. Bis zu 7 Geräte pro
+            {kunde?.name ?? "Alle Kunden"} · Geräte auswählen – es zählt die letzte Prüfung. Bis zu 8 Geräte pro
             A4-Seite, nach {kunde ? "Orten" : "Kunden und Orten"} getrennt.
           </p>
         </div>

@@ -18,11 +18,11 @@ test("trennt Kunden, auch wenn ihre Orte gleich heißen, und zählt je Kunde", (
   ]);
 });
 
-test("sieben Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Kunden", () => {
-  const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
+test("acht Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Kunden", () => {
+  const seiten = seitenAufteilen(Array.from({ length: 9 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
   expect(seiten.map((s) => [s.standort, s.eintraege.length, s.letzte])).toEqual([
     ["Ohne Ort", 1, false],
-    ["Ort 2", 7, false],
+    ["Ort 2", 8, false],
     ["Ort 2", 1, false],
     ["Ort 10", 1, true],
   ]);
@@ -43,7 +43,14 @@ test("lange Kommentare lassen weniger Geräte aufs Blatt, keines geht verloren",
   const mit = (nr: number, bemerkungen: string) => ({ ...e("a", "Ort", nr), pruefung: { bemerkungen } });
   const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => mit(i, "x".repeat(250))), ["a"]);
   expect(seiten.map((s) => s.eintraege.length)).toEqual([5, 3]);
-  expect(seitenAufteilen(Array.from({ length: 7 }, (_, i) => mit(i, "kurz")), ["a"])).toHaveLength(1);
+  // Schlussblatt mit Unterschrift: 8 Geräte nur mit höchstens einer Kommentarzeile
+  const kurz = (n: number) =>
+    seitenAufteilen(Array.from({ length: 8 }, (_, i) => mit(i, i < n ? "kurz" : "")), ["a"]).map((s) => s.eintraege.length);
+  expect(kurz(1)).toEqual([8]);
+  expect(kurz(2)).toEqual([7, 1]);
+  // Ohne Unterschrift passen fünf Kommentare neben acht Geräte
+  const davor = Array.from({ length: 8 }, (_, i) => mit(i, i < 5 ? "kurz" : ""));
+  expect(seitenAufteilen([...davor, e("a", "Zelt", 1)], ["a"]).map((s) => s.eintraege.length)).toEqual([8, 1]);
 });
 
 test("teilt lange Listen in Pakete und behält die Reihenfolge", async () => {
