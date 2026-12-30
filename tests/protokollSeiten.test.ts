@@ -20,11 +20,11 @@ test("jeder Kunde bekommt ein eigenes Protokoll; Orte folgen fortlaufend mit Bal
   expect(seiten[1].eintraege.map((x) => x.neuerStandort)).toEqual(["Büro"]);
 });
 
-test("höchstens acht Geräte je Blatt; auf Folgeblättern kein Balken ohne neuen Ort", () => {
-  const seiten = seitenAufteilen(reihe(20), ["a"]);
-  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [8, 2, 3, false], [4, 3, 3, true]]);
+test("acht Geräte auf Seite 1, danach zehn; auf Folgeblättern kein Balken ohne neuen Ort", () => {
+  const seiten = seitenAufteilen(reihe(22), ["a"]);
+  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [10, 2, 3, false], [4, 3, 3, true]]);
   expect(seiten.flatMap((s) => s.eintraege.map((x) => x.neuerStandort)).filter(Boolean)).toEqual(["Ort"]);
-  expect(seiten[1].alle).toHaveLength(20);
+  expect(seiten[1].alle).toHaveLength(22);
 });
 
 test("nennt auf dem Protokoll alle, die geprüft haben", () => {
@@ -44,9 +44,9 @@ test("Balken, Kommentare, Kopf und Unterschrift brauchen Platz, kein Gerät geht
   expect(anzahl(Array.from({ length: 18 }, (_, i) => mit(`Ort ${i}`, i, "")))).toEqual([6, 7, 5]);
   const lang = anzahl(Array.from({ length: 12 }, (_, i) => mit("Ort", i, "x".repeat(250))));
   expect(lang).toEqual([5, 6, 1]);
-  // Schlussblatt ohne Kopf: acht Geräte mit sechs Kommentaren passen über die Unterschrift, mit sieben nicht mehr
-  expect(anzahl([...reihe(8, "A"), ...reihe(8, "B", 6)])).toEqual([8, 8]);
-  expect(anzahl([...reihe(8, "A"), ...reihe(8, "B", 7)])).toEqual([8, 7, 1]);
+  // Schlussblatt ohne Kopf: neun Geräte mit zwei Kommentaren passen über die Unterschrift, mit drei nicht mehr
+  expect(anzahl([...reihe(8, "A"), ...reihe(9, "B", 2)])).toEqual([8, 9]);
+  expect(anzahl([...reihe(8, "A"), ...reihe(9, "B", 3)])).toEqual([8, 8, 1]);
 });
 
 test("teilt lange Listen in Pakete und behält die Reihenfolge", async () => {

@@ -3,14 +3,13 @@ import { merkmaleVon, standDerPruefung } from "./grenzwerte";
 import { pruefgeraetText, PRUEFARTEN, ROEMISCH } from "./pruefangaben";
 import { komma } from "./zahl";
 
-const PRO_SEITE = 8;
 /** Höhen in Pixeln: Platz auf dem Blatt; davon ab gehen Titel und Kunde auf Seite 1 und die Unterschrift am Ende. */
 const PLATZ = 994;
 const KOPF = 134;
 const UNTERSCHRIFT = 56;
 /** Gerät und Standortbalken samt Abstand, eine Kommentarzeile */
-const GERAET = 96;
-const BALKEN = 35;
+const GERAET = 95;
+const BALKEN = 34;
 const KOMMENTARZEILE = 20;
 /** Mehr Zeichen passen unter dem Gerätenamen nicht in eine Zeile. */
 const ZUSATZ_ZEICHEN = 72;
@@ -57,7 +56,7 @@ function aufBlaetter(liste: SeitenEintrag[]) {
   liste.forEach((e) => {
     const blatt = blaetter.at(-1);
     const platz = blaetter.length === 1 ? PLATZ - KOPF : PLATZ;
-    if (blatt && blatt.length < PRO_SEITE && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
+    if (blatt && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
     else blaetter.push([e]);
   });
   // Reicht der Platz auf dem Schlussblatt nicht für die Unterschrift, kommt das letzte Gerät auf ein eigenes.
