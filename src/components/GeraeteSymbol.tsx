@@ -97,15 +97,13 @@ export function GeraeteSymbol({
     <div
       className={`${styles.kachel} ${groesse === "gross" ? styles.gross : ""} ${bild ? styles.mitBild : ""}`}
       role="img"
-      aria-label={`Symbolbild ${name}`}
-      title={`Symbolbild: ${name}`}
+      aria-label={name}
     >
       {bild ? (
         <img src={bild} alt="" className={styles.bild} />
       ) : (
         <Icon size={px} strokeWidth={1.6} />
       )}
-      {groesse === "gross" && <span className={styles.beschriftung}>Symbolbild · {name}</span>}
     </div>
   );
 }

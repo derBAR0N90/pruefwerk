@@ -91,6 +91,11 @@
   background: var(--surface);
 }
 
+/* Beispielbild statt eigenem Foto: keine Fläche dahinter. */
+.fotoFlaeche:has(img:not(.foto)) {
+  background: none;
+}
+
 .foto {
   width: 100%;
   height: 100%;
