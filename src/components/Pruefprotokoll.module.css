@@ -321,7 +321,8 @@
   color: #555;
 }
 
-/* Standardrand 10 mm rundum: Das Blatt ist im Druck 190 × 277 mm groß. */
+/* Standardrand 10 mm rundum ergibt 190 × 277 mm. Das iPhone druckt seine Fußzeile mit
+   und lässt nur rund 273 mm übrig, deshalb ist das Blatt im Druck niedriger. */
 @page {
   size: A4 portrait;
   margin: 10mm;
@@ -334,7 +335,9 @@
   --font-family-display: 'Bricolage Grotesque Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --font-family-monospace: 'IBM Plex Mono', ui-monospace, monospace;
     width: 190mm;
-    height: 276mm;
+    height: 268mm;
+    gap: 2mm;
+    break-inside: avoid;
     margin: 0;
     padding: 0 0 8mm;
     box-shadow: none;

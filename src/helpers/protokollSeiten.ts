@@ -2,7 +2,7 @@ import type { ProtokollEintrag } from "../components/Pruefprotokoll";
 
 const PRO_SEITE = 7;
 /** Höhen in Pixeln: Platz über der Unterschrift, Gerät samt Abstand, eine Kommentarzeile */
-const PLATZ = 806;
+const PLATZ = 786;
 const GERAET = 94;
 const KOMMENTARZEILE = 18;
 

@@ -246,8 +246,9 @@
   .fussleiste {
     display: none !important;
   }
+  /* Safari beachtet Seitenumbrüche in Flex-Containern nicht – dann verrutscht jedes Blatt. */
   .vorschau {
-    gap: 0;
+    display: block;
   }
 }
 
