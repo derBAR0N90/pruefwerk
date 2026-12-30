@@ -14,6 +14,7 @@ import {
 } from "../components/Dialog";
 import { Badge } from "../components/Badge";
 import { Skeleton } from "../components/Skeleton";
+import { SchutzklasseSymbol } from "../components/SchutzklasseSymbol";
 import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteSymbol } from "../components/GeraeteSymbol";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
@@ -180,7 +181,10 @@ export default function GeraetDetail() {
         </section>
 
         <section className={styles.karte}>
-          <h2 className={styles.h2}>Daten</h2>
+          <div className={styles.datenKopf}>
+            <h2 className={styles.h2}>Daten</h2>
+            <SchutzklasseSymbol klasse={g.schutzklasse === 2 ? 2 : 1} className={styles.klasse} />
+          </div>
           <dl className={styles.daten}>
             <dt>Hersteller</dt>
             <dd>{g.hersteller || "–"}</dd>

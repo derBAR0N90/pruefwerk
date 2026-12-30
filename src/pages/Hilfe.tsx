@@ -3,51 +3,29 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import styles from "./Hilfe.module.css";
 import { Skizze } from "../components/PruefAnleitung";
+import { SchutzklasseSymbol } from "../components/SchutzklasseSymbol";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
 import { alsOhm, fuerKlasse, STANDARD_GRENZWERTE } from "../helpers/grenzwerte";
 import { komma } from "../helpers/zahl";
 
 // Fachliche Angaben: Stand Dezember 2026, Quellen am Ende der Seite.
 
-const strich = {
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2.5,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
-
-const KLASSEN: { titel: string; zeichen: ReactNode; text: string; beispiel: string }[] = [
+const KLASSEN: { klasse: 1 | 2 | 3; titel: string; text: string; beispiel: string }[] = [
   {
+    klasse: 1,
     titel: "Schutzklasse I",
-    zeichen: (
-      <>
-        <circle cx={24} cy={24} r={20} />
-        <path d="M24 11 v13 M13 24 h22 M17 30 h14 M21 36 h6" />
-      </>
-    ),
     text: "Berührbare Metallteile sind mit dem Schutzleiter (grün-gelb) verbunden. Bei einem Fehler schaltet die Sicherung oder der FI ab.",
     beispiel: "Zum Beispiel Heizlüfter mit Metallgehäuse, Kabeltrommel, Baustromverteiler",
   },
   {
+    klasse: 2,
     titel: "Schutzklasse II",
-    zeichen: (
-      <>
-        <rect x={6} y={6} width={36} height={36} />
-        <rect x={15} y={15} width={18} height={18} />
-      </>
-    ),
     text: "Doppelte oder verstärkte Isolierung schützt. Es gibt keinen Schutzleiter, darum entfällt dessen Messung.",
     beispiel: "Zum Beispiel Bohrmaschine, Winkelschleifer, viele Ladegeräte",
   },
   {
+    klasse: 3,
     titel: "Schutzklasse III",
-    zeichen: (
-      <>
-        <path d="M24 3 L45 24 L24 45 L3 24 Z" />
-        <path d="M18 17 v14 M24 17 v14 M30 17 v14" />
-      </>
-    ),
     text: "Das Gerät läuft nur mit ungefährlicher Kleinspannung aus einer sicheren Quelle.",
     beispiel: "Zum Beispiel Handleuchte mit 24 V. PrüfWerk erfasst nur Klasse I und II.",
   },
@@ -152,9 +130,7 @@ export default function Hilfe() {
         <div className={styles.karten}>
           {KLASSEN.map((k) => (
             <div key={k.titel} className={styles.karte}>
-              <svg viewBox="0 0 48 48" className={styles.zeichen} aria-hidden="true" {...strich}>
-                {k.zeichen}
-              </svg>
+              <SchutzklasseSymbol klasse={k.klasse} className={styles.zeichen} />
               <h3>{k.titel}</h3>
               <p>{k.text}</p>
               <p className={styles.klein}>{k.beispiel}</p>
