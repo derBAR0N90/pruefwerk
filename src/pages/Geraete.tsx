@@ -91,7 +91,7 @@ export default function Geraete() {
       if (ansicht === "ohneid" && !g.etiketten_id.startsWith("OHNE-ID"))
         return false;
       if (!q) return true;
-      return [g.etiketten_id, g.geraeteart, g.hersteller, !kunde && kundenName.get(g.kunde_id)]
+      return [g.etiketten_id, g.geraeteart, g.hersteller, g.bemerkungen, !kunde && kundenName.get(g.kunde_id)]
         .filter(Boolean)
         .some((t) => String(t).toLowerCase().includes(q));
     });
@@ -262,6 +262,7 @@ export default function Geraete() {
               <GeraeteBild
                 geraeteart={g.geraeteart}
                 hersteller={g.hersteller}
+                bemerkungen={g.bemerkungen}
                 fotoPfad={g.foto_pfad}
               />
               <div className={styles.haupt}>

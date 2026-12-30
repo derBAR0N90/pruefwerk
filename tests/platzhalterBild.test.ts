@@ -63,3 +63,14 @@ test.each([
   if (erwartet) expect(bild).toContain(`${erwartet}.webp`);
   else expect(bild).toBeNull();
 });
+
+test.each([
+  ["Typ: 16A\n\nLänge: 22m", "cee-blau"],
+  ["Typ: 16A, 400V", null],
+  ["Typ: 16A, 5pol\n\nLänge: 25m", null],
+  ["Typ: 32A\n\nLänge: 8m", null],
+])("Handkabel CEE mit Bemerkung %j → %s", (bemerkungen, erwartet) => {
+  const bild = platzhalterBild("Handkabel", "Handkabel CEE", "", bemerkungen);
+  if (erwartet) expect(bild).toContain(`${erwartet}.webp`);
+  else expect(bild).toBeNull();
+});

@@ -173,7 +173,7 @@ export default function GeraetDetail() {
               foto.isLoading ? (
                 <span className={styles.kein}>Foto wird geladen …</span>
               ) : (
-                <GeraeteSymbol geraeteart={g.geraeteart} hersteller={g.hersteller} groesse="gross" />
+                <GeraeteSymbol geraeteart={g.geraeteart} hersteller={g.hersteller} bemerkungen={g.bemerkungen} groesse="gross" />
               )
             )}
           </div>

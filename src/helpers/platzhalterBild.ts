@@ -25,9 +25,15 @@ export const istHellesBild = (bild: string) => HELLE.includes(bild);
 /**
  * Beispielbild für Geräte ohne eigenes Foto; null = gezeichnetes Symbol zeigen.
  * `gruppe` ist der Name aus GeraeteSymbol. Das CEE-Bild zeigt die blaue
- * 3-polige 230-V-Ausführung und passt deshalb nicht zu 400 V, 5-polig oder 32 A.
+ * 3-polige 230-V-Ausführung und passt deshalb nicht zu 400 V, 5-polig oder 32 A;
+ * diese Angaben stehen im Namen oder in den Bemerkungen.
  */
-export function platzhalterBild(gruppe: string, geraeteart: string, hersteller = ""): string | null {
+export function platzhalterBild(
+  gruppe: string,
+  geraeteart: string,
+  hersteller = "",
+  bemerkungen = "",
+): string | null {
   if (gruppe === "Drucker") return /etikett/i.test(geraeteart) ? null : drucker;
   if (gruppe === "Zentrifuge") return zentrifuge;
   if (gruppe === "EKG") return ekg;
@@ -53,7 +59,7 @@ export function platzhalterBild(gruppe: string, geraeteart: string, hersteller =
       ? steckdosenleiste
       : null;
   if (gruppe === "Handkabel") {
-    if (/adapter|400\s*v|5\s*-?\s*pol|32\s*a/i.test(geraeteart)) return null;
+    if (/adapter|400\s*v|5\s*-?\s*pol|32\s*a/i.test(`${geraeteart} ${bemerkungen}`)) return null;
     return /cee/i.test(geraeteart) ? ceeBlau : schuko;
   }
   return null;

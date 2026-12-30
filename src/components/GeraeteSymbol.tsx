@@ -79,10 +79,12 @@ export function gruppeFuer(geraeteart: string | null | undefined): Gruppe {
 export function GeraeteBild({
   geraeteart,
   hersteller,
+  bemerkungen,
   fotoPfad,
 }: {
   geraeteart: string | null | undefined;
   hersteller?: string | null;
+  bemerkungen?: string | null;
   fotoPfad: string | null | undefined;
 }) {
   const foto = useFotoUrl(fotoPfad);
@@ -96,20 +98,22 @@ export function GeraeteBild({
       />
     );
   if (fotoPfad && foto.isLoading) return <div className={styles.kachel} />;
-  return <GeraeteSymbol geraeteart={geraeteart} hersteller={hersteller} />;
+  return <GeraeteSymbol geraeteart={geraeteart} hersteller={hersteller} bemerkungen={bemerkungen} />;
 }
 
 export function GeraeteSymbol({
   geraeteart,
   hersteller,
+  bemerkungen,
   groesse = "klein",
 }: {
   geraeteart: string | null | undefined;
   hersteller?: string | null;
+  bemerkungen?: string | null;
   groesse?: "klein" | "gross";
 }) {
   const { Icon, name } = gruppeFuer(`${geraeteart ?? ""} ${hersteller ?? ""}`);
-  const bild = platzhalterBild(name, geraeteart ?? "", hersteller ?? "");
+  const bild = platzhalterBild(name, geraeteart ?? "", hersteller ?? "", bemerkungen ?? "");
   const px = groesse === "gross" ? 72 : 22;
   return (
     <div
