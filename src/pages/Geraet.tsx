@@ -16,7 +16,6 @@ import { Badge } from "../components/Badge";
 import { Skeleton } from "../components/Skeleton";
 import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteSymbol } from "../components/GeraeteSymbol";
-import { FotoAufnahme } from "../components/FotoAufnahme";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
@@ -54,24 +53,6 @@ export default function GeraetDetail() {
   });
 
   const foto = useFotoUrl(geraet.data?.foto_pfad);
-
-  const fotoSpeichern = useMutation({
-    mutationFn: async (blob: Blob) => {
-      const pfad = `${geraetId}/${Date.now()}.jpg`;
-      await supabase.uploadFoto(pfad, blob);
-      await supabase.update("betriebsmittel", `id=eq.${geraetId}`, {
-        foto_pfad: pfad,
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["geraet", geraetId] });
-      queryClient.invalidateQueries({ queryKey: ["betriebsmittel"] });
-      queryClient.invalidateQueries({ queryKey: ["foto"] });
-      toast.success("Foto gespeichert");
-    },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : "Foto konnte nicht gespeichert werden."),
-  });
 
   const [datumEdit, setDatumEdit] = useState<{ id: string; datum: string } | null>(null);
 
@@ -196,11 +177,6 @@ export default function GeraetDetail() {
               )
             )}
           </div>
-          <FotoAufnahme
-            beschriftung={g.foto_pfad ? "Neues Foto" : "Foto aufnehmen"}
-            disabled={fotoSpeichern.isPending}
-            onFoto={(b) => fotoSpeichern.mutate(b)}
-          />
         </section>
 
         <section className={styles.karte}>
