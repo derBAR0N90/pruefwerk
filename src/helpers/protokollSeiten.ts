@@ -3,6 +3,8 @@ import { merkmaleVon, standDerPruefung } from "./grenzwerte";
 import { pruefgeraetText, PRUEFARTEN, ROEMISCH } from "./pruefangaben";
 import { komma } from "./zahl";
 
+/** Gleichmäßig neun, auch wenn ohne Standortbalken zehn passen; auf Seite 1 ist nur Platz für acht. */
+const PRO_SEITE = 9;
 /** Höhen in Pixeln: Platz auf dem Blatt; davon ab gehen Titel und Kunde auf Seite 1 und die Unterschrift am Ende. */
 const PLATZ = 994;
 const KOPF = 134;
@@ -56,7 +58,7 @@ function aufBlaetter(liste: SeitenEintrag[]) {
   liste.forEach((e) => {
     const blatt = blaetter.at(-1);
     const platz = blaetter.length === 1 ? PLATZ - KOPF : PLATZ;
-    if (blatt && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
+    if (blatt && blatt.length < PRO_SEITE && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
     else blaetter.push([e]);
   });
   // Reicht der Platz auf dem Schlussblatt nicht für die Unterschrift, kommt das letzte Gerät auf ein eigenes.

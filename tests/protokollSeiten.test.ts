@@ -20,9 +20,9 @@ test("jeder Kunde bekommt ein eigenes Protokoll; Orte folgen fortlaufend mit Bal
   expect(seiten[1].eintraege.map((x) => x.neuerStandort)).toEqual(["Büro"]);
 });
 
-test("acht Geräte auf Seite 1, danach zehn; auf Folgeblättern kein Balken ohne neuen Ort", () => {
+test("acht Geräte auf Seite 1, danach neun; auf Folgeblättern kein Balken ohne neuen Ort", () => {
   const seiten = seitenAufteilen(reihe(22), ["a"]);
-  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [10, 2, 3, false], [4, 3, 3, true]]);
+  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [9, 2, 3, false], [5, 3, 3, true]]);
   expect(seiten.flatMap((s) => s.eintraege.map((x) => x.neuerStandort)).filter(Boolean)).toEqual(["Ort"]);
   expect(seiten[1].alle).toHaveLength(22);
 });
