@@ -12,13 +12,7 @@ import {
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { Textarea } from "./Textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./Select";
+import { Select } from "./Select";
 import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
 import { CodeScanner } from "./CodeScanner";
 import { FotoAufnahme } from "./FotoAufnahme";
@@ -217,18 +211,13 @@ export const BetriebsmittelForm = ({
             </div>
             <div className={styles.feld}>
               <span>Ort</span>
-              <Select value={ortId} onValueChange={setOrtId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Ort wählen" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={KEIN_ORT}>Kein Ort</SelectItem>
-                  {orte.data?.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+              <Select aria-label="Ort" value={ortId} onValueChange={setOrtId}>
+                <option value={KEIN_ORT}>Kein Ort</option>
+                {orte.data?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
               </Select>
             </div>
             <label className={styles.feld}>

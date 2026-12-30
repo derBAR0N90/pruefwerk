@@ -226,5 +226,15 @@
 @media (max-width: 900px) {
   .fussleiste {
     left: 0;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
+    font-size: 0.875rem;
+  }
+}
+
+/* Kein Platz für den Zurück-Link – „Geräte“ steht im Menü. */
+@media (max-width: 480px) {
+  .fussleiste .zurueck {
+    display: none;
   }
 }

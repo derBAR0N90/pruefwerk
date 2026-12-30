@@ -29,6 +29,8 @@
 }
 
 .titel {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   margin: var(--spacing-1) 0 var(--spacing-3);
   font-family: var(--font-family-display);
   font-size: 2.25rem;
@@ -43,6 +45,7 @@
 
 .aktionen {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-3);
 }
 
@@ -163,7 +166,7 @@
 
 @media (max-width: 900px) {
   .raster {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .daten {
     grid-template-columns: 8rem 1fr;

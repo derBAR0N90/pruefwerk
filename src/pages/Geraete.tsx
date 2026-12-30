@@ -19,13 +19,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteBild } from "../components/GeraeteSymbol";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../components/Select";
+import { Select } from "../components/Select";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { useOrte } from "../helpers/useOrte";
 import { useKunde } from "./KundeRahmen";
@@ -146,18 +140,18 @@ export default function Geraete() {
             className={styles.sucheFeld}
           />
         </div>
-        <Select value={ortFilter} onValueChange={setOrtFilter}>
-          <SelectTrigger className={styles.containerWahl}>
-            <SelectValue placeholder="Ort" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="alle">Alle Orte</SelectItem>
-            {orte.data?.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
+        <Select
+          aria-label="Ort"
+          className={styles.containerWahl}
+          value={ortFilter}
+          onValueChange={setOrtFilter}
+        >
+          <option value="alle">Alle Orte</option>
+          {orte.data?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </Select>
         {ortFilter !== "alle" && (
           <Button variant="outline" size="lg" asChild>

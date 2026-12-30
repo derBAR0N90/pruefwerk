@@ -19,13 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../components/Dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../components/Select";
+import { Select } from "../components/Select";
 import { supabase } from "../helpers/supabase";
 import { toast } from "../helpers/toast";
 import { heuteIso } from "../helpers/heuteIso";
@@ -388,18 +382,13 @@ export default function Pruefung() {
             </DialogDescription>
           </DialogHeader>
           <div className={styles.dialogFeld}>
-            <Select value={lagerort} onValueChange={setLagerort}>
-              <SelectTrigger>
-                <SelectValue placeholder="Ort wählen" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={KEIN_ORT}>Kein Ort</SelectItem>
-                {orte.data?.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
+            <Select aria-label="Ort" value={lagerort} onValueChange={setLagerort}>
+              <option value={KEIN_ORT}>Kein Ort</option>
+              {orte.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
             </Select>
             {ergebnis === "bestanden" ? (
               <p className={styles.dialogText}>
