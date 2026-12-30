@@ -9,11 +9,11 @@ test.each([
   ["Handkabel 10m 230V 3x2,5mm² H07RN-F", "schuko"],
   ["Handkabel 3x2,5mm² H07RN-F", "schuko"],
   ["CEE-Kabel 30m CEE 16A", "cee-blau"],
-  ["CEE-Kabel 8m CEE 32A", null],
-  ["Handkabel CEE 16A/5pol 25m", null],
-  ["Handkabel CEE 400V 16A", null],
+  ["CEE-Kabel 8m CEE 32A", "cee-blau"],
+  ["Handkabel CEE 16A/5pol 25m", "cee-blau"],
+  ["Handkabel CEE 400V 16A", "cee-blau"],
   ["Handkabel 400V 32A", null],
-  ["CEE-Verlängerung 400V, 5pol, 16A, 25m", null],
+  ["CEE-Verlängerung 400V, 5pol, 16A, 25m", "cee-blau"],
   ["CEE Adapter 16A-32A m. Si", null],
   ["CEE-Verteiler 16A", null],
   ["Verteiler mit Si 32A>16A", null],
@@ -65,13 +65,12 @@ test.each([
   else expect(bild).toBeNull();
 });
 
-test.each([
-  ["Typ: 16A\n\nLänge: 22m", "cee-blau"],
-  ["Typ: 16A, 400V", null],
-  ["Typ: 16A, 5pol\n\nLänge: 25m", null],
-  ["Typ: 32A\n\nLänge: 8m", null],
-])("Handkabel CEE mit Bemerkung %j → %s", (bemerkungen, erwartet) => {
-  const bild = platzhalterBild("Handkabel", "Handkabel CEE", "", bemerkungen);
-  if (erwartet) expect(bild).toContain(`${erwartet}.webp`);
-  else expect(bild).toBeNull();
+test.each(["Typ: 16A\n\nLänge: 22m", "Typ: 16A, 400V, 5pol", "Typ: 32A, 400V"])(
+  "Handkabel CEE hat immer das CEE-Bild, auch bei %j",
+  (bemerkungen) =>
+    expect(platzhalterBild("Handkabel", "Handkabel CEE", "", bemerkungen)).toContain("cee-blau.webp"),
+);
+
+test("Handkabel ohne CEE, aber mit 400V in den Bemerkungen, zeigt kein Schuko-Bild", () => {
+  expect(platzhalterBild("Handkabel", "Handkabel", "", "Typ: 32A, 400V")).toBeNull();
 });

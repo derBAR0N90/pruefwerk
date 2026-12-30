@@ -25,9 +25,8 @@ export const istHellesBild = (bild: string) => HELLE.includes(bild);
 
 /**
  * Beispielbild für Geräte ohne eigenes Foto; null = gezeichnetes Symbol zeigen.
- * `gruppe` ist der Name aus GeraeteSymbol. Das CEE-Bild zeigt die blaue
- * 3-polige 230-V-Ausführung und passt deshalb nicht zu 400 V, 5-polig oder 32 A;
- * diese Angaben stehen im Namen oder in den Bemerkungen.
+ * `gruppe` ist der Name aus GeraeteSymbol. Alle CEE-Kabel bekommen
+ * auf Wunsch dasselbe Bild, auch wenn es die blaue 230-V-Ausführung zeigt.
  */
 export function platzhalterBild(
   gruppe: string,
@@ -62,8 +61,9 @@ export function platzhalterBild(
       ? steckdosenleiste
       : null;
   if (gruppe === "Handkabel") {
-    if (/adapter|400\s*v|5\s*-?\s*pol|32\s*a/i.test(`${geraeteart} ${bemerkungen}`)) return null;
-    return /cee/i.test(geraeteart) ? ceeBlau : schuko;
+    if (/adapter/i.test(geraeteart)) return null;
+    if (/cee/i.test(geraeteart)) return ceeBlau;
+    return /400\s*v|5\s*-?\s*pol|32\s*a/i.test(`${geraeteart} ${bemerkungen}`) ? null : schuko;
   }
   return null;
 }
