@@ -1,18 +1,20 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown, Gauge, Info, Target } from "lucide-react";
-import { alsOhm, KlassenGrenzen } from "../helpers/grenzwerte";
+import { alsOhm, Grenzen } from "../helpers/grenzwerte";
+import { ROEMISCH } from "../helpers/pruefangaben";
 import { komma } from "../helpers/zahl";
+import type { Klasse } from "../helpers/dbTypes";
 import styles from "./PruefAnleitung.module.css";
 
-export type SchrittId = "start" | "sicht" | "pe" | "iso" | "ableit" | "funktion" | "abschluss";
-type Kunst = "start" | "sicht" | "pe" | "iso" | "ableit" | "funktion" | "abschluss";
+export type SchrittId = "start" | "sicht" | "pe" | "iso" | "ableit" | "fi" | "funktion" | "abschluss";
+type Kunst = "start" | "sicht" | "pe" | "iso" | "ableit" | "fi" | "funktion" | "abschluss";
 
 type Schritt = {
   id: SchrittId;
   titel: string;
   kunst: Kunst;
   tun: string[];
-  grenze?: string | ((g: KlassenGrenzen) => string);
+  grenze?: string | ((g: Grenzen) => string);
   tipp?: string;
 };
 
@@ -30,7 +32,7 @@ const START: Schritt = {
 
 const SICHT: Schritt = {
   id: "sicht",
-  titel: "1 · Sichtprüfung",
+  titel: "Sichtprüfung",
   kunst: "sicht",
   tun: [
     "Gehäuse auf Risse, Brandspuren, lose Teile und fehlende Abdeckungen prüfen.",
@@ -45,7 +47,7 @@ const SICHT: Schritt = {
 
 const PE: Schritt = {
   id: "pe",
-  titel: "2 · Schutzleiterwiderstand",
+  titel: "Schutzleiterwiderstand",
   kunst: "pe",
   tun: [
     "Gerät an die Prüfsteckdose des Prüfgeräts anstecken.",
@@ -55,13 +57,13 @@ const PE: Schritt = {
     "Größten Wert ablesen und eintragen.",
   ],
   grenze: (g) =>
-    `≤ ${alsOhm(g.sl)} Ω bei Leitungen bis 5 m. Je weitere 7,5 m + 0,1 Ω, höchstens ${alsOhm(g.slMax)} Ω.`,
+    `≤ ${alsOhm(g.sl)} Ω für dieses Gerät. Je länger die Leitung, desto höher, höchstens ${alsOhm(g.slMax)} Ω.`,
   tipp: "Springt der Wert beim Bewegen der Leitung, ist der Schutzleiter gebrochen – das Gerät fällt durch.",
 };
 
 const ISO1: Schritt = {
   id: "iso",
-  titel: "3 · Isolationswiderstand",
+  titel: "Isolationswiderstand",
   kunst: "iso",
   tun: [
     "Gerät einschalten, alle Schalter und Stufen auf EIN, damit alle Stromkreise erfasst werden.",
@@ -69,13 +71,13 @@ const ISO1: Schritt = {
     "Messung starten und warten, bis der Wert steht.",
     "Wert eintragen. Zeigt das Prüfgerät „über Messbereich“, die Taste „> 200 MΩ“ drücken.",
   ],
-  grenze: (g) => `Schutzklasse I: ≥ ${komma(g.iso)} MΩ. Geräte mit Heizelementen: ≥ 0,3 MΩ.`,
+  grenze: (g) => `≥ ${komma(g.iso)} MΩ für dieses Gerät. Heizgeräte haben einen niedrigeren Grenzwert.`,
   tipp: "Ein niedriger Wert bei feuchtem Gerät kann am Wetter liegen – trocknen lassen und neu messen.",
 };
 
 const ISO2: Schritt = {
   id: "iso",
-  titel: "2 · Isolationswiderstand",
+  titel: "Isolationswiderstand",
   kunst: "iso",
   tun: [
     "Gerät einschalten, alle Schalter und Stufen auf EIN.",
@@ -83,39 +85,67 @@ const ISO2: Schritt = {
     "Das Prüfgerät misst mit 500 V Gleichspannung zwischen Außen- und Neutralleiter (verbunden) und diesen Teilen.",
     "Kleinsten Wert eintragen. Zeigt das Prüfgerät „über Messbereich“, die Taste „> 200 MΩ“ drücken.",
   ],
-  grenze: (g) => `Schutzklasse II: ≥ ${komma(g.iso)} MΩ.`,
+  grenze: (g) => `≥ ${komma(g.iso)} MΩ.`,
   tipp: "Geräte der Klasse II haben kein Schutzleiterkabel – deshalb entfällt die Schutzleitermessung.",
 };
 
 const ABLEIT1: Schritt = {
   id: "ableit",
-  titel: "4 · Ersatzableitstrom",
+  titel: "Schutzleiterstrom",
   kunst: "ableit",
   tun: [
     "Nur messen, wenn die Isolationsmessung bestanden ist.",
-    "Gerät einschalten, die Ersatz-Ableitstrom-Messung am Prüfgerät starten (es legt eine Kleinspannung an).",
+    "Verfahren wählen: Der Ersatzableitstrom wird ohne Netzspannung gemessen. Schaltet das Gerät erst mit Netzspannung ein, direkt oder als Differenzstrom messen.",
+    "Gerät einschalten und die Messung starten.",
     "Prüfspitze wie bei der Schutzleitermessung an das Gehäuse halten.",
     "Wert ablesen und eintragen.",
   ],
-  grenze: (g) => `≤ ${komma(g.ableit)} mA. Über 3,5 kW Heizleistung: 1 mA je kW, höchstens 10 mA.`,
+  grenze: (g) => `≤ ${komma(g.ableit)} mA für dieses Gerät.`,
 };
 
 const ABLEIT2: Schritt = {
   id: "ableit",
-  titel: "3 · Berührungsstrom (Ersatzableitstrom)",
+  titel: "Berührungsstrom",
   kunst: "ableit",
   tun: [
     "Nur messen, wenn die Isolationsmessung bestanden ist.",
-    "Gerät einschalten, die Ersatz-Ableitstrom-Messung am Prüfgerät starten.",
+    "Gerät einschalten und die Messung am Prüfgerät starten, als Ersatzableitstrom oder direkt.",
     "Prüfspitze an alle berührbaren leitfähigen Teile halten, jedes einzeln.",
     "Größten Wert eintragen.",
   ],
   grenze: (g) => `≤ ${komma(g.ableit)} mA.`,
 };
 
-const funktion = (nr: number): Schritt => ({
+const ISO3: Schritt = {
+  id: "iso",
+  titel: "Isolationswiderstand",
+  kunst: "iso",
+  tun: [
+    "Gerät von seiner Spannungsquelle trennen und einschalten.",
+    "Zwischen den verbundenen Anschlüssen und den berührbaren leitfähigen Teilen messen.",
+    "Prüfspannung nach der Anleitung des Prüfgeräts und des Herstellers wählen und eintragen.",
+    "Kleinsten Wert eintragen.",
+  ],
+  grenze: (g) => `≥ ${komma(g.iso)} MΩ.`,
+  tipp: "Schutzleiter und Ableitstrom entfallen. Das Netzteil ist ein eigenes Gerät und wird getrennt geprüft.",
+};
+
+const FI: Schritt = {
+  id: "fi",
+  titel: "FI-Auslösung",
+  kunst: "fi",
+  tun: [
+    "Gerät ans Netz anschließen und den FI einschalten.",
+    "Mit dem Prüfgerät den Auslösestrom anlegen, der auf dem FI steht, meist 30 mA.",
+    "Auslösezeit ablesen und eintragen. Bei mehreren FI den größten Wert.",
+    "Zusätzlich die Prüftaste drücken: Der FI muss abschalten.",
+  ],
+  grenze: (g) => `≤ ${komma(g.fi)} ms.`,
+};
+
+const FUNKTION: Schritt = {
   id: "funktion",
-  titel: `${nr} · Funktionsprüfung`,
+  titel: "Funktionsprüfung",
   kunst: "funktion",
   tun: [
     "Gerät am Netz betreiben und alle Funktionen testen: Schalter, Drehzahlstufen, Notaus, Bremse, Schutzeinrichtungen.",
@@ -123,7 +153,7 @@ const funktion = (nr: number): Schritt => ({
     "Verteiler und Kabeltrommeln: jede Steckdose testen, FI und Sicherung auslösen lassen, falls vorhanden.",
   ],
   grenze: "Gerät arbeitet bestimmungsgemäß, Schutzeinrichtungen funktionieren.",
-});
+};
 
 const ABSCHLUSS: Schritt = {
   id: "abschluss",
@@ -137,10 +167,13 @@ const ABSCHLUSS: Schritt = {
   tipp: "Richtwert: alle 6 Monate prüfen, auf Baustellen alle 3 Monate.",
 };
 
-export function schritteFuer(klasse: 1 | 2): Schritt[] {
-  return klasse === 1
-    ? [START, SICHT, PE, ISO1, ABLEIT1, funktion(5), ABSCHLUSS]
-    : [START, SICHT, ISO2, ABLEIT2, funktion(4), ABSCHLUSS];
+export function schritteFuer(klasse: Klasse, mitFi: boolean): Schritt[] {
+  const messungen = { 1: [PE, ISO1, ABLEIT1], 2: [ISO2, ABLEIT2], 3: [ISO3] }[klasse];
+  const nummeriert = [SICHT, ...messungen, ...(mitFi ? [FI] : []), FUNKTION].map((s, i) => ({
+    ...s,
+    titel: `${i + 1} · ${s.titel}`,
+  }));
+  return [START, ...nummeriert, ABSCHLUSS];
 }
 
 const linie = {
@@ -183,7 +216,7 @@ const Messgeraet = ({ beschriftung }: { beschriftung: string }) => (
   </g>
 );
 
-export const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }) => {
+export const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: Grenzen }) => {
   return (
     <svg viewBox="0 0 160 100" className={styles.skizze} role="img" aria-hidden="true">
       {art === "start" && (
@@ -227,9 +260,6 @@ export const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }
           <path d="M16 44 v-8 h14 v8" {...hell} />
           <path d="M62 32 L30 36" {...hell} />
           <path d="M100 32 C124 34 128 40 128 46" {...hell} />
-          <text x={81} y={46} textAnchor="middle" {...text}>
-            500 V
-          </text>
           <text x={128} y={94} textAnchor="middle" {...text}>
             ≥ {komma(grenzen.iso)} MΩ
           </text>
@@ -246,6 +276,16 @@ export const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }
           <path d="M72 70 l8 -10 h-6 l8 -10" {...hell} />
           <text x={128} y={94} textAnchor="middle" {...text}>
             ≤ {komma(grenzen.ableit)} mA
+          </text>
+        </>
+      )}
+      {art === "fi" && (
+        <>
+          <rect x={56} y={10} width={48} height={64} rx={6} {...linie} />
+          <path d="M80 22 v12 M80 34 l10 12 M80 46 v16" {...linie} />
+          <path d="M20 42 h24 M36 34 l8 8 l-8 8" {...hell} />
+          <text x={80} y={94} textAnchor="middle" {...text}>
+            ≤ {komma(grenzen.fi)} ms
           </text>
         </>
       )}
@@ -270,14 +310,16 @@ export const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }
 };
 
 type Props = {
-  schutzklasse: 1 | 2;
-  grenzen: KlassenGrenzen;
+  schutzklasse: Klasse;
+  mitFi: boolean;
+  norm: string;
+  grenzen: Grenzen;
   aktiv: SchrittId;
   onWaehle: (id: SchrittId) => void;
 };
 
-export const PruefAnleitung = ({ schutzklasse, grenzen, aktiv, onWaehle }: Props) => {
-  const schritte = schritteFuer(schutzklasse);
+export const PruefAnleitung = ({ schutzklasse, mitFi, norm, grenzen, aktiv, onWaehle }: Props) => {
+  const schritte = schritteFuer(schutzklasse, mitFi);
   const aktivRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -289,8 +331,7 @@ export const PruefAnleitung = ({ schutzklasse, grenzen, aktiv, onWaehle }: Props
       <div className={styles.kopf}>
         <h2 className={styles.titel}>So wird geprüft</h2>
         <p className={styles.unter}>
-          Schutzklasse {schutzklasse === 1 ? "I" : "II"} · nach DGUV Vorschrift 3 und
-          DIN EN 50699 (VDE 0702)
+          Schutzklasse {ROEMISCH[schutzklasse]} · nach DGUV Vorschrift 3 und {norm}
         </p>
       </div>
 

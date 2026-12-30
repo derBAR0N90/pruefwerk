@@ -22,7 +22,8 @@ const FELDER: { gruppe: string; felder: { k: keyof Grenzwerte; name: string; zei
       { k: "sl", name: "Schutzleiter, Leitung bis 5 m", zeichen: "≤", einheit: "Ω" },
       { k: "slMax", name: "Schutzleiter, lange Leitung", zeichen: "≤", einheit: "Ω" },
       { k: "iso1", name: "Isolationswiderstand", zeichen: "≥", einheit: "MΩ" },
-      { k: "ableit1", name: "Ersatzableitstrom", zeichen: "≤", einheit: "mA" },
+      { k: "isoHeiz", name: "Isolationswiderstand, Heizgeräte", zeichen: "≥", einheit: "MΩ" },
+      { k: "ableit1", name: "Schutzleiterstrom", zeichen: "≤", einheit: "mA" },
     ],
   },
   {
@@ -31,6 +32,14 @@ const FELDER: { gruppe: string; felder: { k: keyof Grenzwerte; name: string; zei
       { k: "iso2", name: "Isolationswiderstand", zeichen: "≥", einheit: "MΩ" },
       { k: "ableit2", name: "Berührungsstrom", zeichen: "≤", einheit: "mA" },
     ],
+  },
+  {
+    gruppe: "Schutzklasse III",
+    felder: [{ k: "iso3", name: "Isolationswiderstand", zeichen: "≥", einheit: "MΩ" }],
+  },
+  {
+    gruppe: "Geräte mit FI",
+    felder: [{ k: "fi", name: "Auslösezeit", zeichen: "≤", einheit: "ms" }],
   },
 ];
 
@@ -44,6 +53,8 @@ const Formular = ({ start }: { start: Einstellungen }) => {
   const queryClient = useQueryClient();
   const [pruefer, setPruefer] = useState(start.pruefer);
   const [pruefgeraet, setPruefgeraet] = useState(start.pruefgeraet);
+  const [pruefgeraetNr, setPruefgeraetNr] = useState(start.pruefgeraetNr);
+  const [kalibriertBis, setKalibriertBis] = useState(start.kalibriertBis);
   const [spannung, setSpannung] = useState(komma(start.pruefspannung));
   const [grenzen, setGrenzen] = useState(() => alsTexte(start.grenzwerte));
 
@@ -61,6 +72,8 @@ const Formular = ({ start }: { start: Einstellungen }) => {
       einstellungenSpeichern({
         pruefer: pruefer.trim(),
         pruefgeraet: pruefgeraet.trim(),
+        pruefgeraetNr: pruefgeraetNr.trim(),
+        kalibriertBis,
         pruefspannung: volt!,
         grenzwerte: werte as Grenzwerte,
       }),
@@ -104,12 +117,20 @@ const Formular = ({ start }: { start: Einstellungen }) => {
             </span>
           </label>
           <label className={`${styles.feld} ${styles.breit}`}>
-            <span>Prüfgerät (Typ, Seriennummer, Kalibrierung)</span>
+            <span>Prüfgerät (Hersteller, Typ)</span>
             <Input
               value={pruefgeraet}
               onChange={(e) => setPruefgeraet(e.target.value)}
-              placeholder="z. B. Gossen Metrawatt Profitest, SN 123456"
+              placeholder="z. B. Gossen Metrawatt Profitest"
             />
+          </label>
+          <label className={styles.feld}>
+            <span>Seriennummer des Prüfgeräts</span>
+            <Input value={pruefgeraetNr} onChange={(e) => setPruefgeraetNr(e.target.value)} />
+          </label>
+          <label className={styles.feld}>
+            <span>Kalibriert bis</span>
+            <Input type="date" value={kalibriertBis} onChange={(e) => setKalibriertBis(e.target.value)} />
           </label>
         </div>
       </section>

@@ -5,12 +5,13 @@ import styles from "./Hilfe.module.css";
 import { Skizze } from "../components/PruefAnleitung";
 import { SchutzklasseSymbol } from "../components/SchutzklasseSymbol";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
-import { alsOhm, fuerKlasse, STANDARD_GRENZWERTE } from "../helpers/grenzwerte";
+import { alsOhm, fuerGeraet, schutzleiterGrenze, STANDARD_GRENZWERTE } from "../helpers/grenzwerte";
 import { komma } from "../helpers/zahl";
+import type { Klasse } from "../helpers/dbTypes";
 
 // Fachliche Angaben: Stand Dezember 2026, Quellen am Ende der Seite.
 
-const KLASSEN: { klasse: 1 | 2 | 3; titel: string; text: string; beispiel: string }[] = [
+const KLASSEN: { klasse: Klasse; titel: string; text: string; beispiel: string }[] = [
   {
     klasse: 1,
     titel: "Schutzklasse I",
@@ -27,13 +28,13 @@ const KLASSEN: { klasse: 1 | 2 | 3; titel: string; text: string; beispiel: strin
     klasse: 3,
     titel: "Schutzklasse III",
     text: "Das Gerät läuft nur mit ungefährlicher Kleinspannung aus einer sicheren Quelle.",
-    beispiel: "Zum Beispiel Handleuchte mit 24 V. PrüfWerk erfasst nur Klasse I und II.",
+    beispiel: "Zum Beispiel Handleuchte mit 24 V",
   },
 ];
 
 type Schritt = { titel: string; kunst: "sicht" | "pe" | "iso" | "ableit" | "funktion"; text: string };
 
-const SCHRITTE: Record<1 | 2, Schritt[]> = {
+const SCHRITTE: Record<Klasse, Schritt[]> = {
   1: [
     { titel: "Sichtprüfung", kunst: "sicht", text: "Gehäuse, Leitung und Stecker ansehen. Viele Schäden sind schon so zu erkennen. Bei sichtbaren Mängeln nicht weiter messen." },
     { titel: "Schutzleiterwiderstand", kunst: "pe", text: "Ist die grün-gelbe Ader vom Stecker bis zum Gehäuse durchgehend? Leitung beim Messen bewegen." },
@@ -47,6 +48,11 @@ const SCHRITTE: Record<1 | 2, Schritt[]> = {
     { titel: "Berührungsstrom", kunst: "ableit", text: "Wie viel Strom würde beim Anfassen durch den Menschen fließen? Jedes berührbare Metallteil einzeln messen." },
     { titel: "Funktionsprüfung", kunst: "funktion", text: "Läuft das Gerät richtig, und arbeiten Schalter und Schutzeinrichtungen?" },
   ],
+  3: [
+    { titel: "Sichtprüfung", kunst: "sicht", text: "Gehäuse, Leitung und Stecker ansehen. Bei sichtbaren Mängeln nicht weiter messen." },
+    { titel: "Isolationswiderstand", kunst: "iso", text: "Trennt die Isolierung die Anschlüsse von berührbaren Metallteilen? Schutzleiter und Ableitstrom entfallen." },
+    { titel: "Funktionsprüfung", kunst: "funktion", text: "Läuft das Gerät richtig? Das Netzteil ist ein eigenes Gerät und wird getrennt geprüft." },
+  ],
 };
 
 const N = STANDARD_GRENZWERTE;
@@ -54,7 +60,7 @@ const N = STANDARD_GRENZWERTE;
 /** Schutzleiter bis 1,5 mm²: 0,3 Ω bis 5 m, je weitere 7,5 m 0,1 Ω mehr, höchstens 1 Ω */
 const LEITUNGEN = Array.from({ length: 8 }, (_, i) => ({
   laenge: i === 7 ? "über 50 m" : `bis ${komma(5 + i * 7.5)} m`,
-  ohm: Math.round((N.sl + i * 0.1) * 10) / 10,
+  ohm: schutzleiterGrenze(N, 5 + i * 7.5),
 }));
 
 const FRISTEN = [
@@ -80,8 +86,8 @@ const Block = ({ titel, children }: { titel: string; children: ReactNode }) => (
 );
 
 export default function Hilfe() {
-  const [klasse, setKlasse] = useState<1 | 2>(1);
-  const grenzen = fuerKlasse(N, klasse);
+  const [klasse, setKlasse] = useState<Klasse>(1);
+  const grenzen = fuerGeraet(N, { klasse });
 
   return (
     <div className={styles.seite}>
@@ -146,10 +152,11 @@ export default function Hilfe() {
           aria-label="Schutzklasse"
           className={styles.wahl}
           value={String(klasse)}
-          onValueChange={(v) => v && setKlasse(v === "2" ? 2 : 1)}
+          onValueChange={(v) => v && setKlasse(Number(v) as Klasse)}
         >
           <ToggleGroupItem value="1">Klasse I</ToggleGroupItem>
           <ToggleGroupItem value="2">Klasse II</ToggleGroupItem>
+          <ToggleGroupItem value="3">Klasse III</ToggleGroupItem>
         </ToggleGroup>
         <ol className={styles.schritte}>
           {SCHRITTE[klasse].map((s, i) => (
@@ -195,7 +202,7 @@ export default function Hilfe() {
               <th scope="row">Isolationswiderstand</th>
               <td>≥ {komma(N.iso1)} MΩ</td>
               <td>≥ {komma(N.iso2)} MΩ</td>
-              <td>≥ 0,25 MΩ</td>
+              <td>≥ {komma(N.iso3)} MΩ</td>
             </tr>
             <tr>
               <th scope="row">Schutzleiterstrom</th>
@@ -213,18 +220,25 @@ export default function Hilfe() {
         </table>
         <p className={styles.klein}>* An berührbaren Metallteilen, die nicht mit dem Schutzleiter verbunden sind.</p>
         <p className={styles.merke}>
-          <strong>Geräte mit Heizelementen (Klasse I):</strong> Isolationswiderstand mindestens 0,3 MΩ. Über
+          <strong>Geräte mit Heizelementen (Klasse I):</strong> Isolationswiderstand mindestens {komma(N.isoHeiz)} MΩ. Über
           3,5 kW Heizleistung darf der Schutzleiterstrom 1 mA je kW betragen, höchstens 10 mA.
+        </p>
+        <p className={styles.merke}>
+          <strong>Verteiler und Leitungen mit eingebautem FI:</strong> Der FI wird mit seinem Auslösestrom
+          geprüft, meist 30 mA. PrüfWerk rechnet mit höchstens {komma(N.fi)} ms Auslösezeit.
         </p>
         <p className={styles.text}>
           Das sind die Standardwerte. Nennt der Hersteller andere Werte, gelten diese. Womit PrüfWerk
-          rechnet, stellst du unter <Link to="/einstellungen">Einstellungen</Link> ein.
+          rechnet, stellst du unter <Link to="/einstellungen">Einstellungen</Link> ein. Leitungslänge,
+          Heizleistung und FI trägst du beim Gerät ein.
         </p>
 
         <h3 className={styles.h3}>Schutzleiter: Längere Leitung, höherer Grenzwert</h3>
         <p className={styles.text}>
           Bis 5 m gelten {alsOhm(N.sl)} Ω. Je weitere 7,5 m kommen 0,1 Ω dazu, höchstens {alsOhm(N.slMax)} Ω.
-          Das gilt für Leitungen bis 1,5 mm². Bei dickeren Leitungen wird der Grenzwert berechnet.
+          Das gilt für Leitungen bis 1,5 mm². Bei dickeren Leitungen wird der Grenzwert
+          berechnet: Widerstand der Kupferleitung plus 0,1 Ω, in PrüfWerk mindestens {alsOhm(N.sl)} Ω. Diese
+          Rechenweise ist üblich, aber nicht am Normtext geprüft.
         </p>
         <dl className={styles.balken}>
           {LEITUNGEN.map((l) => (

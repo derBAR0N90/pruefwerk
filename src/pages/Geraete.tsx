@@ -25,6 +25,7 @@ import { pfad } from "../helpers/pfad";
 import { useAuswahl } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
 import { sortieren, Sortierung, Spalte, SPALTEN } from "../helpers/sortierung";
+import { ROEMISCH } from "../helpers/pruefangaben";
 import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import type { Betriebsmittel } from "../helpers/dbTypes";
@@ -270,7 +271,7 @@ export default function Geraete() {
                   {g.geraeteart || g.hersteller || "Ohne Bezeichnung"}
                 </span>
                 <span className={styles.klein}>
-                  {[g.geraeteart && g.hersteller, `Klasse ${g.schutzklasse === 2 ? "II" : "I"}`]
+                  {[g.geraeteart && g.hersteller, `Klasse ${ROEMISCH[g.schutzklasse ?? 1]}`]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>

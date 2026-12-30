@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import styles from "./BetriebsmittelForm.module.css";
 import {
@@ -21,7 +21,10 @@ import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
 import { useFotoUrl } from "../helpers/useFotoUrl";
-import type { Betriebsmittel, Kunde } from "../helpers/dbTypes";
+import { merkmaleVon } from "../helpers/grenzwerte";
+import { ROEMISCH } from "../helpers/pruefangaben";
+import { komma, zahl } from "../helpers/zahl";
+import type { Betriebsmittel, Klasse, Kunde } from "../helpers/dbTypes";
 
 type Props = {
   open: boolean;
@@ -51,7 +54,11 @@ export const BetriebsmittelForm = ({
   const [geraeteart, setGeraeteart] = useState("");
   const [hersteller, setHersteller] = useState("");
   const [typ, setTyp] = useState("");
-  const [klasse, setKlasse] = useState<"1" | "2">("1");
+  const [klasse, setKlasse] = useState<Klasse>(1);
+  const [laenge, setLaenge] = useState("");
+  const [querschnitt, setQuerschnitt] = useState("");
+  const [heizleistung, setHeizleistung] = useState("");
+  const [fiStrom, setFiStrom] = useState("");
   const [ortId, setOrtId] = useState(KEIN_ORT);
   const [intervall, setIntervall] = useState("6");
   const [bemerkung, setBemerkung] = useState("");
@@ -66,7 +73,13 @@ export const BetriebsmittelForm = ({
     setGeraeteart(geraet?.geraeteart ?? "");
     setHersteller(geraet?.hersteller ?? "");
     setTyp(geraet?.typenbezeichnung ?? "");
-    setKlasse(geraet?.schutzklasse === 2 ? "2" : "1");
+    const m = geraet && merkmaleVon(geraet);
+    const text = (n?: number | null) => (n == null ? "" : komma(n));
+    setKlasse(m?.klasse ?? 1);
+    setLaenge(text(m?.laenge));
+    setQuerschnitt(text(m?.querschnitt));
+    setHeizleistung(text(m?.heizleistung));
+    setFiStrom(text(m?.fiStrom));
     setOrtId(geraet?.container_id ?? KEIN_ORT);
     setIntervall(String(geraet?.pruefintervall ?? 6));
     setBemerkung(geraet?.bemerkungen ?? "");
@@ -96,7 +109,11 @@ export const BetriebsmittelForm = ({
         geraeteart: geraeteart.trim() || null,
         hersteller: hersteller.trim() || null,
         typenbezeichnung: typ.trim() || null,
-        schutzklasse: Number(klasse),
+        schutzklasse: klasse,
+        leitungslaenge: zahl(laenge),
+        querschnitt: zahl(querschnitt),
+        heizleistung: zahl(heizleistung),
+        fi_strom: zahl(fiStrom),
         container_id: ortId === KEIN_ORT ? null : ortId,
         pruefintervall: Math.max(1, Number(intervall) || 6),
         bemerkungen: bemerkung.trim() || null,
@@ -124,7 +141,10 @@ export const BetriebsmittelForm = ({
     },
   });
 
-  const gueltig = useMemo(() => etikett.trim().length > 0 && !!kundeId, [etikett, kundeId]);
+  const zahlenGueltig = [laenge, querschnitt, heizleistung, fiStrom].every(
+    (s) => !s.trim() || (zahl(s) ?? 0) > 0,
+  );
+  const gueltig = etikett.trim().length > 0 && !!kundeId && zahlenGueltig;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -213,11 +233,15 @@ export const BetriebsmittelForm = ({
                 <ToggleGroup
                   type="single"
                   size="lg"
-                  value={klasse}
-                  onValueChange={(v) => v && setKlasse(v as "1" | "2")}
+                  aria-label="Schutzklasse"
+                  value={String(klasse)}
+                  onValueChange={(v) => v && setKlasse(Number(v) as Klasse)}
                 >
-                  <ToggleGroupItem value="1">Klasse I</ToggleGroupItem>
-                  <ToggleGroupItem value="2">Klasse II</ToggleGroupItem>
+                  {([1, 2, 3] as const).map((k) => (
+                    <ToggleGroupItem key={k} value={String(k)} aria-label={`Klasse ${ROEMISCH[k]}`}>
+                      {ROEMISCH[k]}
+                    </ToggleGroupItem>
+                  ))}
                 </ToggleGroup>
               </div>
               <label className={styles.feld}>
@@ -231,6 +255,36 @@ export const BetriebsmittelForm = ({
                 />
               </label>
             </div>
+            <fieldset className={styles.gruppe}>
+              <legend>Für die Grenzwerte, falls zutreffend</legend>
+              <div className={styles.zwei}>
+                {klasse === 1 && (
+                  <>
+                    <label className={styles.feld}>
+                      <span>Leitungslänge (m)</span>
+                      <Input inputMode="decimal" value={laenge} onChange={(e) => setLaenge(e.target.value)} placeholder="z. B. 25" />
+                    </label>
+                    <label className={styles.feld}>
+                      <span>Querschnitt (mm²)</span>
+                      <Input inputMode="decimal" value={querschnitt} onChange={(e) => setQuerschnitt(e.target.value)} placeholder="z. B. 1,5" />
+                    </label>
+                    <label className={styles.feld}>
+                      <span>Heizleistung (kW)</span>
+                      <Input inputMode="decimal" value={heizleistung} onChange={(e) => setHeizleistung(e.target.value)} placeholder="nur bei Heizgeräten" />
+                    </label>
+                  </>
+                )}
+                <label className={styles.feld}>
+                  <span>FI eingebaut, Auslösestrom (mA)</span>
+                  <Input inputMode="decimal" value={fiStrom} onChange={(e) => setFiStrom(e.target.value)} placeholder="z. B. 30" />
+                </label>
+              </div>
+              {!zahlenGueltig && (
+                <p className={styles.fehler} role="alert">
+                  Bitte nur Zahlen größer als 0 eintragen oder das Feld leer lassen.
+                </p>
+              )}
+            </fieldset>
             <div className={styles.feld}>
               <span>Ort</span>
               <Select aria-label="Ort" value={ortId} onValueChange={setOrtId}>

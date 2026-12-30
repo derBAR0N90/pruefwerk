@@ -67,7 +67,9 @@ await g.nein(409, /duplicate/, "aktion=anlegen&tabelle=containers", { kunde_id: 
 await g.nein(400, /typ/, "aktion=anlegen&tabelle=containers", { kunde_id: k1.id, name: "B", typ: "zelt" });
 const neu = (w) => g.ok("aktion=anlegen&tabelle=betriebsmittel", { id: uuid(), kunde_id: k1.id, schutzklasse: 1, pruefintervall: 6, ...w }).then((r) => r[0]);
 const a = await neu({ etiketten_id: "002", container_id: o1.id });
-const b = await neu({ etiketten_id: "001", container_id: null });
+const b = await neu({ etiketten_id: "001", container_id: null, schutzklasse: 3, leitungslaenge: 27.5, querschnitt: 2.5, heizleistung: 4, fi_strom: 30 });
+assert.deepEqual([b.leitungslaenge, b.querschnitt, b.heizleistung, b.fi_strom], [27.5, 2.5, 4, 30]);
+await g.nein(400, /schutzklasse/, `aktion=aendern&tabelle=betriebsmittel&id=eq.${b.id}`, { schutzklasse: 4 });
 await g.nein(409, /duplicate/, "aktion=anlegen&tabelle=betriebsmittel", { kunde_id: k1.id, etiketten_id: "001" });
 await g.nein(400, /anderen Kunden/, "aktion=anlegen&tabelle=betriebsmittel", { kunde_id: k1.id, etiketten_id: "003", container_id: o2.id });
 await g.nein(400, /anderen Kunden/, `aktion=aendern&tabelle=betriebsmittel&id=eq.${a.id}`, { container_id: o2.id });
@@ -84,11 +86,11 @@ await g.nein(400, /Sortierung/, "aktion=zeilen&tabelle=kunden&order=name.asc;DRO
 await g.nein(400, /Tabelle/, "aktion=zeilen&tabelle=nutzer");
 await g.nein(400, /Tabelle/, "aktion=zeilen&tabelle[]=kunden");
 const liste = await g.ok(`aktion=zeilen&tabelle=betriebsmittel&select=*,containers(name)&kunde_id=eq.${k1.id}&order=naechste_pruefung.asc.nullslast,etiketten_id.asc,id.asc&limit=1000&offset=0`);
-assert.deepEqual(liste.map((x) => [x.etiketten_id, x.containers, x.schutzklasse, x.naechste_pruefung]), [["002", { name: "Halle" }, 1, "2027-01-01"], ["001", null, 1, null]]);
+assert.deepEqual(liste.map((x) => [x.etiketten_id, x.containers, x.schutzklasse, x.naechste_pruefung]), [["002", { name: "Halle" }, 1, "2027-01-01"], ["001", null, 3, null]]);
 assert.equal((await g.ok("aktion=zeilen&tabelle=betriebsmittel&order=id.asc&limit=1&offset=1")).length, 1);
 
 // Prüfungen: Zahlen, Ja/Nein und Grenzwerte kommen unverändert zurück
-const p = { betriebsmittel_id: a.id, pruefdatum: "2026-07-01", schutzklasse: 1, schutzleiterwiderstand: 0.1, isolationswiderstand: 310, pruefspannung: 525, ersatzableitstrom: 0.07, sichtpruefung: true, funktionspruefung: false, ergebnis: "bestanden", pruefer: "Ä", bemerkungen: null, grenzwerte: { sl: 0.3, iso1: 1, leer: {} } };
+const p = { betriebsmittel_id: a.id, pruefdatum: "2026-07-01", schutzklasse: 1, schutzleiterwiderstand: 0.1, isolationswiderstand: 310, pruefspannung: 525, ersatzableitstrom: 0.07, sichtpruefung: true, funktionspruefung: false, ergebnis: "bestanden", pruefer: "Ä", bemerkungen: null, grenzwerte: { sl: 0.3, iso1: 1, leer: {} }, pruefart: "reparatur", messverfahren: "direkt", fi_zeit: 24.5, pruefgeraet: "Profitest", pruefgeraet_nr: "SN 1", kalibriert_bis: "2027-05-01" };
 const [p1] = await g.ok("aktion=anlegen&tabelle=pruefungen", p);
 for (const k in p) assert.deepEqual(p1[k], p[k], k);
 await g.ok("aktion=anlegen&tabelle=pruefungen", { ...p, pruefdatum: "2026-08-01", grenzwerte: null, sichtpruefung: null });

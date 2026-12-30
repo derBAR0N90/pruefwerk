@@ -16,6 +16,7 @@ import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { useKunden } from "../helpers/useKunden";
 import { inPaketen } from "../helpers/inPaketen";
 import { pfad } from "../helpers/pfad";
+import { pruefgeraetText } from "../helpers/pruefangaben";
 import { seitenAufteilen } from "../helpers/protokollSeiten";
 import { kopfVomKunden } from "../helpers/kopfVomKunden";
 import { MitEinstellungen } from "../components/MitEinstellungen";
@@ -38,7 +39,14 @@ function ladeKopf(kunde: Kunde | null, vorgaben: Einstellungen): ProtokollKopf {
     ...(kunde ? kopfVomKunden(kunde) : { kundenNr: "", betreiber: "" }),
     auftragNr: "",
     pruefer: vorgaben.pruefer || gemerkt.pruefer || "",
-    pruefgeraet: vorgaben.pruefgeraet || gemerkt.pruefgeraet || "",
+    pruefgeraet:
+      pruefgeraetText({
+        pruefgeraet: vorgaben.pruefgeraet,
+        pruefgeraet_nr: vorgaben.pruefgeraetNr,
+        kalibriert_bis: vorgaben.kalibriertBis,
+      }) ||
+      gemerkt.pruefgeraet ||
+      "",
   };
 }
 
@@ -198,7 +206,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         <div>
           <h1 className={styles.titel}>Prüfprotokolle</h1>
           <p className={styles.untertitel}>
-            {kunde?.name ?? "Alle Kunden"} · Geräte auswählen – es zählt die letzte Prüfung. Bis zu 7 Geräte pro
+            {kunde?.name ?? "Alle Kunden"} · Geräte auswählen – es zählt die letzte Prüfung. Bis zu 6 Geräte pro
             A4-Seite, nach {kunde ? "Orten" : "Kunden und Orten"} getrennt.
           </p>
         </div>
@@ -249,7 +257,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
             />
           </label>
           <label className={styles.feld}>
-            <span>Prüfgerät (Typ, Seriennummer, Kalibrierung)</span>
+            <span>Prüfgerät (falls bei der Prüfung nicht eingetragen)</span>
             <Input
               value={kopf.pruefgeraet}
               onChange={(e) => setKopf({ ...kopf, pruefgeraet: e.target.value })}

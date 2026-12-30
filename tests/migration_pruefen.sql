@@ -19,6 +19,14 @@ do $$ declare bau uuid; praxis uuid; ort_praxis uuid; neu uuid; begin
   assert (select bool_and(updated_at = '2026-01-01') from betriebsmittel), 'updated_at unverändert';
   assert (select count(*) from containers where kunde_id = praxis and typ = 'raum') = 2, 'Raumtyp';
 
+  -- Prüfangaben: neue Spalten leer, Klasse III erlaubt, Unfug nicht
+  assert not exists (select 1 from betriebsmittel where num_nonnulls(leitungslaenge, querschnitt, heizleistung, fi_strom) > 0), 'neue Felder leer';
+  insert into betriebsmittel (kunde_id, etiketten_id, schutzklasse) values (bau, 'K3', 3);
+  delete from betriebsmittel where etiketten_id = 'K3';
+  perform pg_temp.soll_scheitern('update betriebsmittel set schutzklasse = 4', '23514');
+  perform pg_temp.soll_scheitern('update betriebsmittel set leitungslaenge = 0', '23514');
+  perform pg_temp.soll_scheitern('update pruefungen set pruefart = ''x''', '23514');
+
   -- gleiche Namen und Nummern bei verschiedenen Kunden erlaubt, beim selben nicht
   insert into containers (kunde_id, name) values (bau, 'Labor');
   insert into betriebsmittel (kunde_id, etiketten_id) values (praxis, 'T-OHNE-ORT');

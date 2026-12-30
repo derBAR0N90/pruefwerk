@@ -73,7 +73,7 @@ function fuerDb(string $tabelle, string $spalte, mixed $wert): string|int|null
         'text' => is_string($wert) && mb_check_encoding($wert, 'UTF-8') && strlen($wert) <= 65535 ? $wert : null,
         'orttyp' => in_array($wert, ['gebaeude', 'raum', 'container'], true) ? $wert : null,
         'ganz' => is_int($wert) && $wert > 0 && $wert <= 1200 ? $wert : null,
-        'klasse' => in_array($wert, [1, 2], true) ? $wert : null,
+        'klasse' => in_array($wert, [1, 2, 3], true) ? $wert : null,
         'ja' => is_bool($wert) ? (int) $wert : null,
         'zahl' => (is_int($wert) || is_float($wert)) && is_finite((float) $wert) && abs($wert) < 1e10
             ? number_format((float) $wert, 6, '.', '') : null,

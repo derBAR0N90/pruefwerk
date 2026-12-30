@@ -18,11 +18,11 @@ test("trennt Kunden, auch wenn ihre Orte gleich heißen, und zählt je Kunde", (
   ]);
 });
 
-test("sieben Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Orts", () => {
-  const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
+test("sechs Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Orts", () => {
+  const seiten = seitenAufteilen(Array.from({ length: 7 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
   expect(seiten.map((s) => [s.standort, s.eintraege.length, s.letzte])).toEqual([
     ["Ohne Ort", 1, true],
-    ["Ort 2", 7, false],
+    ["Ort 2", 6, false],
     ["Ort 2", 1, true],
     ["Ort 10", 1, true],
   ]);

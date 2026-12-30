@@ -1,6 +1,6 @@
 import type { ProtokollEintrag } from "../components/Pruefprotokoll";
 
-const PRO_SEITE = 7;
+const PRO_SEITE = 6;
 
 export type ProtokollSeite = {
   kundeId: string;

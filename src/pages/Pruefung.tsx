@@ -28,7 +28,8 @@ import { formatDatum } from "../helpers/pruefStatus";
 import { useOrte } from "../helpers/useOrte";
 import type { Einstellungen } from "../helpers/useEinstellungen";
 import { MitEinstellungen } from "../components/MitEinstellungen";
-import { alsOhm, beurteilen, fuerKlasse } from "../helpers/grenzwerte";
+import { alsOhm, beurteilen, fuerGeraet, grenzwerteFesthalten, Merkmale, merkmaleVon } from "../helpers/grenzwerte";
+import { Messverfahren, Pruefart, PRUEFARTEN, ROEMISCH, stromName, VERFAHREN } from "../helpers/pruefangaben";
 import { komma, zahl } from "../helpers/zahl";
 import { useGeraet } from "../helpers/useGeraet";
 
@@ -62,6 +63,14 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
   const [iso, setIso] = useState("");
   const [spannung, setSpannung] = useState(komma(vorgaben.pruefspannung));
   const [ableit, setAbleit] = useState("");
+  const [verfahren, setVerfahren] = useState<Messverfahren>("ersatz");
+  const [fi, setFi] = useState("");
+  const [pruefart, setPruefart] = useState<Pruefart>("wiederholung");
+  const [laenge, setLaenge] = useState("");
+  const [querschnitt, setQuerschnitt] = useState("");
+  const [pruefgeraet, setPruefgeraet] = useState(vorgaben.pruefgeraet);
+  const [pruefgeraetNr, setPruefgeraetNr] = useState(vorgaben.pruefgeraetNr);
+  const [kalibriertBis, setKalibriertBis] = useState(vorgaben.kalibriertBis);
   const [datum, setDatum] = useState(heuteIso());
   const [pruefer, setPruefer] = useState(vorgaben.pruefer || gespeicherterPruefer());
   const [bemerkung, setBemerkung] = useState("");
@@ -71,41 +80,56 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
   const [lagerort, setLagerort] = useState(KEIN_ORT);
 
   const g = geraet.data;
-  const klasse: 1 | 2 = g?.schutzklasse === 2 ? 2 : 1;
+  const amGeraet: Merkmale = g ? merkmaleVon(g) : { klasse: 1 };
+  const { klasse } = amGeraet;
+  const mitFi = !!amGeraet.fiStrom;
 
   useEffect(() => {
-    if (g) setLagerort(g.container_id ?? KEIN_ORT);
+    if (!g) return;
+    setLagerort(g.container_id ?? KEIN_ORT);
+    setLaenge(amGeraet.laenge ? komma(amGeraet.laenge) : "");
+    setQuerschnitt(amGeraet.querschnitt ? komma(amGeraet.querschnitt) : "");
   }, [g?.id]);
 
   const werte = {
     sl: zahl(sl),
     iso: zahl(iso),
     ableit: zahl(ableit),
+    fi: zahl(fi),
+  };
+  const leitungGueltig = [laenge, querschnitt].every((s) => !s.trim() || (zahl(s) ?? 0) > 0);
+  const merkmale: Merkmale = {
+    ...amGeraet,
+    laenge: leitungGueltig ? zahl(laenge) : null,
+    querschnitt: leitungGueltig ? zahl(querschnitt) : null,
   };
   // Beim Öffnen festgehalten: Mitten in der Prüfung ändern sich die Grenzwerte nicht mehr.
   const [grenzwerte] = useState(vorgaben.grenzwerte);
-  const grenzen = fuerKlasse(grenzwerte, klasse);
+  const grenzen = fuerGeraet(grenzwerte, merkmale);
   const urteile = beurteilen(grenzen, werte);
 
   const hinweise = useMemo(() => {
     const h: string[] = [];
     if (klasse === 1 && werte.sl !== null) {
-      if (werte.sl > grenzen.slMax)
-        h.push(`Schutzleiterwiderstand über ${alsOhm(grenzen.slMax)} Ω – das ist auch bei langer Leitung zu viel.`);
-      else if (werte.sl > grenzen.sl)
+      if (urteile.sl === "mangel")
         h.push(
-          `Schutzleiterwiderstand über ${alsOhm(grenzen.sl)} Ω – bei Leitungen über 5 m sind bis ${alsOhm(grenzen.slMax)} Ω erlaubt.`,
+          `Schutzleiterwiderstand über ${alsOhm(grenzen.sl)} Ω.` +
+            (!merkmale.laenge && werte.sl <= grenzen.slMax
+              ? " Ist die Leitung länger als 5 m, trage oben die Länge ein: Dann ist mehr erlaubt."
+              : ""),
         );
     }
     if (urteile.iso === "mangel") h.push(`Isolationswiderstand unter ${komma(grenzen.iso)} MΩ.`);
-    if (urteile.ableit === "mangel") h.push(`Ableitstrom über ${komma(grenzen.ableit)} mA.`);
+    if (urteile.ableit === "mangel") h.push(`${stromName(klasse)} über ${komma(grenzen.ableit)} mA.`);
+    if (mitFi && urteile.fi === "mangel") h.push(`Der FI braucht länger als ${komma(grenzen.fi)} ms.`);
     return h;
-  }, [werte.sl, werte.iso, werte.ableit, klasse, grenzwerte]);
+  }, [werte.sl, werte.iso, werte.ableit, werte.fi, laenge, querschnitt, klasse, mitFi, grenzwerte]);
 
   const hartDurchgefallen =
     (klasse === 1 && urteile.sl === "mangel") ||
     urteile.iso === "mangel" ||
-    urteile.ableit === "mangel";
+    (klasse !== 3 && urteile.ableit === "mangel") ||
+    (mitFi && urteile.fi === "mangel");
 
   useEffect(() => {
     if (!angefasst) setErgebnis(hartDurchgefallen ? "durchgefallen" : "bestanden");
@@ -115,10 +139,12 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
     sicht &&
     funk &&
     werte.iso !== null &&
-    werte.ableit !== null &&
-    (klasse === 2 || werte.sl !== null);
+    (klasse === 3 || werte.ableit !== null) &&
+    (klasse !== 1 || werte.sl !== null) &&
+    (!mitFi || werte.fi !== null);
   const darfAbschliessen =
-    ergebnis === "durchgefallen" || (vollstaendig && !hartDurchgefallen);
+    leitungGueltig && (ergebnis === "durchgefallen" || (vollstaendig && !hartDurchgefallen));
+  const kalibrierungAbgelaufen = !!kalibriertBis && !!datum && kalibriertBis < datum;
 
   const speichern = useMutation({
     mutationFn: async () => {
@@ -132,20 +158,27 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         schutzleiterwiderstand: klasse === 1 ? werte.sl : null,
         isolationswiderstand: werte.iso,
         pruefspannung: zahl(spannung),
-        ersatzableitstrom: werte.ableit,
+        ersatzableitstrom: klasse === 3 ? null : werte.ableit,
+        messverfahren: klasse === 3 || werte.ableit === null ? null : verfahren,
+        fi_zeit: mitFi ? werte.fi : null,
+        pruefart,
+        pruefgeraet: pruefgeraet.trim() || null,
+        pruefgeraet_nr: pruefgeraetNr.trim() || null,
+        kalibriert_bis: kalibriertBis || null,
         pruefdatum: datum,
         ergebnis,
         pruefer: pruefer.trim() || null,
         sichtpruefung: sicht,
         funktionspruefung: funk,
         bemerkungen: bemerkung.trim() || null,
-        grenzwerte,
+        grenzwerte: grenzwerteFesthalten(grenzwerte, merkmale),
       });
       await daten.update("betriebsmittel", `id=eq.${g.id}`, {
         letzte_pruefung: datum,
         naechste_pruefung: bestanden ? naechstePruefung(datum, g.pruefintervall) : datum,
         letztes_ergebnis: ergebnis,
         container_id: lagerort === KEIN_ORT ? null : lagerort,
+        ...(klasse === 1 && { leitungslaenge: merkmale.laenge, querschnitt: merkmale.querschnitt }),
       });
     },
     onSuccess: () => {
@@ -204,13 +237,62 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
             <div className={styles.nummer}>{g.etiketten_id}</div>
             <h1 className={styles.titel}>{g.geraeteart || "Ohne Bezeichnung"}</h1>
             <div className={styles.badges}>
-              <Badge variant="secondary">Schutzklasse {klasse === 1 ? "I" : "II"}</Badge>
+              <Badge variant="secondary">Schutzklasse {ROEMISCH[klasse]}</Badge>
               <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
               <span className={styles.letzte}>
                 Letzte Prüfung: {formatDatum(g.letzte_pruefung)}
               </span>
             </div>
           </div>
+
+          <section className={styles.block} {...feld("start")}>
+            <h2 className={styles.h2}>Angaben zur Prüfung</h2>
+            <ToggleGroup
+              type="single"
+              size="lg"
+              aria-label="Art der Prüfung"
+              value={pruefart}
+              onValueChange={(v) => v && setPruefart(v as Pruefart)}
+            >
+              <ToggleGroupItem value="wiederholung">Wiederkehrend</ToggleGroupItem>
+              <ToggleGroupItem value="reparatur">Nach Reparatur</ToggleGroupItem>
+            </ToggleGroup>
+            <div className={styles.zeile3}>
+              {klasse === 1 && (
+                <>
+                  <label className={styles.messfeld}>
+                    <span>Leitungslänge (m)</span>
+                    <Input inputMode="decimal" value={laenge} onChange={(e) => setLaenge(e.target.value)} placeholder="leer = bis 5 m" />
+                  </label>
+                  <label className={styles.messfeld}>
+                    <span>Querschnitt (mm²)</span>
+                    <Input inputMode="decimal" value={querschnitt} onChange={(e) => setQuerschnitt(e.target.value)} placeholder="z. B. 1,5" />
+                  </label>
+                </>
+              )}
+              <label className={styles.messfeld}>
+                <span>Prüfgerät</span>
+                <Input value={pruefgeraet} onChange={(e) => setPruefgeraet(e.target.value)} placeholder="Hersteller, Typ" />
+              </label>
+              <label className={styles.messfeld}>
+                <span>Seriennummer des Prüfgeräts</span>
+                <Input value={pruefgeraetNr} onChange={(e) => setPruefgeraetNr(e.target.value)} />
+              </label>
+              <label className={styles.messfeld}>
+                <span>Kalibriert bis</span>
+                <Input type="date" value={kalibriertBis} onChange={(e) => setKalibriertBis(e.target.value)} />
+              </label>
+            </div>
+            {(!leitungGueltig || kalibrierungAbgelaufen) && (
+              <div className={styles.warnung} role="alert">
+                <AlertTriangle size={20} />
+                <ul>
+                  {!leitungGueltig && <li>Länge und Querschnitt müssen Zahlen größer als 0 sein.</li>}
+                  {kalibrierungAbgelaufen && <li>Die Kalibrierung des Prüfgeräts ist am Prüfdatum abgelaufen.</li>}
+                </ul>
+              </div>
+            )}
+          </section>
 
           <section className={styles.block} {...feld("sicht")}>
             <h2 className={styles.h2}>Sichtprüfung</h2>
@@ -237,7 +319,10 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
                     />
                     <span className={styles.einheit}>Ω</span>
                   </div>
-                  <span className={styles.grenze}>Grenzwert ≤ {alsOhm(grenzen.sl)} Ω</span>
+                  <span className={styles.grenze}>
+                    Grenzwert ≤ {alsOhm(grenzen.sl)} Ω
+                    {merkmale.laenge ? ` bei ${komma(merkmale.laenge)} m` : " bis 5 m"}
+                  </span>
                 </div>
               )}
 
@@ -282,10 +367,9 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
                 <span className={styles.grenze}>vom Prüfgerät, meist 500–525 V</span>
               </div>
 
+              {klasse !== 3 && (
               <div className={styles.messfeld} {...feld("ableit")}>
-                <label htmlFor="ableit">
-                  {klasse === 1 ? "Ersatzableitstrom" : "Berührungsstrom"}
-                </label>
+                <label htmlFor="ableit">{stromName(klasse)}</label>
                 <div className={styles.eingabe}>
                   <Input
                     id="ableit"
@@ -300,7 +384,41 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
                 <span className={styles.grenze}>
                   Grenzwert ≤ {komma(grenzen.ableit)} mA
                 </span>
+                <Select
+                  aria-label="Messverfahren"
+                  value={verfahren}
+                  onValueChange={(v) => setVerfahren(v as Messverfahren)}
+                >
+                  {(Object.keys(VERFAHREN) as Messverfahren[])
+                    .filter((v) => klasse === 1 || v !== "differenz")
+                    .map((v) => (
+                      <option key={v} value={v}>
+                        {VERFAHREN[v]}
+                      </option>
+                    ))}
+                </Select>
               </div>
+              )}
+
+              {mitFi && (
+                <div className={styles.messfeld} {...feld("fi")}>
+                  <label htmlFor="fi">FI-Auslösezeit</label>
+                  <div className={styles.eingabe}>
+                    <Input
+                      id="fi"
+                      inputMode="decimal"
+                      className={styles.zahl}
+                      value={fi}
+                      onChange={(e) => setFi(e.target.value)}
+                      placeholder="25"
+                    />
+                    <span className={styles.einheit}>ms</span>
+                  </div>
+                  <span className={styles.grenze}>
+                    Grenzwert ≤ {komma(grenzen.fi)} ms bei {komma(amGeraet.fiStrom!)} mA
+                  </span>
+                </div>
+              )}
             </div>
 
             {hinweise.length > 0 && (
@@ -373,7 +491,7 @@ function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         </form>
 
         <aside className={styles.rechts}>
-          <PruefAnleitung schutzklasse={klasse} grenzen={grenzen} aktiv={aktiv} onWaehle={setAktiv} />
+          <PruefAnleitung schutzklasse={klasse} mitFi={mitFi} norm={PRUEFARTEN[pruefart].norm} grenzen={grenzen} aktiv={aktiv} onWaehle={setAktiv} />
         </aside>
       </div>
 

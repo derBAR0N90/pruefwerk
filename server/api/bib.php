@@ -23,17 +23,19 @@ const TABELLEN = [
         'container_id' => 'uuid', 'pruefintervall' => 'ganz!', 'letzte_pruefung' => 'datum',
         'naechste_pruefung' => 'datum', 'letztes_ergebnis' => 'kurz', 'bemerkungen' => 'text',
         'foto_pfad' => 'foto', 'created_at' => 'zeit!', 'updated_at' => 'zeit!', 'kunde_id' => 'uuid!',
+        'leitungslaenge' => 'zahl', 'querschnitt' => 'zahl', 'heizleistung' => 'zahl', 'fi_strom' => 'zahl',
     ],
     'pruefungen' => [
         'id' => 'uuid!', 'betriebsmittel_id' => 'uuid!', 'etiketten_id' => 'kurz', 'geraete_name' => 'kurz',
         'schutzklasse' => 'klasse', 'schutzleiterwiderstand' => 'zahl', 'isolationswiderstand' => 'zahl',
         'pruefspannung' => 'zahl', 'ersatzableitstrom' => 'zahl', 'pruefdatum' => 'datum!', 'ergebnis' => 'kurz!',
         'pruefer' => 'kurz', 'created_at' => 'zeit!', 'sichtpruefung' => 'ja', 'funktionspruefung' => 'ja',
-        'bemerkungen' => 'text', 'grenzwerte' => 'json',
+        'bemerkungen' => 'text', 'grenzwerte' => 'json', 'pruefart' => 'kurz', 'messverfahren' => 'kurz',
+        'fi_zeit' => 'zahl', 'pruefgeraet' => 'text', 'pruefgeraet_nr' => 'kurz', 'kalibriert_bis' => 'datum',
     ],
     'einstellungen' => [
         'nutzer' => 'uuid!', 'pruefer' => 'kurz', 'pruefgeraet' => 'text', 'pruefspannung' => 'zahl',
-        'grenzwerte' => 'json', 'geaendert' => 'zeit!',
+        'grenzwerte' => 'json', 'geaendert' => 'zeit!', 'pruefgeraet_nr' => 'kurz', 'kalibriert_bis' => 'datum',
     ],
 ];
 

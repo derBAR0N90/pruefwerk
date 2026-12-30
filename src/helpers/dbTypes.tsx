@@ -1,3 +1,5 @@
+import type { Messverfahren, Pruefart } from "./pruefangaben";
+
 export type Session = {
   accessToken: string;
   refreshToken: string;
@@ -16,6 +18,8 @@ export type Kunde = {
   bemerkungen: string | null;
   archiviert: boolean;
 };
+
+export type Klasse = 1 | 2 | 3;
 
 export type OrtTyp = "gebaeude" | "raum" | "container";
 
@@ -36,7 +40,7 @@ export type Betriebsmittel = {
   hersteller: string | null;
   geraeteart: string | null;
   typenbezeichnung: string | null;
-  schutzklasse: 1 | 2 | null;
+  schutzklasse: Klasse | null;
   container_id: string | null;
   pruefintervall: number;
   letzte_pruefung: string | null;
@@ -44,6 +48,14 @@ export type Betriebsmittel = {
   letztes_ergebnis: string | null;
   bemerkungen: string | null;
   foto_pfad: string | null;
+  /** m */
+  leitungslaenge: number | null;
+  /** mm² */
+  querschnitt: number | null;
+  /** kW; leer = keine Heizelemente */
+  heizleistung: number | null;
+  /** Auslösestrom in mA; leer = kein FI eingebaut */
+  fi_strom: number | null;
   containers?: { name: string } | null;
 };
 
@@ -52,7 +64,7 @@ export type Pruefung = {
   betriebsmittel_id: string;
   etiketten_id: string | null;
   geraete_name: string | null;
-  schutzklasse: 1 | 2 | null;
+  schutzklasse: Klasse | null;
   schutzleiterwiderstand: number | null;
   isolationswiderstand: number | null;
   pruefspannung: number | null;
@@ -63,6 +75,14 @@ export type Pruefung = {
   sichtpruefung: boolean | null;
   funktionspruefung: boolean | null;
   bemerkungen: string | null;
+  /** Die folgenden Angaben fehlen bei älteren Prüfungen. */
+  pruefart: Pruefart | null;
+  messverfahren: Messverfahren | null;
+  /** Auslösezeit des FI in ms */
+  fi_zeit: number | null;
+  pruefgeraet: string | null;
+  pruefgeraet_nr: string | null;
+  kalibriert_bis: string | null;
   /** Grenzwerte zum Zeitpunkt der Prüfung; leer = Standard */
   grenzwerte: Record<string, unknown> | null;
 };

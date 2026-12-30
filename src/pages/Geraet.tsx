@@ -26,6 +26,8 @@ import { formatDatum } from "../helpers/pruefStatus";
 import { geraetStand } from "../helpers/geraetStand";
 import { Input } from "../components/Input";
 import { pfad } from "../helpers/pfad";
+import { merkmaleVon } from "../helpers/grenzwerte";
+import { PRUEFARTEN, ROEMISCH } from "../helpers/pruefangaben";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { useKunden } from "../helpers/useKunden";
 import { useGeraet } from "../helpers/useGeraet";
@@ -126,6 +128,9 @@ export default function GeraetDetail() {
       </div>
     );
 
+  const merkmale = merkmaleVon(g);
+  const mitFi = !!merkmale.fiStrom || !!historie.data?.some((p) => p.fi_zeit !== null);
+
   return (
     <div className={styles.seite}>
       <title>{`${g.geraeteart ?? "Gerät"} – PrüfWerk`}</title>
@@ -141,7 +146,7 @@ export default function GeraetDetail() {
             {kundenName && <Badge variant="outline">{kundenName}</Badge>}
             <Badge variant="outline">{g.containers?.name ?? "Kein Ort"}</Badge>
             <Badge variant="secondary">
-              Schutzklasse {g.schutzklasse === 2 ? "II" : "I"}
+              Schutzklasse {ROEMISCH[merkmale.klasse]}
             </Badge>
             <StatusBadge naechste={g.naechste_pruefung} />
           </div>
@@ -182,13 +187,38 @@ export default function GeraetDetail() {
         <section className={styles.karte}>
           <div className={styles.datenKopf}>
             <h2 className={styles.h2}>Daten</h2>
-            <SchutzklasseSymbol klasse={g.schutzklasse === 2 ? 2 : 1} className={styles.klasse} />
+            <SchutzklasseSymbol klasse={merkmale.klasse} className={styles.klasse} />
           </div>
           <dl className={styles.daten}>
             <dt>Hersteller</dt>
             <dd>{g.hersteller || "–"}</dd>
             <dt>Typ</dt>
             <dd>{g.typenbezeichnung || "–"}</dd>
+            {merkmale.klasse === 1 && (merkmale.laenge || merkmale.querschnitt) && (
+              <>
+                <dt>Leitung</dt>
+                <dd>
+                  {[
+                    merkmale.laenge && zahl(merkmale.laenge, "m"),
+                    merkmale.querschnitt && zahl(merkmale.querschnitt, "mm²"),
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </dd>
+              </>
+            )}
+            {merkmale.klasse === 1 && merkmale.heizleistung && (
+              <>
+                <dt>Heizleistung</dt>
+                <dd>{zahl(merkmale.heizleistung, "kW")}</dd>
+              </>
+            )}
+            {merkmale.fiStrom && (
+              <>
+                <dt>FI</dt>
+                <dd>{zahl(merkmale.fiStrom, "mA")}</dd>
+              </>
+            )}
             <dt>Prüfintervall</dt>
             <dd>{g.pruefintervall} Monate</dd>
             <dt>Letzte Prüfung</dt>
@@ -219,6 +249,7 @@ export default function GeraetDetail() {
                   <th>Schutzleiter</th>
                   <th>Isolation</th>
                   <th>Ableitstrom</th>
+                  {mitFi && <th>FI</th>}
                   <th>Prüfer</th>
                   <th aria-label="Löschen" />
                 </tr>
@@ -269,6 +300,7 @@ export default function GeraetDetail() {
                           <XCircle size={16} /> {p.ergebnis}
                         </span>
                       )}
+                      {p.pruefart === "reparatur" && <div>{PRUEFARTEN.reparatur.name}</div>}
                     </td>
                     <td className={styles.mono}>{zahl(p.schutzleiterwiderstand, "Ω")}</td>
                     <td className={styles.mono}>
@@ -277,6 +309,7 @@ export default function GeraetDetail() {
                         : zahl(p.isolationswiderstand, "MΩ")}
                     </td>
                     <td className={styles.mono}>{zahl(p.ersatzableitstrom, "mA")}</td>
+                    {mitFi && <td className={styles.mono}>{zahl(p.fi_zeit, "ms")}</td>}
                     <td>{p.pruefer || "–"}</td>
                     <td>
                       <Button

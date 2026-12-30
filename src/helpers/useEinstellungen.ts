@@ -6,6 +6,9 @@ import { useSession } from "./useSession";
 export type Einstellungen = {
   pruefer: string;
   pruefgeraet: string;
+  pruefgeraetNr: string;
+  /** JJJJ-MM-TT oder leer */
+  kalibriertBis: string;
   pruefspannung: number;
   grenzwerte: Grenzwerte;
 };
@@ -13,6 +16,8 @@ export type Einstellungen = {
 type Zeile = {
   pruefer: string | null;
   pruefgeraet: string | null;
+  pruefgeraet_nr: string | null;
+  kalibriert_bis: string | null;
   pruefspannung: number | null;
   grenzwerte: Record<string, unknown> | null;
 };
@@ -45,6 +50,8 @@ export const useEinstellungen = () => {
       return {
         pruefer: alt?.pruefer ?? z?.pruefer ?? "",
         pruefgeraet: alt?.pruefgeraet ?? z?.pruefgeraet ?? "",
+        pruefgeraetNr: z?.pruefgeraet_nr ?? "",
+        kalibriertBis: z?.kalibriert_bis ?? "",
         pruefspannung: z?.pruefspannung ?? STANDARD_SPANNUNG,
         grenzwerte: grenzwerteAus(z?.grenzwerte),
       };
@@ -54,8 +61,11 @@ export const useEinstellungen = () => {
 
 export const einstellungenSpeichern = (e: Einstellungen) =>
   daten.einstellungenSpeichern({
-    ...e,
     pruefer: e.pruefer || null,
     pruefgeraet: e.pruefgeraet || null,
+    pruefgeraet_nr: e.pruefgeraetNr || null,
+    kalibriert_bis: e.kalibriertBis || null,
+    pruefspannung: e.pruefspannung,
+    grenzwerte: e.grenzwerte,
     geaendert: new Date().toISOString(),
   });
