@@ -18,14 +18,21 @@ test("trennt Kunden, auch wenn ihre Orte gleich heißen, und zählt je Kunde", (
   ]);
 });
 
-test("sechs Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Orts", () => {
-  const seiten = seitenAufteilen(Array.from({ length: 7 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
+test("sieben Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Orts", () => {
+  const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
   expect(seiten.map((s) => [s.standort, s.eintraege.length, s.letzte])).toEqual([
     ["Ohne Ort", 1, true],
-    ["Ort 2", 6, false],
+    ["Ort 2", 7, false],
     ["Ort 2", 1, true],
     ["Ort 10", 1, true],
   ]);
+});
+
+test("lange Kommentare lassen weniger Geräte aufs Blatt, keines geht verloren", () => {
+  const mit = (nr: number, bemerkungen: string) => ({ ...e("a", "Ort", nr), pruefung: { bemerkungen } });
+  const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => mit(i, "x".repeat(250))), ["a"]);
+  expect(seiten.map((s) => s.eintraege.length)).toEqual([5, 3]);
+  expect(seitenAufteilen(Array.from({ length: 7 }, (_, i) => mit(i, "kurz")), ["a"])).toHaveLength(1);
 });
 
 test("teilt lange Listen in Pakete und behält die Reihenfolge", async () => {

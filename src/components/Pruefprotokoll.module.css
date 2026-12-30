@@ -97,7 +97,7 @@
 .liste {
   display: flex;
   flex-direction: column;
-  gap: 1.8mm;
+  gap: 1.5mm;
 }
 
 .block {
@@ -200,8 +200,8 @@
 .zelle {
   display: flex;
   flex-direction: column;
-  gap: 0.4mm;
-  padding: 1mm 2.5mm;
+  gap: 0.2mm;
+  padding: 0.8mm 2.5mm;
   border-top: 1px solid #c4c7ca;
   border-left: 1px solid #c4c7ca;
   min-width: 0;
@@ -227,6 +227,14 @@
   gap: 2mm;
   align-items: baseline;
   min-height: 3.6mm;
+}
+
+.pruefzeile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 2mm;
 }
 
 .grenze {
@@ -266,7 +274,7 @@
   display: flex;
   justify-content: space-between;
   gap: 4mm;
-  padding: 1mm 2.5mm;
+  padding: 0.6mm 2.5mm;
   border-top: 1px solid #c4c7ca;
   font-size: 7.5pt;
   color: #333;

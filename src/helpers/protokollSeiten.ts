@@ -1,6 +1,34 @@
 import type { ProtokollEintrag } from "../components/Pruefprotokoll";
 
-const PRO_SEITE = 6;
+const PRO_SEITE = 7;
+/** Höhen in Pixeln: Platz über der Unterschrift, Gerät samt Abstand, eine Kommentarzeile */
+const PLATZ = 806;
+const GERAET = 94;
+const KOMMENTARZEILE = 18;
+
+const hoehe = (e: ProtokollEintrag) =>
+  GERAET +
+  KOMMENTARZEILE *
+  (e.pruefung?.bemerkungen ?? "")
+    .split("\n")
+    .reduce((n, zeile) => n + Math.ceil(zeile.length / 110), 0);
+
+function aufBlaetter(liste: ProtokollEintrag[]) {
+  const blaetter: ProtokollEintrag[][] = [];
+  let belegt = 0;
+  liste.forEach((e) => {
+    const h = hoehe(e);
+    const blatt = blaetter.at(-1);
+    if (blatt && blatt.length < PRO_SEITE && belegt + h <= PLATZ) {
+      blatt.push(e);
+      belegt += h;
+    } else {
+      blaetter.push([e]);
+      belegt = h;
+    }
+  });
+  return blaetter;
+}
 
 export type ProtokollSeite = {
   kundeId: string;
@@ -35,10 +63,10 @@ function nachOrten(eintraege: ProtokollEintrag[]) {
   return [...gruppen.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], "de", { numeric: true }))
     .flatMap(([standort, liste]) =>
-      Array.from({ length: Math.ceil(liste.length / PRO_SEITE) }, (_, i) => ({
+      aufBlaetter(liste).map((blatt, i, alle) => ({
         standort,
-        eintraege: liste.slice(i * PRO_SEITE, (i + 1) * PRO_SEITE),
-        letzte: (i + 1) * PRO_SEITE >= liste.length,
+        eintraege: blatt,
+        letzte: i === alle.length - 1,
       })),
     );
 }

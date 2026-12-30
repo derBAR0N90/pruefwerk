@@ -56,12 +56,14 @@ const Messzelle = ({
 }) => (
   <div className={styles.zelle}>
     <div className={styles.zelleTitel}>{titel}</div>
-    <div className={styles.bedingung}>{bedingung ?? "\u00a0"}</div>
     <div className={styles.messzeile}>
       <span className={styles.grenze}>{grenze ?? ""}</span>
       <span className={styles.wert}>{wert ?? ""}</span>
     </div>
-    <Marke urteil={urteil} />
+    <div className={styles.messzeile}>
+      <Marke urteil={urteil} />
+      {wert && bedingung && <span className={styles.bedingung}>{bedingung}</span>}
+    </div>
   </div>
 );
 
@@ -122,15 +124,19 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
       </div>
       <div className={styles.messraster}>
         <div className={styles.zelle}>
-          <div className={styles.zelleTitel}>Sichtprüfung</div>
-          <Marke urteil={sicht} />
-          <div className={styles.zelleTitel}>Funktion</div>
-          <Marke urteil={funktion} />
+          <div className={styles.pruefzeile}>
+            <span className={styles.zelleTitel}>Sichtprüfung</span>
+            <Marke urteil={sicht} />
+          </div>
+          <div className={styles.pruefzeile}>
+            <span className={styles.zelleTitel}>Funktion</span>
+            <Marke urteil={funktion} />
+          </div>
         </div>
         {klasse === 1 && (
           <Messzelle
             titel="Schutzleiter"
-            bedingung={leitung ? `Leitung ${leitung}` : undefined}
+            bedingung={leitung || undefined}
             grenze={`≤ ${alsOhm(grenzen.sl)} Ω`}
             wert={sl === null ? undefined : `${komma(sl)} Ω`}
             urteil={urteile.sl}
