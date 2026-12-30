@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ScanLine } from "lucide-react";
+import { Flashlight, FlashlightOff, ScanLine } from "lucide-react";
 import styles from "./CodeScanner.module.css";
 import { Button } from "./Button";
 import {
@@ -10,9 +10,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./Dialog";
+import { toast } from "../helpers/toast";
 import { codeZuEtikett } from "../helpers/codeZuEtikett";
 
 const PAUSE_MS = 120;
+
+// "torch" fehlt noch in den Browser-Typen von TypeScript.
+const hatLicht = (spur: MediaStreamTrack) =>
+  !!(spur.getCapabilities?.() as { torch?: boolean } | undefined)?.torch;
+const lichtStellen = (spur: MediaStreamTrack, an: boolean) =>
+  spur.applyConstraints({ advanced: [{ torch: an } as MediaTrackConstraintSet] });
 
 function kameraFehler(e: unknown): string {
   const name = e instanceof Error ? e.name : "";
@@ -29,6 +36,19 @@ const Kamera = ({ onCode }: { onCode: (code: string) => void }) => {
   const onCodeRef = useRef(onCode);
   onCodeRef.current = onCode;
   const [fehler, setFehler] = useState<string | null>(null);
+  /** Kameraspur, deren Licht sich schalten lässt – sonst null */
+  const [lichtSpur, setLichtSpur] = useState<MediaStreamTrack | null>(null);
+  const [licht, setLicht] = useState(false);
+
+  const lichtUmschalten = async () => {
+    if (!lichtSpur) return;
+    try {
+      await lichtStellen(lichtSpur, !licht);
+      setLicht(!licht);
+    } catch {
+      toast.error("Das Licht lässt sich gerade nicht schalten.");
+    }
+  };
 
   useEffect(() => {
     let aktiv = true;
@@ -48,6 +68,9 @@ const Kamera = ({ onCode }: { onCode: (code: string) => void }) => {
       if (!aktiv) return strom.getTracks().forEach((t) => t.stop());
       video.srcObject = strom;
       await video.play();
+      if (!aktiv) return;
+      const spur = strom.getVideoTracks()[0];
+      if (hatLicht(spur)) setLichtSpur(spur);
       const { codeLesen } = await import("../helpers/codeLeser");
 
       // Erst zweimal hintereinander gleich gelesen gilt – schützt vor Lesefehlern.
@@ -81,6 +104,16 @@ const Kamera = ({ onCode }: { onCode: (code: string) => void }) => {
     <div className={styles.bild}>
       <video ref={videoRef} className={styles.video} muted playsInline />
       <div className={styles.rahmen} />
+      {lichtSpur && (
+        <button
+          type="button"
+          className={`${styles.licht} ${licht ? styles.lichtAn : ""}`}
+          onClick={lichtUmschalten}
+        >
+          {licht ? <FlashlightOff size={20} /> : <Flashlight size={20} />}
+          {licht ? "Licht aus" : "Licht an"}
+        </button>
+      )}
     </div>
   );
 };

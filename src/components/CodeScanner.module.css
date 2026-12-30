@@ -29,3 +29,30 @@
   color: var(--error);
   font-weight: 500;
 }
+
+.licht {
+  position: absolute;
+  right: var(--spacing-2);
+  bottom: var(--spacing-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--tap-size);
+  padding: 0 var(--spacing-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.licht:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.lichtAn {
+  background: #fff;
+  color: #000;
+}
