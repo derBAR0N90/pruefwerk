@@ -1,5 +1,7 @@
 import styles from "./Pruefprotokoll.module.css";
 import { formatDatum } from "../helpers/pruefStatus";
+import { alsOhm, beurteilen, fuerKlasse, Grenzwerte, grenzwerteAus } from "../helpers/grenzwerte";
+import { komma } from "../helpers/zahl";
 import { naechstePruefung } from "../helpers/naechstePruefung";
 import type { Betriebsmittel, Pruefung } from "../helpers/dbTypes";
 
@@ -20,6 +22,8 @@ type Props = {
   standort: string;
   eintraege: ProtokollEintrag[];
   kopf: ProtokollKopf;
+  /** Für Geräte ohne Prüfung; sonst gelten die Werte, die bei der Prüfung galten. */
+  grenzwerte: Grenzwerte;
   seite: number;
   seiten: number;
   /** Unterschrift nur auf der letzten Seite eines Protokolls (je Ort) */
@@ -27,8 +31,6 @@ type Props = {
 };
 
 type Urteil = "ok" | "mangel" | "offen" | "entfaellt";
-
-const komma = (v: number) => String(v).replace(".", ",");
 
 const Marke = ({ urteil }: { urteil: Urteil }) => {
   if (urteil === "ok") return <span className={styles.ok}>✓ Richtig</span>;
@@ -61,10 +63,9 @@ const Messzelle = ({
   </div>
 );
 
-function Block({ geraet: g, pruefung: p }: ProtokollEintrag) {
+function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { grenzwerte: Grenzwerte }) {
   const klasse: 1 | 2 = (p?.schutzklasse ?? g.schutzklasse) === 2 ? 2 : 1;
-  const grenzeIso = klasse === 1 ? 1 : 2;
-  const grenzeAbleit = klasse === 1 ? 3.5 : 0.5;
+  const grenzen = fuerKlasse(p ? grenzwerteAus(p.grenzwerte) : grenzwerte, klasse);
   const suffix = klasse === 2 ? "-S" : "";
 
   const sicht: Urteil = p?.sichtpruefung == null ? "offen" : p.sichtpruefung ? "ok" : "mangel";
@@ -72,10 +73,7 @@ function Block({ geraet: g, pruefung: p }: ProtokollEintrag) {
   const iso = p?.isolationswiderstand ?? null;
   const ableit = p?.ersatzableitstrom ?? null;
 
-  const slUrteil: Urteil =
-    klasse === 2 ? "entfaellt" : sl === null ? "offen" : sl <= 1 ? "ok" : "mangel";
-  const isoUrteil: Urteil = iso === null ? "offen" : iso >= grenzeIso ? "ok" : "mangel";
-  const ableitUrteil: Urteil = ableit === null ? "offen" : ableit <= grenzeAbleit ? "ok" : "mangel";
+  const urteile = beurteilen(grenzen, { sl, iso, ableit });
 
   const bestanden = p?.ergebnis === "bestanden";
   const gueltigBis = p && bestanden ? naechstePruefung(p.pruefdatum, g.pruefintervall) : null;
@@ -111,23 +109,23 @@ function Block({ geraet: g, pruefung: p }: ProtokollEintrag) {
         <Messzelle
           titel="Schutzleiter"
           bedingung={klasse === 1 ? "200 mA · 5 s" : undefined}
-          grenze={klasse === 1 ? "≤ 0,30 Ω" : undefined}
+          grenze={klasse === 1 ? `≤ ${alsOhm(grenzen.sl)} Ω` : undefined}
           wert={sl === null || klasse === 2 ? undefined : `${komma(sl)} Ω`}
-          urteil={slUrteil}
+          urteil={klasse === 2 ? "entfaellt" : urteile.sl}
         />
         <Messzelle
           titel={`Isolation${suffix}`}
           bedingung={`500 V · 2 s${p?.pruefspannung ? ` · Um = ${komma(p.pruefspannung)} V` : ""}`}
-          grenze={`≥ ${grenzeIso} MΩ`}
+          grenze={`≥ ${komma(grenzen.iso)} MΩ`}
           wert={iso === null ? undefined : iso >= 200 ? "R > 200 MΩ" : `${komma(iso)} MΩ`}
-          urteil={isoUrteil}
+          urteil={urteile.iso}
         />
         <Messzelle
           titel={klasse === 1 ? "Ersatzableitstrom" : "Ersatzableitstrom-S"}
           bedingung="30 V · 2 s · 230 V"
-          grenze={`≤ ${komma(grenzeAbleit)} mA`}
+          grenze={`≤ ${komma(grenzen.ableit)} mA`}
           wert={ableit === null ? undefined : `${komma(ableit)} mA`}
-          urteil={ableitUrteil}
+          urteil={urteile.ableit}
         />
       </div>
       {p?.bemerkungen && (
@@ -139,7 +137,9 @@ function Block({ geraet: g, pruefung: p }: ProtokollEintrag) {
   );
 }
 
-export function Pruefprotokoll({ standort, eintraege, kopf, seite, seiten, letzteSeite }: Props) {
+export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, seiten, letzteSeite }: Props) {
+  // Wer geprüft hat, steht bei der Prüfung; die Angabe im Formular füllt nur Lücken.
+  const pruefer = [...new Set(eintraege.map((e) => e.pruefung?.pruefer?.trim()).filter(Boolean))].join(", ");
   return (
     <article className={`${styles.blatt} ${letzteSeite ? styles.letzte : ""}`}>
       <div className={styles.kennung}>
@@ -174,7 +174,7 @@ export function Pruefprotokoll({ standort, eintraege, kopf, seite, seiten, letzt
 
       <div className={styles.liste}>
         {eintraege.map((e) => (
-          <Block key={e.geraet.id} {...e} />
+          <Block key={e.geraet.id} {...e} grenzwerte={grenzwerte} />
         ))}
       </div>
 
@@ -183,7 +183,7 @@ export function Pruefprotokoll({ standort, eintraege, kopf, seite, seiten, letzt
           <div className={styles.unterschriften}>
             <div>
               <span>Prüfer:</span>
-              <strong>{kopf.pruefer || eintraege.find((e) => e.pruefung?.pruefer)?.pruefung?.pruefer || " "}</strong>
+              <strong>{pruefer || kopf.pruefer || " "}</strong>
             </div>
             <div>
               <span>Unterschrift Prüfer:</span>

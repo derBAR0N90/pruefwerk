@@ -158,6 +158,13 @@ export const supabase = {
     return rest<T>("POST", tabelle, zeile);
   },
 
+  /** Legt die Zeile an oder ändert sie, wenn es sie (gleicher Wert in `spalte`) schon gibt. */
+  upsert<T>(tabelle: string, spalte: string, zeile: unknown): Promise<T[]> {
+    return rest<T>("POST", `${tabelle}?on_conflict=${spalte}`, zeile, {
+      Prefer: "return=representation,resolution=merge-duplicates",
+    });
+  },
+
   update<T>(tabelle: string, filter: string, werte: unknown): Promise<T[]> {
     return rest<T>("PATCH", `${tabelle}?${filter}`, werte);
   },

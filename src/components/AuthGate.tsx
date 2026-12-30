@@ -1,7 +1,7 @@
 import { FormEvent, ReactNode, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardCheck, LogOut, MapPin, Menu, Printer, ShieldAlert, Users } from "lucide-react";
+import { ClipboardCheck, LogOut, MapPin, Menu, Printer, Settings, ShieldAlert, Users } from "lucide-react";
 import styles from "./AuthGate.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -10,7 +10,6 @@ import { supabase } from "../helpers/supabase";
 import { useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { Logo } from "./Logo";
-import { ThemaWahl } from "./ThemaWahl";
 import { KundenWahl } from "./KundenWahl";
 import { useSession } from "../helpers/useSession";
 import { toast } from "../helpers/toast";
@@ -114,20 +113,21 @@ const Navigation = () => {
       <NavLink to="/" end className={navKlasse}>
         <Users size={20} /> Kunden
       </NavLink>
-      {kundeId && (
-        <>
-          <KundenWahl kundeId={kundeId} />
-          <NavLink to={`/kunde/${kundeId}`} end className={navKlasse}>
-            <ClipboardCheck size={20} /> Geräte
-          </NavLink>
-          <NavLink to={`/kunde/${kundeId}/orte`} className={navKlasse}>
-            <MapPin size={20} /> Orte
-          </NavLink>
-          <NavLink to={`/kunde/${kundeId}/protokoll`} className={navKlasse}>
-            <Printer size={20} /> Protokolle
-          </NavLink>
-        </>
-      )}
+      {kundeId && <KundenWahl kundeId={kundeId} />}
+      <NavLink to={kundeId ? `/kunde/${kundeId}` : "/geraete"} end className={navKlasse}>
+        <ClipboardCheck size={20} /> Geräte
+      </NavLink>
+      <NavLink to={kundeId ? `/kunde/${kundeId}/orte` : "/orte"} className={navKlasse}>
+        <MapPin size={20} /> Orte
+      </NavLink>
+      <NavLink to={kundeId ? `/kunde/${kundeId}/protokoll` : "/protokolle"} className={navKlasse}>
+        <Printer size={20} /> Protokolle
+      </NavLink>
+      <div className={styles.unten}>
+        <NavLink to="/einstellungen" state={{ kundeId }} className={navKlasse}>
+          <Settings size={20} /> Einstellungen
+        </NavLink>
+      </div>
     </nav>
   );
 };
@@ -208,7 +208,6 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
             <div className={styles.abdunklung} onClick={menue.schliessen} />
             <aside id="seitenmenue" className={styles.menue}>
               <Navigation />
-              <ThemaWahl />
             </aside>
           </>
         )}

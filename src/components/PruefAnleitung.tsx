@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown, Gauge, Info, Target } from "lucide-react";
+import { alsOhm, KlassenGrenzen } from "../helpers/grenzwerte";
+import { komma } from "../helpers/zahl";
 import styles from "./PruefAnleitung.module.css";
 
 export type SchrittId = "start" | "sicht" | "pe" | "iso" | "ableit" | "funktion" | "abschluss";
@@ -10,7 +12,7 @@ type Schritt = {
   titel: string;
   kunst: Kunst;
   tun: string[];
-  grenze?: string;
+  grenze?: string | ((g: KlassenGrenzen) => string);
   tipp?: string;
 };
 
@@ -52,7 +54,8 @@ const PE: Schritt = {
     "Gibt es mehrere leitfähige Teile, jedes einzeln prüfen.",
     "Größten Wert ablesen und eintragen.",
   ],
-  grenze: "≤ 0,30 Ω bei Leitungen bis 5 m. Je weitere 7,5 m + 0,1 Ω, höchstens 1,0 Ω.",
+  grenze: (g) =>
+    `≤ ${alsOhm(g.sl)} Ω bei Leitungen bis 5 m. Je weitere 7,5 m + 0,1 Ω, höchstens ${alsOhm(g.slMax)} Ω.`,
   tipp: "Springt der Wert beim Bewegen der Leitung, ist der Schutzleiter gebrochen – das Gerät fällt durch.",
 };
 
@@ -66,7 +69,7 @@ const ISO1: Schritt = {
     "Messung starten und warten, bis der Wert steht.",
     "Wert eintragen. Zeigt das Prüfgerät „über Messbereich“, die Taste „> 200 MΩ“ drücken.",
   ],
-  grenze: "Schutzklasse I: ≥ 1 MΩ. Mit Heizelementen (über 3,5 kW): ≥ 0,3 MΩ.",
+  grenze: (g) => `Schutzklasse I: ≥ ${komma(g.iso)} MΩ. Mit Heizelementen (über 3,5 kW): ≥ 0,3 MΩ.`,
   tipp: "Ein niedriger Wert bei feuchtem Gerät kann am Wetter liegen – trocknen lassen und neu messen.",
 };
 
@@ -80,7 +83,7 @@ const ISO2: Schritt = {
     "Das Prüfgerät misst mit 500 V Gleichspannung zwischen Außen- und Neutralleiter (verbunden) und diesen Teilen.",
     "Kleinsten Wert eintragen. Zeigt das Prüfgerät „über Messbereich“, die Taste „> 200 MΩ“ drücken.",
   ],
-  grenze: "Schutzklasse II: ≥ 2 MΩ.",
+  grenze: (g) => `Schutzklasse II: ≥ ${komma(g.iso)} MΩ.`,
   tipp: "Geräte der Klasse II haben kein Schutzleiterkabel – deshalb entfällt die Schutzleitermessung.",
 };
 
@@ -94,7 +97,7 @@ const ABLEIT1: Schritt = {
     "Prüfspitze wie bei der Schutzleitermessung an das Gehäuse halten.",
     "Wert ablesen und eintragen.",
   ],
-  grenze: "≤ 3,5 mA. Über 3,5 kW Heizleistung: 1 mA je kW, höchstens 10 mA.",
+  grenze: (g) => `≤ ${komma(g.ableit)} mA. Über 3,5 kW Heizleistung: 1 mA je kW, höchstens 10 mA.`,
 };
 
 const ABLEIT2: Schritt = {
@@ -107,7 +110,7 @@ const ABLEIT2: Schritt = {
     "Prüfspitze an alle berührbaren leitfähigen Teile halten, jedes einzeln.",
     "Größten Wert eintragen.",
   ],
-  grenze: "≤ 0,5 mA.",
+  grenze: (g) => `≤ ${komma(g.ableit)} mA.`,
 };
 
 const funktion = (nr: number): Schritt => ({
@@ -180,7 +183,7 @@ const Messgeraet = ({ beschriftung }: { beschriftung: string }) => (
   </g>
 );
 
-const Skizze = ({ art }: { art: Kunst }) => {
+const Skizze = ({ art, grenzen }: { art: Kunst; grenzen: KlassenGrenzen }) => {
   return (
     <svg viewBox="0 0 160 100" className={styles.skizze} role="img" aria-hidden="true">
       {art === "start" && (
@@ -211,7 +214,7 @@ const Skizze = ({ art }: { art: Kunst }) => {
           <path d="M100 32 C124 34 128 40 128 46" {...hell} />
           <circle cx={128} cy={46} r={3} fill="var(--accent)" />
           <text x={128} y={94} textAnchor="middle" {...text}>
-            ≤ 0,3 Ω
+            ≤ {komma(grenzen.sl)} Ω
           </text>
         </>
       )}
@@ -228,7 +231,7 @@ const Skizze = ({ art }: { art: Kunst }) => {
             500 V
           </text>
           <text x={128} y={94} textAnchor="middle" {...text}>
-            ≥ 1 MΩ
+            ≥ {komma(grenzen.iso)} MΩ
           </text>
         </>
       )}
@@ -242,7 +245,7 @@ const Skizze = ({ art }: { art: Kunst }) => {
           <path d="M100 32 C124 34 128 40 128 46" {...hell} />
           <path d="M72 70 l8 -10 h-6 l8 -10" {...hell} />
           <text x={128} y={94} textAnchor="middle" {...text}>
-            ≤ 3,5 mA
+            ≤ {komma(grenzen.ableit)} mA
           </text>
         </>
       )}
@@ -268,11 +271,12 @@ const Skizze = ({ art }: { art: Kunst }) => {
 
 type Props = {
   schutzklasse: 1 | 2;
+  grenzen: KlassenGrenzen;
   aktiv: SchrittId;
   onWaehle: (id: SchrittId) => void;
 };
 
-export const PruefAnleitung = ({ schutzklasse, aktiv, onWaehle }: Props) => {
+export const PruefAnleitung = ({ schutzklasse, grenzen, aktiv, onWaehle }: Props) => {
   const schritte = schritteFuer(schutzklasse);
   const aktivRef = useRef<HTMLElement | null>(null);
 
@@ -313,7 +317,7 @@ export const PruefAnleitung = ({ schutzklasse, aktiv, onWaehle }: Props) => {
               {offen && (
                 <div className={styles.schrittInhalt}>
                   <div className={styles.bild}>
-                    <Skizze art={s.kunst} />
+                    <Skizze art={s.kunst} grenzen={grenzen} />
                   </div>
                   <ul className={styles.tun}>
                     {s.tun.map((t, i) => (
@@ -325,7 +329,7 @@ export const PruefAnleitung = ({ schutzklasse, aktiv, onWaehle }: Props) => {
                       <Target size={18} />
                       <div>
                         <strong>Grenzwert</strong>
-                        <span>{s.grenze}</span>
+                        <span>{typeof s.grenze === "function" ? s.grenze(grenzen) : s.grenze}</span>
                       </div>
                     </div>
                   )}

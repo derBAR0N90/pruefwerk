@@ -64,4 +64,6 @@ export type Pruefung = {
   sichtpruefung: boolean | null;
   funktionspruefung: boolean | null;
   bemerkungen: string | null;
+  /** Grenzwerte zum Zeitpunkt der Prüfung; leer = Standard */
+  grenzwerte: Record<string, unknown> | null;
 };

@@ -12,6 +12,8 @@ import { KundeRahmen } from "./pages/KundeRahmen";
 import Geraete from "./pages/Geraete";
 import Orte from "./pages/Orte";
 import Geraet from "./pages/Geraet";
+import KundeWaehlen from "./pages/KundeWaehlen";
+import EinstellungenSeite from "./pages/EinstellungenSeite";
 import Pruefung from "./pages/Pruefung";
 import Protokoll from "./pages/Protokoll";
 
@@ -37,6 +39,10 @@ createRoot(document.getElementById("root")!).render(
               <Route path="orte" element={<Orte />} />
               <Route path="protokoll" element={<Protokoll />} />
             </Route>
+            <Route path="/geraete" element={<KundeWaehlen titel="Geräte" reiter="" />} />
+            <Route path="/orte" element={<KundeWaehlen titel="Orte" reiter="/orte" />} />
+            <Route path="/protokolle" element={<KundeWaehlen titel="Prüfprotokolle" reiter="/protokoll" />} />
+            <Route path="/einstellungen" element={<EinstellungenSeite />} />
             <Route path="/geraet/:geraetId" element={<Geraet />} />
             <Route path="/pruefung/:geraetId" element={<Pruefung />} />
             <Route path="*" element={<Navigate to="/" replace />} />

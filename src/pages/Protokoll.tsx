@@ -15,14 +15,16 @@ import { supabase } from "../helpers/supabase";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { useOrte } from "../helpers/useOrte";
 import { kopfVomKunden } from "../helpers/kopfVomKunden";
+import { MitEinstellungen } from "../components/MitEinstellungen";
+import type { Einstellungen } from "../helpers/useEinstellungen";
 import { useKunde } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
 import type { Kunde, Pruefung } from "../helpers/dbTypes";
 
 const KOPF_KEY = "pruefwerk.protokollkopf";
 
-// Prüfer und Prüfgerät merkt sich der Browser, alles andere gehört zum Kunden.
-function ladeKopf(kunde: Kunde): ProtokollKopf {
+// Prüfer und Prüfgerät kommen aus den Einstellungen (sonst merkt sie sich der Browser), der Rest vom Kunden.
+function ladeKopf(kunde: Kunde, vorgaben: Einstellungen): ProtokollKopf {
   let gemerkt: Partial<ProtokollKopf> = {};
   try {
     gemerkt = JSON.parse(localStorage.getItem(KOPF_KEY) ?? "{}");
@@ -32,8 +34,8 @@ function ladeKopf(kunde: Kunde): ProtokollKopf {
   return {
     ...kopfVomKunden(kunde),
     auftragNr: "",
-    pruefer: gemerkt.pruefer ?? "",
-    pruefgeraet: gemerkt.pruefgeraet ?? "",
+    pruefer: vorgaben.pruefer || gemerkt.pruefer || "",
+    pruefgeraet: vorgaben.pruefgeraet || gemerkt.pruefgeraet || "",
   };
 }
 
@@ -67,6 +69,10 @@ function seitenAufteilen(
 }
 
 export default function Protokoll() {
+  return <MitEinstellungen>{(e) => <ProtokollSeite vorgaben={e} />}</MitEinstellungen>;
+}
+
+function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
   const [params] = useSearchParams();
   const kunde = useKunde();
   const liste = useBetriebsmittelListe(kunde.id);
@@ -79,7 +85,7 @@ export default function Protokoll() {
   const ortParam = params.get("ort");
   const [ortFilter, setOrtFilter] = useState(ortParam ?? "alle");
   const [ansicht, setAnsicht] = useState<"alle" | "faellig">("alle");
-  const [kopf, setKopf] = useState<ProtokollKopf>(() => ladeKopf(kunde));
+  const [kopf, setKopf] = useState<ProtokollKopf>(() => ladeKopf(kunde, vorgaben));
 
   // Aus der Orte-Seite: alle Geräte dieses Orts gleich vorwählen
   const [ortVorgewaehlt, setOrtVorgewaehlt] = useState(false);
@@ -135,6 +141,8 @@ export default function Protokoll() {
   const pruefungen = useQuery({
     queryKey: ["protokoll-pruefungen", [...gewaehlt].sort().join(",")],
     enabled: vorschau && gewaehlt.length > 0,
+    // Immer frisch laden: Ein Protokoll darf nie eine überholte Prüfung zeigen.
+    gcTime: 0,
     queryFn: async () => {
       const alle = await supabase.select<Pruefung>(
         "pruefungen",
@@ -188,6 +196,7 @@ export default function Protokoll() {
             standort={s.standort}
             eintraege={s.eintraege}
             kopf={kopf}
+            grenzwerte={vorgaben.grenzwerte}
             seite={i + 1}
             seiten={seiten.length}
             letzteSeite={s.letzte}

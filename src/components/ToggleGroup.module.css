@@ -1,5 +1,5 @@
 .group { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--card); border: 1px solid var(--field-border); border-radius: var(--radius); }
-.item { border: 0; background: transparent; border-radius: calc(var(--radius) - 4px); padding: 0 1rem; min-height: 2.5rem; font-weight: 500; color: var(--muted-foreground); cursor: pointer; }
+.item { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 0; background: transparent; border-radius: calc(var(--radius) - 4px); padding: 0 1rem; min-height: 2.5rem; font-weight: 500; color: var(--muted-foreground); cursor: pointer; }
 .lg .item { min-height: calc(var(--tap-size) - 8px); }
 .item[data-state="on"] { background: var(--primary-soft); color: var(--primary-soft-foreground); font-weight: 600; }
 .item:focus-visible { outline: none; box-shadow: var(--shadow-focus); }

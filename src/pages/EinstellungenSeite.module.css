@@ -1,0 +1,121 @@
+.seite {
+  max-width: 48rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-5);
+  padding: var(--spacing-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+}
+
+.h2 {
+  font-size: 1.25rem;
+}
+
+.text {
+  margin: var(--spacing-1) 0 0;
+  color: var(--muted-foreground);
+}
+
+.raster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4) var(--spacing-6);
+}
+
+.breit {
+  grid-column: 1 / -1;
+}
+
+.feld {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.eingabe {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.eingabe input {
+  font-variant-numeric: tabular-nums;
+}
+
+.zeichen,
+.einheit {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+}
+
+.einheit {
+  min-width: 2rem;
+}
+
+.abweichung {
+  color: var(--warning);
+  font-size: 0.875rem;
+}
+
+.gruppe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.gruppe legend {
+  padding: 0;
+  margin-bottom: var(--spacing-3);
+  font-weight: 600;
+}
+
+.zurueck {
+  align-self: flex-start;
+}
+
+.fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-4);
+}
+
+.fehler {
+  margin: 0;
+  color: var(--error);
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .block {
+    padding: var(--spacing-4);
+  }
+  .raster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fuss > button {
+    width: 100%;
+  }
+}
+
+.block > [role="radiogroup"],
+.block > [role="group"] {
+  align-self: flex-start;
+}

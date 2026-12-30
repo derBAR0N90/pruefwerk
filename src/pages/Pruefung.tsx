@@ -26,17 +26,14 @@ import { heuteIso } from "../helpers/heuteIso";
 import { naechstePruefung } from "../helpers/naechstePruefung";
 import { formatDatum } from "../helpers/pruefStatus";
 import { useOrte } from "../helpers/useOrte";
+import type { Einstellungen } from "../helpers/useEinstellungen";
+import { MitEinstellungen } from "../components/MitEinstellungen";
+import { alsOhm, beurteilen, fuerKlasse } from "../helpers/grenzwerte";
+import { komma, zahl } from "../helpers/zahl";
 import { useGeraet } from "../helpers/useGeraet";
 
 const KEIN_ORT = "__keiner";
 const PRUEFER_KEY = "pruefwerk.pruefer";
-
-const zahl = (s: string): number | null => {
-  const t = s.trim().replace(",", ".");
-  if (!t) return null;
-  const n = Number(t);
-  return Number.isNaN(n) ? null : n;
-};
 
 function gespeicherterPruefer(): string {
   try {
@@ -47,6 +44,10 @@ function gespeicherterPruefer(): string {
 }
 
 export default function Pruefung() {
+  return <MitEinstellungen>{(e) => <PruefungSeite vorgaben={e} />}</MitEinstellungen>;
+}
+
+function PruefungSeite({ vorgaben }: { vorgaben: Einstellungen }) {
   const { geraetId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -59,10 +60,10 @@ export default function Pruefung() {
   const [funk, setFunk] = useState(false);
   const [sl, setSl] = useState("");
   const [iso, setIso] = useState("");
-  const [spannung, setSpannung] = useState("525");
+  const [spannung, setSpannung] = useState(komma(vorgaben.pruefspannung));
   const [ableit, setAbleit] = useState("");
   const [datum, setDatum] = useState(heuteIso());
-  const [pruefer, setPruefer] = useState(gespeicherterPruefer());
+  const [pruefer, setPruefer] = useState(vorgaben.pruefer || gespeicherterPruefer());
   const [bemerkung, setBemerkung] = useState("");
   const [ergebnis, setErgebnis] = useState<"bestanden" | "durchgefallen">("bestanden");
   const [angefasst, setAngefasst] = useState(false);
@@ -81,28 +82,30 @@ export default function Pruefung() {
     iso: zahl(iso),
     ableit: zahl(ableit),
   };
-  const grenzeIso = klasse === 1 ? 1 : 2;
-  const grenzeAbleit = klasse === 1 ? 3.5 : 0.5;
+  // Beim Öffnen festgehalten: Mitten in der Prüfung ändern sich die Grenzwerte nicht mehr.
+  const [grenzwerte] = useState(vorgaben.grenzwerte);
+  const grenzen = fuerKlasse(grenzwerte, klasse);
+  const urteile = beurteilen(grenzen, werte);
 
   const hinweise = useMemo(() => {
     const h: string[] = [];
     if (klasse === 1 && werte.sl !== null) {
-      if (werte.sl > 1)
-        h.push("Schutzleiterwiderstand über 1,0 Ω – das ist auch bei langer Leitung zu viel.");
-      else if (werte.sl > 0.3)
-        h.push("Schutzleiterwiderstand über 0,30 Ω – bei Leitungen über 5 m sind bis 1,0 Ω erlaubt.");
+      if (werte.sl > grenzen.slMax)
+        h.push(`Schutzleiterwiderstand über ${alsOhm(grenzen.slMax)} Ω – das ist auch bei langer Leitung zu viel.`);
+      else if (werte.sl > grenzen.sl)
+        h.push(
+          `Schutzleiterwiderstand über ${alsOhm(grenzen.sl)} Ω – bei Leitungen über 5 m sind bis ${alsOhm(grenzen.slMax)} Ω erlaubt.`,
+        );
     }
-    if (werte.iso !== null && werte.iso < grenzeIso)
-      h.push(`Isolationswiderstand unter ${String(grenzeIso)} MΩ.`);
-    if (werte.ableit !== null && werte.ableit > grenzeAbleit)
-      h.push(`Ableitstrom über ${String(grenzeAbleit).replace(".", ",")} mA.`);
+    if (urteile.iso === "mangel") h.push(`Isolationswiderstand unter ${komma(grenzen.iso)} MΩ.`);
+    if (urteile.ableit === "mangel") h.push(`Ableitstrom über ${komma(grenzen.ableit)} mA.`);
     return h;
-  }, [werte.sl, werte.iso, werte.ableit, klasse, grenzeIso, grenzeAbleit]);
+  }, [werte.sl, werte.iso, werte.ableit, klasse, grenzwerte]);
 
   const hartDurchgefallen =
-    (klasse === 1 && werte.sl !== null && werte.sl > 1) ||
-    (werte.iso !== null && werte.iso < grenzeIso) ||
-    (werte.ableit !== null && werte.ableit > grenzeAbleit);
+    (klasse === 1 && urteile.sl === "mangel") ||
+    urteile.iso === "mangel" ||
+    urteile.ableit === "mangel";
 
   useEffect(() => {
     if (!angefasst) setErgebnis(hartDurchgefallen ? "durchgefallen" : "bestanden");
@@ -136,6 +139,7 @@ export default function Pruefung() {
         sichtpruefung: sicht,
         funktionspruefung: funk,
         bemerkungen: bemerkung.trim() || null,
+        grenzwerte,
       });
       await supabase.update("betriebsmittel", `id=eq.${g.id}`, {
         letzte_pruefung: datum,
@@ -233,7 +237,7 @@ export default function Pruefung() {
                     />
                     <span className={styles.einheit}>Ω</span>
                   </div>
-                  <span className={styles.grenze}>Grenzwert ≤ 0,30 Ω</span>
+                  <span className={styles.grenze}>Grenzwert ≤ {alsOhm(grenzen.sl)} Ω</span>
                 </div>
               )}
 
@@ -251,7 +255,7 @@ export default function Pruefung() {
                   <span className={styles.einheit}>MΩ</span>
                 </div>
                 <div className={styles.unterzeile}>
-                  <span className={styles.grenze}>Grenzwert ≥ {grenzeIso} MΩ</span>
+                  <span className={styles.grenze}>Grenzwert ≥ {komma(grenzen.iso)} MΩ</span>
                   <Button
                     type="button"
                     variant="outline"
@@ -294,7 +298,7 @@ export default function Pruefung() {
                   <span className={styles.einheit}>mA</span>
                 </div>
                 <span className={styles.grenze}>
-                  Grenzwert ≤ {String(grenzeAbleit).replace(".", ",")} mA
+                  Grenzwert ≤ {komma(grenzen.ableit)} mA
                 </span>
               </div>
             </div>
@@ -369,7 +373,7 @@ export default function Pruefung() {
         </form>
 
         <aside className={styles.rechts}>
-          <PruefAnleitung schutzklasse={klasse} aktiv={aktiv} onWaehle={setAktiv} />
+          <PruefAnleitung schutzklasse={klasse} grenzen={grenzen} aktiv={aktiv} onWaehle={setAktiv} />
         </aside>
       </div>
 

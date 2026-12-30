@@ -47,3 +47,23 @@ do $$ begin assert (select count(*) from kunden) = 2, 'Freigegebene sehen Kunden
 reset role;
 set role anon;
 select pg_temp.soll_scheitern('select * from public.kunden', '42501');
+select pg_temp.soll_scheitern('select * from public.einstellungen', '42501');
+reset role;
+
+-- Einstellungen: jeder sieht und ändert nur die eigenen, Fremde gar keine
+do $$ begin assert (select count(*) from pruefungen where grenzwerte is not null) = 0, 'alte Prüfungen unverändert'; end $$;
+insert into zugelassene_nutzer (email) values ('zwei@example.com');
+set role authenticated;
+set request.jwt.claims = '{"email":"test@example.com","sub":"00000000-0000-0000-0000-000000000001"}';
+insert into einstellungen (pruefer) values ('Eins');
+insert into einstellungen (pruefer) values ('Eins neu') on conflict (nutzer) do update set pruefer = excluded.pruefer;
+select pg_temp.soll_scheitern($q$insert into einstellungen (nutzer) values ('00000000-0000-0000-0000-000000000002')$q$, '42501');
+set request.jwt.claims = '{"email":"zwei@example.com","sub":"00000000-0000-0000-0000-000000000002"}';
+do $$ begin assert (select count(*) from einstellungen) = 0, 'fremde Einstellungen unsichtbar'; end $$;
+insert into einstellungen (pruefer) values ('Zwei');
+update einstellungen set pruefspannung = 510;
+set request.jwt.claims = '{"email":"test@example.com","sub":"00000000-0000-0000-0000-000000000001"}';
+do $$ begin assert (select pruefer = 'Eins neu' and pruefspannung is null from einstellungen), 'eigene Einstellungen unberührt'; end $$;
+set request.jwt.claims = '{"email":"fremd@example.com","sub":"00000000-0000-0000-0000-000000000002"}';
+select pg_temp.soll_scheitern('insert into einstellungen (pruefer) values (null)', '42501');
+reset role;

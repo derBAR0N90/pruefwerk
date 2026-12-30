@@ -1,0 +1,188 @@
+import { FormEvent, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { RotateCcw } from "lucide-react";
+import layout from "./Orte.module.css";
+import styles from "./EinstellungenSeite.module.css";
+import { Button } from "../components/Button";
+import { Input } from "../components/Input";
+import { MitEinstellungen } from "../components/MitEinstellungen";
+import { ThemaWahl } from "../components/ThemaWahl";
+import { alsOhm, Grenzwerte, grenzwerteFehler, STANDARD_GRENZWERTE } from "../helpers/grenzwerte";
+import { Einstellungen, einstellungenSpeichern } from "../helpers/useEinstellungen";
+import { toast } from "../helpers/toast";
+import { komma, zahl } from "../helpers/zahl";
+
+const FELDER: { gruppe: string; felder: { k: keyof Grenzwerte; name: string; zeichen: string; einheit: string }[] }[] = [
+  {
+    gruppe: "Schutzklasse I",
+    felder: [
+      { k: "sl", name: "Schutzleiter, Leitung bis 5 m", zeichen: "≤", einheit: "Ω" },
+      { k: "slMax", name: "Schutzleiter, lange Leitung", zeichen: "≤", einheit: "Ω" },
+      { k: "iso1", name: "Isolationswiderstand", zeichen: "≥", einheit: "MΩ" },
+      { k: "ableit1", name: "Ersatzableitstrom", zeichen: "≤", einheit: "mA" },
+    ],
+  },
+  {
+    gruppe: "Schutzklasse II",
+    felder: [
+      { k: "iso2", name: "Isolationswiderstand", zeichen: "≥", einheit: "MΩ" },
+      { k: "ableit2", name: "Berührungsstrom", zeichen: "≤", einheit: "mA" },
+    ],
+  },
+];
+
+const alsText = (k: keyof Grenzwerte, n: number) => (k === "sl" || k === "slMax" ? alsOhm(n) : komma(n));
+const alsTexte = (g: Grenzwerte) =>
+  Object.fromEntries(
+    (Object.keys(g) as (keyof Grenzwerte)[]).map((k) => [k, alsText(k, g[k])]),
+  ) as Record<keyof Grenzwerte, string>;
+
+const Formular = ({ start }: { start: Einstellungen }) => {
+  const queryClient = useQueryClient();
+  const [pruefer, setPruefer] = useState(start.pruefer);
+  const [pruefgeraet, setPruefgeraet] = useState(start.pruefgeraet);
+  const [spannung, setSpannung] = useState(komma(start.pruefspannung));
+  const [grenzen, setGrenzen] = useState(() => alsTexte(start.grenzwerte));
+
+  const werte = Object.fromEntries(
+    Object.entries(grenzen).map(([k, v]) => [k, zahl(v)]),
+  ) as Record<keyof Grenzwerte, number | null>;
+  const volt = zahl(spannung);
+  const fehler =
+    volt === null || volt <= 0
+      ? "Bitte bei der Prüfspannung eine Zahl größer als 0 eintragen."
+      : grenzwerteFehler(werte);
+
+  const speichern = useMutation({
+    mutationFn: () =>
+      einstellungenSpeichern({
+        pruefer: pruefer.trim(),
+        pruefgeraet: pruefgeraet.trim(),
+        pruefspannung: volt!,
+        grenzwerte: werte as Grenzwerte,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["einstellungen"] });
+      toast.success("Einstellungen gespeichert");
+    },
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Die Einstellungen konnten nicht gespeichert werden."),
+  });
+
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        if (!fehler) speichern.mutate();
+      }}
+    >
+      <section className={styles.block}>
+        <div>
+          <h2 className={styles.h2}>Vorgaben für Prüfungen</h2>
+          <p className={styles.text}>
+            Bei neuen Prüfungen und Protokollen schon ausgefüllt. Dort kannst du sie im Einzelfall ändern.
+          </p>
+        </div>
+        <div className={styles.raster}>
+          <label className={styles.feld}>
+            <span>Name des Prüfers</span>
+            <Input value={pruefer} onChange={(e) => setPruefer(e.target.value)} autoComplete="name" />
+          </label>
+          <label className={styles.feld}>
+            <span>Prüfspannung</span>
+            <span className={styles.eingabe}>
+              <Input
+                inputMode="decimal"
+                value={spannung}
+                onChange={(e) => setSpannung(e.target.value)}
+              />
+              <span className={styles.einheit}>V</span>
+            </span>
+          </label>
+          <label className={`${styles.feld} ${styles.breit}`}>
+            <span>Prüfgerät (Typ, Seriennummer, Kalibrierung)</span>
+            <Input
+              value={pruefgeraet}
+              onChange={(e) => setPruefgeraet(e.target.value)}
+              placeholder="z. B. Gossen Metrawatt Profitest, SN 123456"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className={styles.block}>
+        <div>
+          <h2 className={styles.h2}>Grenzwerte</h2>
+          <p className={styles.text}>
+            Gelten für neue Prüfungen. Schon gespeicherte Prüfungen behalten ihre Grenzwerte.
+          </p>
+        </div>
+        {FELDER.map(({ gruppe, felder }) => (
+          <fieldset key={gruppe} className={styles.gruppe}>
+            <legend>{gruppe}</legend>
+            <div className={styles.raster}>
+              {felder.map(({ k, name, zeichen, einheit }) => (
+                <label key={k} className={styles.feld}>
+                  <span>{name}</span>
+                  <span className={styles.eingabe}>
+                    <span className={styles.zeichen}>{zeichen}</span>
+                    <Input
+                      inputMode="decimal"
+                      value={grenzen[k]}
+                      onChange={(e) => setGrenzen({ ...grenzen, [k]: e.target.value })}
+                    />
+                    <span className={styles.einheit}>{einheit}</span>
+                  </span>
+                  {werte[k] !== STANDARD_GRENZWERTE[k] && (
+                    <span className={styles.abweichung}>
+                      Standard: {alsText(k, STANDARD_GRENZWERTE[k])} {einheit}
+                    </span>
+                  )}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          className={styles.zurueck}
+          onClick={() => setGrenzen(alsTexte(STANDARD_GRENZWERTE))}
+        >
+          <RotateCcw size={18} /> Auf Standard zurücksetzen
+        </Button>
+      </section>
+
+      <div className={styles.fuss}>
+        {fehler && (
+          <p className={styles.fehler} role="alert">
+            {fehler}
+          </p>
+        )}
+        <Button type="submit" size="lg" disabled={!!fehler || speichern.isPending}>
+          {speichern.isPending ? "Speichert …" : "Einstellungen speichern"}
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+export default function EinstellungenSeite() {
+  return (
+    <div className={`${layout.seite} ${styles.seite}`}>
+      <title>Einstellungen – PrüfWerk</title>
+      <h1 className={layout.titel}>Einstellungen</h1>
+      <section className={styles.block}>
+        <div>
+          <h2 className={styles.h2}>Darstellung</h2>
+          <p className={styles.text}>
+            Gilt sofort und nur auf diesem Gerät. „Auto“ richtet sich nach deinem Handy oder Rechner.
+          </p>
+        </div>
+        <ThemaWahl />
+      </section>
+      <MitEinstellungen>{(e) => <Formular start={e} />}</MitEinstellungen>
+    </div>
+  );
+}
