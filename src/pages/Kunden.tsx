@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
 import layout from "./Orte.module.css";
 import styles from "./Kunden.module.css";
 import { Badge } from "../components/Badge";
@@ -26,9 +26,8 @@ import type { Kunde } from "../helpers/dbTypes";
 export default function Kunden() {
   const kunden = useKunden();
   const statistik = useKundenStatistik();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [bearbeiten, setBearbeiten] = useState<Kunde | "neu" | null>(null);
+  const [bearbeiten, setBearbeiten] = useState<Kunde | null>(null);
   const [zuLoeschen, setZuLoeschen] = useState<Kunde | null>(null);
   const [mitArchiv, setMitArchiv] = useState(false);
 
@@ -73,9 +72,6 @@ export default function Kunden() {
             Kunde öffnen, um seine Geräte, Orte und Protokolle zu sehen.
           </p>
         </div>
-        <Button size="lg" onClick={() => setBearbeiten("neu")}>
-          <Plus size={20} /> Neuer Kunde
-        </Button>
       </div>
 
       {kunden.isError && <p>Die Kunden konnten nicht geladen werden: {kunden.error.message}</p>}
@@ -83,7 +79,7 @@ export default function Kunden() {
         <p>Die Gerätezahlen konnten nicht geladen werden: {statistik.error.message}</p>
       )}
       <div className={layout.liste}>
-        {sichtbar?.length === 0 && <p>Noch keine aktiven Kunden.</p>}
+        {sichtbar?.length === 0 && <p>Noch keine aktiven Kunden. Im Menü legst du über das Plus einen an.</p>}
         {kunden.isLoading &&
           Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} style={{ height: "5rem", margin: "0.5rem" }} />
@@ -157,11 +153,7 @@ export default function Kunden() {
         </div>
       )}
 
-      <KundeForm
-        kunde={bearbeiten}
-        onSchliessen={() => setBearbeiten(null)}
-        onAngelegt={(id) => navigate(`/kunde/${id}/orte`)}
-      />
+      <KundeForm kunde={bearbeiten} onSchliessen={() => setBearbeiten(null)} />
 
       <Dialog
         open={!!zuLoeschen}

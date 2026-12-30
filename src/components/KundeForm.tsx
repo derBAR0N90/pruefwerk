@@ -40,7 +40,7 @@ type Props = {
   /** "neu" legt an, ein Kunde wird bearbeitet, null = geschlossen */
   kunde: Kunde | "neu" | null;
   onSchliessen: () => void;
-  onAngelegt: (id: string) => void;
+  onAngelegt?: (id: string) => void;
 };
 
 export const KundeForm = ({ kunde, onSchliessen, onAngelegt }: Props) => {
@@ -68,7 +68,7 @@ export const KundeForm = ({ kunde, onSchliessen, onAngelegt }: Props) => {
       await queryClient.invalidateQueries({ queryKey: ["kunden"] });
       toast.success(neu ? "Kunde angelegt" : "Kunde gespeichert");
       onSchliessen();
-      if (neu) onAngelegt(id);
+      if (neu) onAngelegt?.(id);
     },
     onError: (err) =>
       toast.error(
