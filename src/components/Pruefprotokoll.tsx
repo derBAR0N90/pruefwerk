@@ -1,15 +1,15 @@
+import { Fragment } from "react";
 import styles from "./Pruefprotokoll.module.css";
 import { formatDatum } from "../helpers/pruefStatus";
 import { alsOhm, beurteilen, fuerGeraet, Grenzwerte, merkmaleVon, standDerPruefung } from "../helpers/grenzwerte";
-import { pruefgeraetText, PRUEFARTEN, ROEMISCH, stromName, VERFAHREN } from "../helpers/pruefangaben";
+import { PRUEFARTEN, stromName, VERFAHREN } from "../helpers/pruefangaben";
 import { komma } from "../helpers/zahl";
 import { naechstePruefung } from "../helpers/naechstePruefung";
-import type { Betriebsmittel, Pruefung } from "../helpers/dbTypes";
+import { mitFi, zusatzzeile, type SeitenEintrag } from "../helpers/protokollSeiten";
+import type { Betriebsmittel, Kunde, Pruefung } from "../helpers/dbTypes";
 
 export type ProtokollKopf = {
-  kundenNr: string;
   auftragNr: string;
-  betreiber: string;
   pruefer: string;
   pruefgeraet: string;
 };
@@ -20,8 +20,11 @@ export type ProtokollEintrag = {
 };
 
 type Props = {
-  standort: string;
-  eintraege: ProtokollEintrag[];
+  /** Kundendaten für den Kopf auf Seite 1 */
+  kunde: Kunde | undefined;
+  eintraege: SeitenEintrag[];
+  /** Alle Geräte des Protokolls: Titel und Norm auf Seite 1 gelten für alle */
+  alle: ProtokollEintrag[];
   kopf: ProtokollKopf;
   /** Für Geräte ohne Prüfung; sonst gelten die Werte, die bei der Prüfung galten. */
   grenzwerte: Grenzwerte;
@@ -83,7 +86,6 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
   const ableit = p?.ersatzableitstrom ?? null;
 
   const urteile = beurteilen(grenzen, { sl, iso, ableit, fi: p?.fi_zeit });
-  const mitFi = !!merkmale.fiStrom || p?.fi_zeit != null;
   const leitung = [
     merkmale.laenge && `${komma(merkmale.laenge)} m`,
     merkmale.querschnitt && `${komma(merkmale.querschnitt)} mm²`,
@@ -101,14 +103,7 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
           <span className={styles.id}>{g.etiketten_id}</span>
           <span className={styles.name}>{geraetename || "Ohne Bezeichnung"}</span>
           <span className={styles.klein}>
-            {[
-              `Schutzklasse ${ROEMISCH[klasse]}`,
-              merkmale.heizleistung && `Heizleistung ${komma(merkmale.heizleistung)} kW`,
-              p?.pruefart && PRUEFARTEN[p.pruefart].name,
-              p && pruefgeraetText(p),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            {zusatzzeile({ geraet: g, pruefung: p })}
           </span>
         </div>
         <dl className={styles.daten}>
@@ -160,7 +155,7 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
             urteil={urteile.ableit}
           />
         )}
-        {mitFi && (
+        {mitFi({ geraet: g, pruefung: p }) && (
           <Messzelle
             titel="FI-Auslösung"
             bedingung={merkmale.fiStrom ? `bei ${komma(merkmale.fiStrom)} mA` : undefined}
@@ -179,43 +174,60 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
   );
 }
 
-export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, seiten, letzteSeite, pruefer }: Props) {
-  const normen = [...new Set(eintraege.map((e) => PRUEFARTEN[e.pruefung?.pruefart ?? "wiederholung"].norm))].join(" und ");
-  const ohnePruefgeraet = eintraege.some((e) => !e.pruefung?.pruefgeraet);
+const normenVon = (eintraege: ProtokollEintrag[]) =>
+  [...new Set(eintraege.map((e) => PRUEFARTEN[e.pruefung?.pruefart ?? "wiederholung"].norm))].join(" und ");
+
+function Kundendaten({ kunde, auftragNr }: { kunde: Kunde; auftragNr: string }) {
+  const zeilen = [
+    kunde.anschrift?.split("\n").map((z) => z.trim()).filter(Boolean).join(", "),
+    [
+      kunde.ansprechpartner && `Ansprechpartner: ${kunde.ansprechpartner}`,
+      kunde.telefon && `Tel. ${kunde.telefon}`,
+      kunde.email,
+    ].filter(Boolean).join(" · "),
+  ].filter(Boolean);
+  return (
+    <div className={styles.kunde}>
+      <span>Kunde:</span>
+      <div>
+        <strong>{kunde.name}</strong>
+        {zeilen.map((z) => (
+          <div key={z}>{z}</div>
+        ))}
+      </div>
+      <div className={styles.nummern}>
+        {kunde.kunden_nr && <div>Kunden-Nr. {kunde.kunden_nr}</div>}
+        {auftragNr && <div>Auftrags-Nr. {auftragNr}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Pruefprotokoll({ kunde, eintraege, alle, kopf, grenzwerte, seite, seiten, letzteSeite, pruefer }: Props) {
+  const ohnePruefgeraet = alle.some((e) => !e.pruefung?.pruefgeraet);
   return (
     <article className={`${styles.blatt} ${letzteSeite ? styles.letzte : ""}`}>
-      <div className={styles.kennung}>
-        <div>
-          <span>Kunden-Nr.</span>
-          <strong>{kopf.kundenNr || " "}</strong>
-        </div>
-        <div>
-          <span>Auftrags-Nr.</span>
-          <strong>{kopf.auftragNr || " "}</strong>
-        </div>
-        <div>
-          <span>Geräte / Ort</span>
-          <strong>{standort}</strong>
-        </div>
-      </div>
-
-      <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
-      <p className={styles.untertitel}>
-        Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und {normen}
-        {kopf.pruefgeraet && ohnePruefgeraet ? ` · Prüfgerät: ${kopf.pruefgeraet}` : ""}
-      </p>
-
-      <div className={styles.standort}>
-        <span>
-          <strong>Standort</strong> {standort}
-        </span>
-        {kopf.betreiber && <span className={styles.betreiber}>{kopf.betreiber}</span>}
-        <span>{eintraege.length} Geräte auf dieser Seite</span>
-      </div>
+      {seite === 1 && (
+        <>
+          <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
+          <p className={styles.untertitel}>
+            Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und {normenVon(alle)}
+            {kopf.pruefgeraet && ohnePruefgeraet ? ` · Prüfgerät: ${kopf.pruefgeraet}` : ""}
+          </p>
+          {kunde && <Kundendaten kunde={kunde} auftragNr={kopf.auftragNr} />}
+        </>
+      )}
 
       <div className={styles.liste}>
-        {eintraege.map((e) => (
-          <Block key={e.geraet.id} {...e} grenzwerte={grenzwerte} />
+        {eintraege.map(({ neuerStandort, ...e }) => (
+          <Fragment key={e.geraet.id}>
+            {neuerStandort && (
+              <div className={styles.standort}>
+                <strong>Standort:</strong> {neuerStandort}
+              </div>
+            )}
+            <Block {...e} grenzwerte={grenzwerte} />
+          </Fragment>
         ))}
       </div>
 
@@ -232,7 +244,7 @@ export function Pruefprotokoll({ standort, eintraege, kopf, grenzwerte, seite, s
           </div>
         )}
         <div className={styles.seitenzahl}>
-          Messungen nach {normen} · Seite {seite}/{seiten}
+          Messungen nach {normenVon(eintraege)} · Seite {seite}/{seiten}
         </div>
       </footer>
     </article>

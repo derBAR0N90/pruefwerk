@@ -1,42 +1,77 @@
 import type { ProtokollEintrag } from "../components/Pruefprotokoll";
+import { merkmaleVon, standDerPruefung } from "./grenzwerte";
+import { pruefgeraetText, PRUEFARTEN, ROEMISCH } from "./pruefangaben";
+import { komma } from "./zahl";
 
 const PRO_SEITE = 8;
-/** Höhen in Pixeln: Platz auf dem Blatt, Platz über der Unterschrift, Gerät samt Abstand, eine Kommentarzeile */
-const PLATZ = 846;
-const PLATZ_UNTERSCHRIFT = 786;
-const GERAET = 94;
-const KOMMENTARZEILE = 18;
+/** Höhen in Pixeln: Platz auf dem Blatt; davon ab gehen Titel und Kunde auf Seite 1 und die Unterschrift am Ende. */
+const PLATZ = 994;
+const KOPF = 134;
+const UNTERSCHRIFT = 56;
+/** Gerät und Standortbalken samt Abstand, eine Kommentarzeile */
+const GERAET = 96;
+const BALKEN = 35;
+const KOMMENTARZEILE = 20;
+/** Mehr Zeichen passen unter dem Gerätenamen nicht in eine Zeile. */
+const ZUSATZ_ZEICHEN = 72;
+const ZUSATZZEILE = 15;
+/** Mit FI sind die Spalten schmaler, die Nebenangaben brechen um. */
+const FI_ZEILE = 15;
 
-const hoehe = (e: ProtokollEintrag) =>
+/** `neuerStandort` steht beim ersten Gerät eines Orts: Davor kommt der Balken mit dem Ortsnamen. */
+export type SeitenEintrag = ProtokollEintrag & { neuerStandort: string | null };
+
+const merkmale = ({ geraet: g, pruefung: p }: ProtokollEintrag) =>
+  p ? standDerPruefung(p, g).merkmale : merkmaleVon(g);
+
+/** Hat das Protokoll des Geräts eine Spalte für die FI-Auslösung? */
+export const mitFi = (e: ProtokollEintrag) => !!merkmale(e).fiStrom || e.pruefung?.fi_zeit != null;
+
+/** Kleine Zeile unter dem Gerätenamen */
+export function zusatzzeile({ geraet: g, pruefung: p }: ProtokollEintrag) {
+  const { klasse, heizleistung } = merkmale({ geraet: g, pruefung: p });
+  return [
+    `Schutzklasse ${ROEMISCH[klasse]}`,
+    heizleistung && `Heizleistung ${komma(heizleistung)} kW`,
+    p?.pruefart && PRUEFARTEN[p.pruefart].name,
+    p && pruefgeraetText(p),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+const hoehe = (e: SeitenEintrag) =>
   GERAET +
+  (mitFi(e) ? FI_ZEILE : 0) +
+  (e.neuerStandort ? BALKEN : 0) +
+  ZUSATZZEILE * Math.floor(zusatzzeile(e).length / ZUSATZ_ZEICHEN) +
   KOMMENTARZEILE *
   (e.pruefung?.bemerkungen ?? "")
     .split("\n")
-    .reduce((n, zeile) => n + Math.ceil(zeile.length / 110), 0);
+    .reduce((n, zeile) => n + Math.ceil(zeile.length / 100), 0);
 
-const gesamthoehe = (blatt: ProtokollEintrag[]) => blatt.reduce((n, e) => n + hoehe(e), 0);
+const gesamthoehe = (blatt: SeitenEintrag[]) => blatt.reduce((n, e) => n + hoehe(e), 0);
 
-function aufBlaetter(liste: ProtokollEintrag[]) {
-  const blaetter: ProtokollEintrag[][] = [];
-  let belegt = 0;
+function aufBlaetter(liste: SeitenEintrag[]) {
+  const blaetter: SeitenEintrag[][] = [];
   liste.forEach((e) => {
-    const h = hoehe(e);
     const blatt = blaetter.at(-1);
-    if (blatt && blatt.length < PRO_SEITE && belegt + h <= PLATZ) {
-      blatt.push(e);
-      belegt += h;
-    } else {
-      blaetter.push([e]);
-      belegt = h;
-    }
+    const platz = blaetter.length === 1 ? PLATZ - KOPF : PLATZ;
+    if (blatt && blatt.length < PRO_SEITE && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
+    else blaetter.push([e]);
   });
+  // Reicht der Platz auf dem Schlussblatt nicht für die Unterschrift, kommt das letzte Gerät auf ein eigenes.
+  const schluss = blaetter.at(-1);
+  const platz = PLATZ - UNTERSCHRIFT - (blaetter.length === 1 ? KOPF : 0);
+  if (schluss && schluss.length > 1 && gesamthoehe(schluss) > platz) blaetter.push(schluss.splice(-1));
   return blaetter;
 }
 
 export type ProtokollSeite = {
   kundeId: string;
-  standort: string;
-  eintraege: ProtokollEintrag[];
+  eintraege: SeitenEintrag[];
+  /** Alle Geräte dieses Protokolls, für die Angaben im Kopf auf Seite 1. */
+  alle: ProtokollEintrag[];
   /** Letztes Blatt des Kunden – nur dort wird unterschrieben. */
   letzte: boolean;
   /** Alle, die für dieses Protokoll geprüft haben, auch auf den Blättern davor. */
@@ -48,26 +83,22 @@ export type ProtokollSeite = {
 
 export function seitenAufteilen(eintraege: ProtokollEintrag[], kundenIds: string[]): ProtokollSeite[] {
   return kundenIds.flatMap((kundeId) => {
-    const eigene = eintraege.filter((e) => e.geraet.kunde_id === kundeId);
-    const pruefer = [...new Set(eigene.map((e) => e.pruefung?.pruefer?.trim()).filter(Boolean))].join(", ");
-    const seiten = nachOrten(eigene);
-    // Reicht der Platz auf dem Schlussblatt nicht für die Unterschrift, kommt das letzte Gerät auf ein eigenes.
-    const schluss = seiten.at(-1);
-    if (schluss && schluss.eintraege.length > 1 && gesamthoehe(schluss.eintraege) > PLATZ_UNTERSCHRIFT) {
-      seiten.push({ ...schluss, eintraege: schluss.eintraege.splice(-1) });
-    }
-    return seiten.map((s, i) => ({
-      ...s,
+    const alle = eintraege.filter((e) => e.geraet.kunde_id === kundeId);
+    const pruefer = [...new Set(alle.map((e) => e.pruefung?.pruefer?.trim()).filter(Boolean))].join(", ");
+    const blaetter = aufBlaetter(nachOrten(alle));
+    return blaetter.map((blatt, i) => ({
       kundeId,
+      eintraege: blatt,
+      alle,
       pruefer,
       seite: i + 1,
-      seiten: seiten.length,
-      letzte: i === seiten.length - 1,
+      seiten: blaetter.length,
+      letzte: i === blaetter.length - 1,
     }));
   });
 }
 
-function nachOrten(eintraege: ProtokollEintrag[]) {
+function nachOrten(eintraege: ProtokollEintrag[]): SeitenEintrag[] {
   const gruppen = new Map<string, ProtokollEintrag[]>();
   [...eintraege]
     .sort(
@@ -81,7 +112,5 @@ function nachOrten(eintraege: ProtokollEintrag[]) {
     });
   return [...gruppen.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], "de", { numeric: true }))
-    .flatMap(([standort, liste]) =>
-      aufBlaetter(liste).map((blatt) => ({ standort, eintraege: blatt })),
-    );
+    .flatMap(([standort, liste]) => liste.map((e, i) => ({ ...e, neuerStandort: i === 0 ? standort : null })));
 }

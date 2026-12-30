@@ -18,17 +18,16 @@ import { inPaketen } from "../helpers/inPaketen";
 import { pfad } from "../helpers/pfad";
 import { pruefgeraetText } from "../helpers/pruefangaben";
 import { seitenAufteilen } from "../helpers/protokollSeiten";
-import { kopfVomKunden } from "../helpers/kopfVomKunden";
 import { MitEinstellungen } from "../components/MitEinstellungen";
 import type { Einstellungen } from "../helpers/useEinstellungen";
 import { useAuswahl } from "./KundeRahmen";
 import { pruefStatus } from "../helpers/pruefStatus";
-import type { Kunde, Pruefung } from "../helpers/dbTypes";
+import type { Pruefung } from "../helpers/dbTypes";
 
 const KOPF_KEY = "pruefwerk.protokollkopf";
 
-// Prüfer und Prüfgerät kommen aus den Einstellungen (sonst merkt sie sich der Browser), der Rest vom Kunden.
-function ladeKopf(kunde: Kunde | null, vorgaben: Einstellungen): ProtokollKopf {
+// Prüfer und Prüfgerät kommen aus den Einstellungen, sonst merkt sie sich der Browser.
+function ladeKopf(vorgaben: Einstellungen): ProtokollKopf {
   let gemerkt: Partial<ProtokollKopf> = {};
   try {
     gemerkt = JSON.parse(localStorage.getItem(KOPF_KEY) ?? "{}");
@@ -36,7 +35,6 @@ function ladeKopf(kunde: Kunde | null, vorgaben: Einstellungen): ProtokollKopf {
     /* ohne Speicher einfach leer starten */
   }
   return {
-    ...(kunde ? kopfVomKunden(kunde) : { kundenNr: "", betreiber: "" }),
     auftragNr: "",
     pruefer: vorgaben.pruefer || gemerkt.pruefer || "",
     pruefgeraet:
@@ -68,7 +66,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
   const ortParam = params.get("ort");
   const [ortFilter, setOrtFilter] = useState(ortParam ?? "alle");
   const [ansicht, setAnsicht] = useState<"alle" | "faellig">("alle");
-  const [kopf, setKopf] = useState<ProtokollKopf>(() => ladeKopf(kunde, vorgaben));
+  const [kopf, setKopf] = useState<ProtokollKopf>(() => ladeKopf(vorgaben));
 
   // Aus der Orte-Seite: alle Geräte dieses Orts gleich vorwählen
   const [ortVorgewaehlt, setOrtVorgewaehlt] = useState(false);
@@ -153,12 +151,6 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
     [auswahl, pruefungen.data, alleKunden],
   );
 
-  // Ohne gewählten Kunden: Nummer und Anschrift kommen je Blatt vom Kunden des Geräts.
-  const kopfFuer = (kundeId: string): ProtokollKopf => {
-    const k = kunde ? null : alleKunden?.find((x) => x.id === kundeId);
-    return k ? { ...kopf, ...kopfVomKunden(k) } : kopf;
-  };
-
   if (vorschau) {
     return (
       <div className={styles.vorschau}>
@@ -186,9 +178,10 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         {seiten.map((s) => (
           <Pruefprotokoll
             key={`${s.kundeId}-${s.seite}`}
-            standort={s.standort}
+            kunde={alleKunden?.find((k) => k.id === s.kundeId)}
             eintraege={s.eintraege}
-            kopf={kopfFuer(s.kundeId)}
+            alle={s.alle}
+            kopf={kopf}
             grenzwerte={vorgaben.grenzwerte}
             seite={s.seite}
             seiten={s.seiten}
@@ -208,46 +201,27 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
           <h1 className={styles.titel}>Prüfprotokolle</h1>
           <p className={styles.untertitel}>
             {kunde?.name ?? "Alle Kunden"} · Geräte auswählen – es zählt die letzte Prüfung. Bis zu 8 Geräte pro
-            A4-Seite, nach {kunde ? "Orten" : "Kunden und Orten"} getrennt.
+            A4-Seite, nach Orten sortiert{kunde ? "" : ", je Kunde ein eigenes Protokoll"}.
           </p>
         </div>
       </div>
 
       <section className={styles.kopfKarte}>
         <h2 className={styles.h2}>Angaben auf dem Protokoll</h2>
-        {!kunde && (
-          <p className={styles.kopfText}>
-            Kundennummer und Anschrift kommen automatisch vom jeweiligen Kunden. Für eine Auftragsnummer
-            wähle im Menü zuerst den Kunden.
-          </p>
-        )}
+        <p className={styles.kopfText}>
+          Name, Anschrift und Kontakt kommen automatisch aus den Kundendaten.
+          {!kunde && " Für eine Auftragsnummer wähle im Menü zuerst den Kunden."}
+        </p>
         <div className={styles.kopfRaster}>
           {kunde && (
-            <>
-              <label className={styles.feld}>
-                <span>Kunden-Nr.</span>
-                <Input
-                  value={kopf.kundenNr}
-                  onChange={(e) => setKopf({ ...kopf, kundenNr: e.target.value })}
-                />
-              </label>
-              <label className={styles.feld}>
-                <span>Auftrags-Nr.</span>
-                <Input
-                  value={kopf.auftragNr}
-                  onChange={(e) => setKopf({ ...kopf, auftragNr: e.target.value })}
-                  placeholder="z. B. 08/2026"
-                />
-              </label>
-              <label className={styles.feld}>
-                <span>Betreiber / Auftraggeber (Name, Anschrift)</span>
-                <Input
-                  value={kopf.betreiber}
-                  onChange={(e) => setKopf({ ...kopf, betreiber: e.target.value })}
-                  placeholder="z. B. Mustermann Bau GmbH, Musterstraße 1, 12345 Musterstadt"
-                />
-              </label>
-            </>
+            <label className={styles.feld}>
+              <span>Auftrags-Nr.</span>
+              <Input
+                value={kopf.auftragNr}
+                onChange={(e) => setKopf({ ...kopf, auftragNr: e.target.value })}
+                placeholder="z. B. 08/2026"
+              />
+            </label>
           )}
           <label className={styles.feld}>
             <span>Prüfer (falls bei der Prüfung nicht eingetragen)</span>

@@ -9,48 +9,44 @@ const e = (kunde_id: string, ort: string | null, nr: number) =>
     pruefung: null,
   }) as any;
 
-test("trennt Kunden, auch wenn ihre Orte gleich heißen, und zählt je Kunde", () => {
-  const seiten = seitenAufteilen([e("b", "Büro", 1), e("a", "Büro", 1), e("a", "Lager", 1)], ["a", "b"]);
-  expect(seiten.map((s) => [s.kundeId, s.standort, s.seite, s.seiten])).toEqual([
-    ["a", "Büro", 1, 2],
-    ["a", "Lager", 2, 2],
-    ["b", "Büro", 1, 1],
-  ]);
+const mit = (ort: string, nr: number, bemerkungen: string) => ({ ...e("a", ort, nr), pruefung: { bemerkungen } });
+const reihe = (n: number, ort = "Ort", kommentare = 0) => Array.from({ length: n }, (_, i) => mit(ort, i, i < kommentare ? "kurz" : ""));
+const anzahl = (liste: any[]) => seitenAufteilen(liste, ["a"]).map((s) => s.eintraege.length);
+
+test("jeder Kunde bekommt ein eigenes Protokoll; Orte folgen fortlaufend mit Balken beim Wechsel", () => {
+  const seiten = seitenAufteilen([e("b", "Büro", 1), e("a", "Ort 10", 1), e("a", "Ort 2", 2), e("a", "Ort 2", 1), e("a", null, 1)], ["a", "b"]);
+  expect(seiten.map((s) => [s.kundeId, s.seite, s.seiten, s.letzte])).toEqual([["a", 1, 1, true], ["b", 1, 1, true]]);
+  expect(seiten[0].eintraege.map((x) => x.neuerStandort)).toEqual(["Ohne Ort", "Ort 2", null, "Ort 10"]);
+  expect(seiten[1].eintraege.map((x) => x.neuerStandort)).toEqual(["Büro"]);
 });
 
-test("acht Geräte je Blatt, Unterschrift nur auf dem letzten Blatt des Kunden", () => {
-  const seiten = seitenAufteilen(Array.from({ length: 9 }, (_, i) => e("a", "Ort 2", i)).concat(e("a", "Ort 10", 1), e("a", null, 1)), ["a"]);
-  expect(seiten.map((s) => [s.standort, s.eintraege.length, s.letzte])).toEqual([
-    ["Ohne Ort", 1, false],
-    ["Ort 2", 8, false],
-    ["Ort 2", 1, false],
-    ["Ort 10", 1, true],
-  ]);
+test("höchstens acht Geräte je Blatt; auf Folgeblättern kein Balken ohne neuen Ort", () => {
+  const seiten = seitenAufteilen(reihe(20), ["a"]);
+  expect(seiten.map((s) => [s.eintraege.length, s.seite, s.seiten, s.letzte])).toEqual([[8, 1, 3, false], [8, 2, 3, false], [4, 3, 3, true]]);
+  expect(seiten.flatMap((s) => s.eintraege.map((x) => x.neuerStandort)).filter(Boolean)).toEqual(["Ort"]);
+  expect(seiten[1].alle).toHaveLength(20);
 });
 
-test("jeder Kunde hat ein Unterschriftsblatt mit allen, die geprüft haben", () => {
+test("nennt auf dem Protokoll alle, die geprüft haben", () => {
   const von = (kunde: string, ort: string, pruefer: string | null) => ({ ...e(kunde, ort, 1), pruefung: { pruefer } });
   const seiten = seitenAufteilen([von("a", "Büro", "Anna"), von("a", "Lager", "Ben "), von("a", "Zelt", "Anna"), von("b", "Büro", null)], ["a", "b"]);
-  expect(seiten.map((s) => [s.kundeId, s.standort, s.letzte, s.pruefer])).toEqual([
-    ["a", "Büro", false, "Anna, Ben"],
-    ["a", "Lager", false, "Anna, Ben"],
-    ["a", "Zelt", true, "Anna, Ben"],
-    ["b", "Büro", true, ""],
-  ]);
+  expect(seiten.map((s) => s.pruefer)).toEqual(["Anna, Ben", ""]);
 });
 
-test("lange Kommentare lassen weniger Geräte aufs Blatt, keines geht verloren", () => {
-  const mit = (nr: number, bemerkungen: string) => ({ ...e("a", "Ort", nr), pruefung: { bemerkungen } });
-  const seiten = seitenAufteilen(Array.from({ length: 8 }, (_, i) => mit(i, "x".repeat(250))), ["a"]);
-  expect(seiten.map((s) => s.eintraege.length)).toEqual([5, 3]);
-  // Schlussblatt mit Unterschrift: 8 Geräte nur mit höchstens einer Kommentarzeile
-  const kurz = (n: number) =>
-    seitenAufteilen(Array.from({ length: 8 }, (_, i) => mit(i, i < n ? "kurz" : "")), ["a"]).map((s) => s.eintraege.length);
-  expect(kurz(1)).toEqual([8]);
-  expect(kurz(2)).toEqual([7, 1]);
-  // Ohne Unterschrift passen fünf Kommentare neben acht Geräte
-  const davor = Array.from({ length: 8 }, (_, i) => mit(i, i < 5 ? "kurz" : ""));
-  expect(seitenAufteilen([...davor, e("a", "Zelt", 1)], ["a"]).map((s) => s.eintraege.length)).toEqual([8, 1]);
+test("Balken, Kommentare, Kopf und Unterschrift brauchen Platz, kein Gerät geht verloren", () => {
+  // Ein einziges Blatt mit Kopf und Unterschrift ist mit acht Geräten voll
+  expect(anzahl(reihe(8))).toEqual([8]);
+  expect(anzahl(reihe(8, "Ort", 1))).toEqual([7, 1]);
+  // FI-Spalte und lange Zusatzzeile machen den Kasten höher
+  const fi = reihe(16).map((x) => ({ ...x, pruefung: { ...x.pruefung, fi_zeit: 24, pruefgeraet: "Prüfgerät mit langem Namen", pruefgeraet_nr: "123456", kalibriert_bis: "2027-06-30" } }));
+  expect(anzahl(fi)).toEqual([6, 7, 3]);
+  // Jedes Gerät an einem anderen Ort
+  expect(anzahl(Array.from({ length: 18 }, (_, i) => mit(`Ort ${i}`, i, "")))).toEqual([6, 7, 5]);
+  const lang = anzahl(Array.from({ length: 12 }, (_, i) => mit("Ort", i, "x".repeat(250))));
+  expect(lang).toEqual([5, 6, 1]);
+  // Schlussblatt ohne Kopf: acht Geräte mit sechs Kommentaren passen über die Unterschrift, mit sieben nicht mehr
+  expect(anzahl([...reihe(8, "A"), ...reihe(8, "B", 6)])).toEqual([8, 8]);
+  expect(anzahl([...reihe(8, "A"), ...reihe(8, "B", 7)])).toEqual([8, 7, 1]);
 });
 
 test("teilt lange Listen in Pakete und behält die Reihenfolge", async () => {
