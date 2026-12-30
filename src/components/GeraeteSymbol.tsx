@@ -7,7 +7,10 @@ import {
   Drill,
   Flame,
   Lightbulb,
+  Monitor,
+  PcCase,
   Plug,
+  Printer,
   Refrigerator,
   Droplets,
   Gauge,
@@ -26,6 +29,9 @@ type Gruppe = {
 
 // Reihenfolge zählt: der erste Treffer gewinnt.
 const GRUPPEN: Gruppe[] = [
+  { name: "Drucker", Icon: Printer, muster: /drucker|printer/i },
+  { name: "Bildschirm", Icon: Monitor, muster: /(^|\s)(pc[- ]?)?(monitor|bildschirm)/i },
+  { name: "Computer", Icon: PcCase, muster: /(^|\s)pc(\s|$)|computer/i },
   { name: "Ladegerät", Icon: BatteryCharging, muster: /ladeger|akku/i },
   { name: "Staubsauger", Icon: Wind, muster: /staubsauger|sauger/i },
   { name: "Leuchte", Icon: Lightbulb, muster: /led|strahler|fluter|lampe|leuchte/i },

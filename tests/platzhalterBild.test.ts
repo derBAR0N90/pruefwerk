@@ -19,6 +19,15 @@ test.each([
   ["Verteiler mit Si 32A>16A", null],
   ["LED-Strahler +2xSchuko", null],
   ["Bohrmaschine", null],
+  ["Drucker", "drucker"],
+  ["Druckerstation", "drucker"],
+  ["FB-Printer", "drucker"],
+  ["Etikettendrucker", null],
+  ["Hochdruckreiniger", null],
+  ["PC", "pc"],
+  ["PC Bildschirm", "monitor"],
+  ["PC Monitor", "monitor"],
+  ["USV", null],
 ])("%s → %s", (art, bild) => {
   const url = platzhalterBild(gruppeFuer(art).name, art);
   if (bild === null) expect(url).toBeNull();
