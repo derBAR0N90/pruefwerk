@@ -33,10 +33,30 @@ import { useKunden } from "../helpers/useKunden";
 import { useGeraet } from "../helpers/useGeraet";
 import type { Pruefung } from "../helpers/dbTypes";
 
-const zahl = (v: number | null, einheit: string) =>
-  v === null || v === undefined
-    ? "–"
-    : `${String(v).replace(".", ",")} ${einheit}`;
+const zahl = (v: number, einheit: string) => `${String(v).replace(".", ",")} ${einheit}`;
+
+/** Messwerte der Historie; null = gehört nicht zur Schutzklasse oder wurde nicht gemessen. */
+const MESSWERTE: { titel: string; text: (p: Pruefung) => string | null }[] = [
+  {
+    titel: "Schutzleiter",
+    text: (p) =>
+      p.schutzleiterwiderstand == null || (p.schutzklasse ?? 1) !== 1 ? null : zahl(p.schutzleiterwiderstand, "Ω"),
+  },
+  {
+    titel: "Isolation",
+    text: (p) =>
+      p.isolationswiderstand == null
+        ? null
+        : p.isolationswiderstand === 200
+          ? "> 200 MΩ"
+          : zahl(p.isolationswiderstand, "MΩ"),
+  },
+  {
+    titel: "Ableitstrom",
+    text: (p) => (p.ersatzableitstrom == null || p.schutzklasse === 3 ? null : zahl(p.ersatzableitstrom, "mA")),
+  },
+  { titel: "FI", text: (p) => (p.fi_zeit == null ? null : zahl(p.fi_zeit, "ms")) },
+];
 
 export default function GeraetDetail() {
   const { geraetId } = useParams();
@@ -129,7 +149,7 @@ export default function GeraetDetail() {
     );
 
   const merkmale = merkmaleVon(g);
-  const mitFi = !!merkmale.fiStrom || !!historie.data?.some((p) => p.fi_zeit !== null);
+  const messwerte = MESSWERTE.filter((m) => historie.data?.some((p) => m.text(p) !== null));
 
   return (
     <div className={styles.seite}>
@@ -246,10 +266,9 @@ export default function GeraetDetail() {
                 <tr>
                   <th>Datum</th>
                   <th>Ergebnis</th>
-                  <th>Schutzleiter</th>
-                  <th>Isolation</th>
-                  <th>Ableitstrom</th>
-                  {mitFi && <th>FI</th>}
+                  {messwerte.map((m) => (
+                    <th key={m.titel}>{m.titel}</th>
+                  ))}
                   <th>Prüfer</th>
                   <th aria-label="Löschen" />
                 </tr>
@@ -302,14 +321,11 @@ export default function GeraetDetail() {
                       )}
                       {p.pruefart === "reparatur" && <div>{PRUEFARTEN.reparatur.name}</div>}
                     </td>
-                    <td className={styles.mono}>{zahl(p.schutzleiterwiderstand, "Ω")}</td>
-                    <td className={styles.mono}>
-                      {p.isolationswiderstand === 200
-                        ? "> 200 MΩ"
-                        : zahl(p.isolationswiderstand, "MΩ")}
-                    </td>
-                    <td className={styles.mono}>{zahl(p.ersatzableitstrom, "mA")}</td>
-                    {mitFi && <td className={styles.mono}>{zahl(p.fi_zeit, "ms")}</td>}
+                    {messwerte.map((m) => (
+                      <td key={m.titel} className={styles.mono}>
+                        {m.text(p)}
+                      </td>
+                    ))}
                     <td>{p.pruefer || "–"}</td>
                     <td>
                       <Button

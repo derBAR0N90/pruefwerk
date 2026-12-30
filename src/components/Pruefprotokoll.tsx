@@ -31,13 +31,12 @@ type Props = {
   letzteSeite: boolean;
 };
 
-type Urteil = "ok" | "mangel" | "offen" | "entfaellt" | "nichtErfasst" | "nichtBestaetigt";
+type Urteil = "ok" | "mangel" | "offen" | "nichtErfasst" | "nichtBestaetigt";
 
 const Marke = ({ urteil }: { urteil: Urteil }) => {
   if (urteil === "ok") return <span className={styles.ok}>✓ Richtig</span>;
   if (urteil === "mangel") return <span className={styles.mangel}>✕ Mangel</span>;
-  if (urteil === "entfaellt") return <span className={styles.entfaellt}>entfällt</span>;
-  if (urteil === "nichtErfasst") return <span className={styles.entfaellt}>nicht erfasst</span>;
+  if (urteil === "nichtErfasst") return <span className={styles.nichtErfasst}>nicht erfasst</span>;
   if (urteil === "nichtBestaetigt") return <span className={styles.mangel}>nicht bestätigt</span>;
   return <span className={styles.offen}>☐ Richtig ☐ Mangel</span>;
 };
@@ -55,7 +54,7 @@ const Messzelle = ({
   wert?: string;
   urteil: Urteil;
 }) => (
-  <div className={`${styles.zelle} ${urteil === "entfaellt" ? styles.zelleLeer : ""}`}>
+  <div className={styles.zelle}>
     <div className={styles.zelleTitel}>{titel}</div>
     <div className={styles.bedingung}>{bedingung ?? "\u00a0"}</div>
     <div className={styles.messzeile}>
@@ -121,20 +120,22 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
           </span>
         </div>
       </div>
-      <div className={`${styles.messraster} ${mitFi ? styles.mitFi : ""}`}>
+      <div className={styles.messraster}>
         <div className={styles.zelle}>
           <div className={styles.zelleTitel}>Sichtprüfung</div>
           <Marke urteil={sicht} />
           <div className={styles.zelleTitel}>Funktion</div>
           <Marke urteil={funktion} />
         </div>
-        <Messzelle
-          titel="Schutzleiter"
-          bedingung={klasse === 1 && leitung ? `Leitung ${leitung}` : undefined}
-          grenze={klasse === 1 ? `≤ ${alsOhm(grenzen.sl)} Ω` : undefined}
-          wert={sl === null || klasse !== 1 ? undefined : `${komma(sl)} Ω`}
-          urteil={klasse !== 1 ? "entfaellt" : urteile.sl}
-        />
+        {klasse === 1 && (
+          <Messzelle
+            titel="Schutzleiter"
+            bedingung={leitung ? `Leitung ${leitung}` : undefined}
+            grenze={`≤ ${alsOhm(grenzen.sl)} Ω`}
+            wert={sl === null ? undefined : `${komma(sl)} Ω`}
+            urteil={urteile.sl}
+          />
+        )}
         <Messzelle
           titel="Isolation"
           bedingung={p?.pruefspannung ? `Um = ${komma(p.pruefspannung)} V` : undefined}
@@ -142,13 +143,15 @@ function Block({ geraet: g, pruefung: p, grenzwerte }: ProtokollEintrag & { gren
           wert={iso === null ? undefined : iso >= 200 ? "R > 200 MΩ" : `${komma(iso)} MΩ`}
           urteil={urteile.iso}
         />
-        <Messzelle
-          titel={klasse === 3 ? "Ableitstrom" : stromName(klasse)}
-          bedingung={klasse !== 3 && ableit !== null ? VERFAHREN[p?.messverfahren ?? "ersatz"] : undefined}
-          grenze={klasse === 3 ? undefined : `≤ ${komma(grenzen.ableit)} mA`}
-          wert={ableit === null || klasse === 3 ? undefined : `${komma(ableit)} mA`}
-          urteil={klasse === 3 ? "entfaellt" : urteile.ableit}
-        />
+        {klasse !== 3 && (
+          <Messzelle
+            titel={stromName(klasse)}
+            bedingung={ableit !== null ? VERFAHREN[p?.messverfahren ?? "ersatz"] : undefined}
+            grenze={`≤ ${komma(grenzen.ableit)} mA`}
+            wert={ableit === null ? undefined : `${komma(ableit)} mA`}
+            urteil={urteile.ableit}
+          />
+        )}
         {mitFi && (
           <Messzelle
             titel="FI-Auslösung"

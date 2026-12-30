@@ -192,11 +192,9 @@
 
 .messraster {
   display: grid;
-  grid-template-columns: 0.8fr 1fr 1.25fr 1.2fr;
-}
-
-.mitFi {
-  grid-template-columns: 0.85fr 1.1fr 1.1fr 1.15fr 0.95fr;
+  /* So viele gleich breite Spalten, wie es Messungen gibt */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .zelle {
@@ -211,11 +209,6 @@
 
 .zelle:first-child {
   border-left: none;
-}
-
-.zelleLeer {
-  background: #f6f6f6;
-  color: #777;
 }
 
 .zelleTitel {
@@ -264,7 +257,7 @@
   white-space: nowrap;
 }
 
-.entfaellt {
+.nichtErfasst {
   font-size: 7pt;
   font-style: italic;
 }
