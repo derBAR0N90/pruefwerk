@@ -59,7 +59,17 @@ const vornApp = () =>
   adb("shell", "dumpsys", "activity", "activities").match(
     /(?:topResumedActivity|ResumedActivity)[=:].*?u0 (\S+)/,
   )?.[1] ?? "";
-const DATEI = __dirname + "/sicherung.json";
+// Mit mehreren MB Fotos, damit die Sicherung in vielen Stücken geschrieben wird
+const DATEI = O + "/einspielen.json";
+{
+  const s = JSON.parse(fs.readFileSync(__dirname + "/sicherung.json"));
+  s.tabellen.betriebsmittel.slice(1, 4).forEach((g, i) => {
+    g.foto_pfad = `${g.id}/1.jpg`;
+    const bytes = Buffer.from(Array.from({ length: 2_000_003 + i }, (_, n) => (n * 7919 + (n >> 8)) & 255));
+    s.fotos.push({ pfad: g.foto_pfad, typ: "image/jpeg", base64: bytes.toString("base64") });
+  });
+  fs.writeFileSync(DATEI, JSON.stringify(s));
+}
 const nur = process.argv.slice(2),
   teil = async (n, f) => {
     if (nur.length && !nur.includes(n)) return;
@@ -200,7 +210,8 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     const a = JSON.parse(fs.readFileSync(O + "/zurueck.json")),
       b = JSON.parse(fs.readFileSync(DATEI));
     assert.equal(a.fotos.length, b.fotos.length);
-    assert.equal(a.fotos[0].base64, b.fotos[0].base64);
+    const nachPfad = (x) => Object.fromEntries(x.fotos.map((f) => [f.pfad, f.base64]));
+    assert.deepEqual(nachPfad(a), nachPfad(b));
     assert.deepEqual(a.tabellen.kunden, b.tabellen.kunden);
     console.log("Datei", fs.statSync(O + "/zurueck.json").size);
   });

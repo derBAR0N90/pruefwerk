@@ -52,6 +52,18 @@ jobs:
           for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
           adb install -r android/app/build/outputs/apk/debug/app-debug.apk
           node tests/android/geraetetest.cjs
+      - name: Endgültige Fassung mit Wegwerfschlüssel starten
+        if: matrix.android == 36
+        run: |
+          PATH=$ANDROID_HOME/platform-tools:$PATH
+          keytool -genkeypair -keystore /tmp/probe.jks -storetype PKCS12 -alias probe -keyalg RSA -dname CN=probe -storepass wegwerf
+          printf 'datei=/tmp/probe.jks\npasswort=wegwerf\nalias=probe\n' > android/schluessel.properties
+          (cd android && ./gradlew assembleRelease --console=plain)
+          adb uninstall de.pruefwerk.app
+          adb install android/app/build/outputs/apk/release/app-release.apk
+          adb shell am start -W -n de.pruefwerk.app/.MainActivity
+          for i in $(seq 20); do adb shell uiautomator dump /sdcard/b.xml > /dev/null; adb shell cat /sdcard/b.xml | grep -q "Neuer Kunde" && echo "ok Endgültige Fassung" && exit 0; sleep 2; done
+          exit 1
       - if: always()
         run: PATH=$ANDROID_HOME/platform-tools:$PATH; mkdir -p geraetetest; timeout 30 adb logcat -d > geraetetest/protokoll.txt || true
       - if: always()
