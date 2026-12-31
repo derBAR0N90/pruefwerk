@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import "./schriften.css";
 import "./base.css";
 import "./global.css";
+import { daten } from "./helpers/daten";
 import { themaStarten, useIstDunkel } from "./helpers/thema";
 import { AuthGate } from "./components/AuthGate";
 import Kunden from "./pages/Kunden";
@@ -25,8 +26,14 @@ const Hinweise = () => (
   <Toaster position="top-center" richColors theme={useIstDunkel() ? "dark" : "light"} />
 );
 
+// Ohne Internet hielte die Bibliothek sonst auch Zugriffe auf das Gerät selbst zurück.
+const networkMode = daten.lokal ? "always" : "online";
+
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 30_000 } },
+  defaultOptions: {
+    queries: { refetchOnWindowFocus: false, staleTime: 30_000, networkMode },
+    mutations: { networkMode },
+  },
 });
 
 createRoot(document.getElementById("root")!).render(

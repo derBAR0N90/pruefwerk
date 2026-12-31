@@ -13,6 +13,7 @@ import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { Logo } from "./Logo";
 import { KundeForm } from "./KundeForm";
 import { KundenMenue } from "./KundenMenue";
+import { SicherungHinweis } from "./SicherungHinweis";
 import { useSession } from "../helpers/useSession";
 import { toast } from "../helpers/toast";
 
@@ -127,19 +128,21 @@ const Navigation = ({
         <NavLink to="/einstellungen" className={navKlasse}>
           <Settings size={20} /> Einstellungen
         </NavLink>
-        <Button
-          variant="ghost"
-          size="icon-md"
-          className={styles.abmelden}
-          aria-label="Abmelden"
-          title="Abmelden"
-          onClick={() => {
-            daten.signOut();
-            toast("Abgemeldet");
-          }}
-        >
-          <LogOut size={20} />
-        </Button>
+        {!daten.lokal && (
+          <Button
+            variant="ghost"
+            size="icon-md"
+            className={styles.abmelden}
+            aria-label="Abmelden"
+            title="Abmelden"
+            onClick={() => {
+              daten.signOut();
+              toast("Abgemeldet");
+            }}
+          >
+            <LogOut size={20} />
+          </Button>
+        )}
       </div>
     </nav>
   );
@@ -242,7 +245,10 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
             </aside>
           </>
         )}
-        <main className={styles.inhalt}>{children}</main>
+        <main className={styles.inhalt}>
+          {daten.lokal && <SicherungHinweis />}
+          {children}
+        </main>
       </div>
       <KundeForm
         kunde={neuerKunde ? "neu" : null}

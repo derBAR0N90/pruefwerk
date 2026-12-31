@@ -63,6 +63,7 @@ export async function sicherungHerunterladen(): Promise<Sicherung> {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  daten.lokal?.gesichert();
   return s;
 }
 

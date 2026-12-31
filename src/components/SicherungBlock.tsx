@@ -58,6 +58,7 @@ export const SicherungBlock = () => {
       <div>
         <h2 className={styles.h2}>Sicherung</h2>
         <p className={styles.text}>
+          {daten.lokal && "Deine Daten liegen nur auf diesem Gerät. "}
           Alle Kunden, Orte, Geräte, Prüfungen und Fotos in einer Datei. Bewahre sie an einem
           sicheren Ort auf, sie enthält deine Kundendaten.
         </p>

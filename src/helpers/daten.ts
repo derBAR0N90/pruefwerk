@@ -1,7 +1,13 @@
 import type { Session } from "./dbTypes";
 
-/** Was die App von ihrer Datenablage braucht – bei Supabase und auf dem eigenen Webspace gleich. */
+/** Was die App von ihrer Datenablage braucht – bei Supabase, auf dem eigenen Webspace und auf dem Gerät gleich. */
 export type Datenquelle = {
+  /** Nur bei der Ablage auf dem Gerät: Dort gibt es keine Anmeldung, dafür muss man selbst sichern. */
+  lokal?: {
+    /** Zeitpunkt der ersten Änderung seit der letzten Sicherung, null = alles gesichert */
+    ungesichertSeit: () => number | null;
+    gesichert: () => void;
+  };
   getSession: () => Pick<Session, "email"> | null;
   subscribe: (listener: () => void) => () => void;
   signIn: (email: string, passwort: string) => Promise<void>;
