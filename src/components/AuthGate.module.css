@@ -28,6 +28,15 @@
   letter-spacing: -0.015em;
 }
 
+.zusatz {
+  padding: 0 var(--spacing-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
 .markeLink {
   color: inherit;
   text-decoration: none;

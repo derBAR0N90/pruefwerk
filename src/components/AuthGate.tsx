@@ -21,6 +21,7 @@ const Marke = () => (
   <div className={styles.marke}>
     <Logo size={32} />
     <span>PrüfWerk</span>
+    {daten.lokal && <span className={styles.zusatz}>lokal</span>}
   </div>
 );
 
