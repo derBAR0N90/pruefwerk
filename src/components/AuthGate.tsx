@@ -19,7 +19,7 @@ import { toast } from "../helpers/toast";
 
 const Marke = () => (
   <div className={styles.marke}>
-    <Logo size={32} />
+    <Logo size={32} animiert />
     <span>PrüfWerk</span>
     {daten.lokal && <span className={styles.zusatz}>lokal</span>}
   </div>
@@ -155,6 +155,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
   const kundeId = useAktuelleKundeId();
   const navigate = useNavigate();
   const [neuerKunde, setNeuerKunde] = useState(false);
+  const [logoLauf, setLogoLauf] = useState(0);
   const zulassung = useQuery({
     queryKey: ["zugelassen", session?.email],
     queryFn: () => daten.istZugelassen(),
@@ -216,8 +217,9 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
         >
           <Menu size={24} />
         </Button>
-        <Link to="/" className={styles.markeLink}>
-          <Marke />
+        <Link to="/" className={styles.markeLink} onClick={() => setLogoLauf(logoLauf + 1)}>
+          {/* Neuer key: Beim Antippen läuft das Logo noch einmal */}
+          <Marke key={logoLauf} />
         </Link>
         {/* Lädt die ganze App neu: aktuelle Daten und, falls es eine gibt, die neue Version */}
         <Button

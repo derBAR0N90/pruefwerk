@@ -1,0 +1,72 @@
+/* Ein Durchlauf dauert 16,8 s: 1,5 s Bewegung, 15 s Pause, 0,3 s Ausblenden – dann von vorn.
+   Der Ruhezustand ist immer das fertige Logo: Ohne Animation fehlt nichts. */
+@media (prefers-reduced-motion: no-preference) {
+  .animiert {
+    animation: stempeln 16.8s infinite;
+  }
+
+  .animiert .ring,
+  .animiert .haken {
+    stroke-dasharray: 102 102;
+  }
+
+  .animiert .ring {
+    animation: auflaufen 16.8s infinite;
+  }
+
+  .animiert .haken {
+    animation: abhaken 16.8s infinite;
+  }
+}
+
+/* 0 bis 0,9 s */
+@keyframes auflaufen {
+  0% {
+    stroke-dashoffset: 102;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  5.36%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 0,85 bis 1,2 s; vorher unsichtbar, sonst zeigt das runde Linienende schon einen Punkt */
+@keyframes abhaken {
+  0%,
+  5.05% {
+    opacity: 0;
+    stroke-dashoffset: 102;
+  }
+  5.06% {
+    opacity: 1;
+    stroke-dashoffset: 102;
+    animation-timing-function: ease-out;
+  }
+  7.14%,
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 1,15 bis 1,55 s kurz größer, am Ende ausblenden */
+@keyframes stempeln {
+  0%,
+  6.85% {
+    opacity: 1;
+    transform: none;
+  }
+  7.8% {
+    transform: scale(1.14);
+  }
+  9.23% {
+    transform: none;
+  }
+  98.2% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
