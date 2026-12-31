@@ -45,7 +45,7 @@ export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
             >
               <span
                 className={styles.kachel}
-                style={{ "--h": farbe.farbton } as React.CSSProperties}
+                style={farbe.stil as React.CSSProperties}
                 aria-hidden="true"
               >
                 {farbe.buchstabe}

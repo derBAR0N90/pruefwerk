@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { RotateCcw } from "lucide-react";
+import { ClipboardCheck, Gauge, Palette, RotateCcw } from "lucide-react";
+import { BlockTitel } from "../components/BlockTitel";
 import layout from "./Orte.module.css";
 import styles from "./EinstellungenSeite.module.css";
 import { Button } from "../components/Button";
@@ -95,7 +96,7 @@ const Formular = ({ start }: { start: Einstellungen }) => {
     >
       <section className={styles.block}>
         <div>
-          <h2 className={styles.h2}>Vorgaben für Prüfungen</h2>
+          <BlockTitel Symbol={ClipboardCheck}>Vorgaben für Prüfungen</BlockTitel>
           <p className={styles.text}>
             Bei neuen Prüfungen und Protokollen schon ausgefüllt. Dort kannst du sie im Einzelfall ändern.
           </p>
@@ -137,7 +138,7 @@ const Formular = ({ start }: { start: Einstellungen }) => {
 
       <section className={styles.block}>
         <div>
-          <h2 className={styles.h2}>Grenzwerte</h2>
+          <BlockTitel Symbol={Gauge}>Grenzwerte</BlockTitel>
           <p className={styles.text}>
             Gelten für neue Prüfungen. Schon gespeicherte Prüfungen behalten ihre Grenzwerte.
           </p>
@@ -199,7 +200,7 @@ export default function EinstellungenSeite() {
       <h1 className={layout.titel}>Einstellungen</h1>
       <section className={styles.block}>
         <div>
-          <h2 className={styles.h2}>Darstellung</h2>
+          <BlockTitel Symbol={Palette}>Darstellung</BlockTitel>
           <p className={styles.text}>
             Gilt sofort und nur auf diesem Gerät. „Auto“ richtet sich nach deinem Handy oder Rechner.
           </p>

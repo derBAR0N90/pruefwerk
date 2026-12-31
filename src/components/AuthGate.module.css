@@ -123,6 +123,13 @@
   color: inherit;
 }
 
+.kopf .burger:hover:not(:disabled),
+.kopf .aktualisieren:hover:not(:disabled),
+.unten .abmelden:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
 .kopf .aktualisieren {
   margin-left: auto;
 }

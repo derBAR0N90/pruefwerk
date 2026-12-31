@@ -1,5 +1,65 @@
-.group { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--card); border: 1px solid var(--field-border); border-radius: var(--radius); }
-.item { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 0; background: transparent; border-radius: calc(var(--radius) - 4px); padding: 0 1rem; min-height: 2.5rem; font-weight: 500; color: var(--muted-foreground); cursor: pointer; }
-.lg .item { min-height: calc(var(--tap-size) - 8px); }
-.item[data-state="on"] { background: var(--primary-soft); color: var(--primary-soft-foreground); font-weight: 600; }
-.item:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+/* Eingelassene Schiene, der gewählte Eintrag ist eine erhabene Glastaste */
+.group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  box-shadow: inset 0 2px 4px rgba(12, 54, 64, 0.16);
+}
+
+.item {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--animation-duration-fast),
+    box-shadow var(--animation-duration-fast);
+}
+
+.lg .item {
+  min-height: calc(var(--tap-size) - 8px);
+}
+
+.item:hover:not([data-state='on']) {
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--foreground);
+}
+
+.item[data-state='on'] {
+  border-color: var(--glas-kante);
+  background: var(--glas);
+  color: var(--primary-soft-foreground);
+  font-weight: 700;
+  box-shadow:
+    0 2px 0 var(--glas-unten),
+    var(--glas-schatten);
+}
+
+.item[data-state='on']::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px 50% 1px;
+  z-index: -1;
+  border-radius: var(--radius) var(--radius) 40% 40%;
+  background: var(--glas-glanz);
+  pointer-events: none;
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}

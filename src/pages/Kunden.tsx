@@ -93,7 +93,7 @@ export default function Kunden() {
               <div className={styles.kopf}>
                 <span
                   className={styles.kachel}
-                  style={{ "--h": farbe.farbton } as React.CSSProperties}
+                  style={farbe.stil as React.CSSProperties}
                   aria-hidden="true"
                 >
                   {farbe.buchstabe}

@@ -1,5 +1,7 @@
 import { FormEvent, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { KeyRound } from "lucide-react";
+import { BlockTitel } from "./BlockTitel";
 import styles from "../pages/EinstellungenSeite.module.css";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -28,7 +30,7 @@ export const PasswortBlock = () => {
         aendern.mutate();
       }}
     >
-      <h2 className={styles.h2}>Passwort ändern</h2>
+      <BlockTitel Symbol={KeyRound}>Passwort ändern</BlockTitel>
       <div className={styles.raster}>
         <label className={styles.feld}>
           <span>Bisheriges Passwort</span>
