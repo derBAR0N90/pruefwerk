@@ -234,13 +234,14 @@ export default function Geraete() {
         {gefiltert.length > 0 && (
           <>
             <div className={styles.spalten}>
+              <span>{kopf("etikett")}</span>
               <span />
               <span>{kopf("geraet")}</span>
-              <span>
+              <span>{kopf("klasse")}</span>
+              <span className={styles.doppelKopf}>
                 {kopf("ort")}
                 {!kunde && kopf("kunde")}
               </span>
-              <span>{kopf("etikett")}</span>
               <span>{kopf("pruefung")}</span>
             </div>
             <div className={styles.sortierwahl}>
@@ -272,6 +273,7 @@ export default function Geraete() {
         {sortiert.map((g) => (
           <div key={g.id} className={styles.reihe}>
             <Link to={`/geraet/${g.id}`} className={styles.zeile}>
+              <span className={styles.nummer}>{g.etiketten_id}</span>
               <GeraeteBild
                 geraeteart={g.geraeteart}
                 hersteller={g.hersteller}
@@ -283,16 +285,17 @@ export default function Geraete() {
                   {g.geraeteart || g.hersteller || "Ohne Bezeichnung"}
                 </span>
                 <span className={styles.klein}>
-                  {[g.geraeteart && g.hersteller, `Klasse ${ROEMISCH[g.schutzklasse ?? 1]}`]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {g.geraeteart && g.hersteller}
                 </span>
               </div>
+              <span className={styles.klasse}>
+                <span className={styles.klasseWort}>Klasse </span>
+                {ROEMISCH[g.schutzklasse ?? 1]}
+              </span>
               <span className={styles.ort}>
                 {g.containers?.name ?? "Kein Ort"}
                 {!kunde && <span className={styles.kunde}>{kundenName.get(g.kunde_id)}</span>}
               </span>
-              <span className={styles.nummer}>{g.etiketten_id}</span>
               <span className={styles.status}>
                 <StatusBadge naechste={g.naechste_pruefung} />
               </span>

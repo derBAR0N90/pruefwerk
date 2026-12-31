@@ -121,9 +121,9 @@
 .spalten,
 .zeile {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1.6fr) minmax(0, 1fr) 8.5rem 12.5rem;
+  grid-template-columns: 7.25rem 3rem minmax(0, 1.8fr) 7rem minmax(0, 1fr) 11.5rem;
   align-items: center;
-  gap: var(--spacing-4);
+  gap: var(--spacing-3);
 }
 
 .spalten {
@@ -149,8 +149,11 @@
   cursor: pointer;
 }
 
-.spaltenKopf + .spaltenKopf {
-  margin-left: 0;
+/* Bei wenig Platz steht "Kunde" unter "Ort", wie in den Zeilen darunter. */
+.doppelKopf {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-2);
 }
 
 .spaltenKopf svg {
@@ -224,11 +227,11 @@
   font-size: 1.0625rem;
 }
 
+.name,
 .ort {
   overflow-wrap: anywhere;
 }
 
-.name,
 .klein {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -246,6 +249,16 @@
   font-size: 0.9063rem;
 }
 
+/* Das Wort steht in der breiten Ansicht schon im Spaltenkopf (Vorleseprogramme lesen es trotzdem). */
+.klasseWort {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .nummer {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -259,7 +272,7 @@
 }
 
 /* Schmale Liste (Handy, Tablet mit offenem Menü): Spalten untereinander. */
-@container (max-width: 800px) {
+@container (max-width: 900px) {
   .spalten {
     display: none;
   }
@@ -282,16 +295,16 @@
     min-width: var(--tap-size);
   }
   .zeile {
-    grid-template-columns: 3rem auto minmax(0, 1fr);
+    grid-template-columns: 3rem auto minmax(0, 1fr) auto;
     gap: 2px var(--spacing-3);
     padding: var(--spacing-3) var(--spacing-2) var(--spacing-3) var(--spacing-4);
   }
-  .zeile > :first-child {
-    grid-row: 1 / span 3;
+  .zeile > :nth-child(2) {
+    grid-area: 1 / 1 / span 3 / 2;
     align-self: start;
   }
   .haupt {
-    grid-column: 2 / -1;
+    grid-area: 1 / 2 / 2 / 4;
   }
   .ort,
   .nummer {
@@ -302,7 +315,7 @@
     grid-area: 2 / 2;
   }
   .ort {
-    grid-area: 2 / 3;
+    grid-area: 2 / 3 / 3 / -1;
   }
   .kunde {
     display: inline;
@@ -313,6 +326,15 @@
   .status {
     grid-area: 3 / 2 / 4 / -1;
     margin-top: var(--spacing-1);
+  }
+  .klasse {
+    grid-area: 1 / 4;
+    color: var(--muted-foreground);
+    font-size: 0.9063rem;
+  }
+  .klasseWort {
+    position: static;
+    clip-path: none;
   }
 }
 

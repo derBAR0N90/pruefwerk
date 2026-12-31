@@ -1,10 +1,11 @@
 import type { Betriebsmittel } from "./dbTypes";
 
-export type Spalte = "geraet" | "ort" | "kunde" | "etikett" | "pruefung";
+export type Spalte = "geraet" | "klasse" | "ort" | "kunde" | "etikett" | "pruefung";
 export type Sortierung = { spalte: Spalte; ab: boolean };
 
 export const SPALTEN: Record<Spalte, string> = {
   geraet: "Gerät",
+  klasse: "Schutzklasse",
   ort: "Ort",
   kunde: "Kunde",
   etikett: "Etikett",
@@ -22,6 +23,7 @@ export function sortieren(
 ): Betriebsmittel[] {
   const wert = (g: Betriebsmittel): string => {
     if (spalte === "geraet") return [g.geraeteart || g.hersteller, g.hersteller].filter(Boolean).join(" ");
+    if (spalte === "klasse") return String(g.schutzklasse ?? 1);
     if (spalte === "ort") return g.containers?.name ?? "";
     if (spalte === "kunde") return kundenName.get(g.kunde_id) ?? "";
     if (spalte === "etikett") return g.etiketten_id;
