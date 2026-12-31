@@ -39,10 +39,3 @@
     transform: scale(1);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ring,
-  .haken {
-    animation: none;
-  }
-}
