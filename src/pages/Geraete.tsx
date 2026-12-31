@@ -151,11 +151,11 @@ export default function Geraete() {
       <div className={styles.kennzahlen}>
         <button
           type="button"
-          className={`${styles.zahl} ${zaehler.ueberfaellig ? styles.rot : ""}`}
-          onClick={() => setAnsicht("faellig")}
+          className={`${styles.zahl} ${zaehler.ok ? styles.gruen : ""}`}
+          onClick={() => setAnsicht("alle")}
         >
-          <span className={styles.zahlWert}>{zaehler.ueberfaellig}</span>
-          <span>überfällig</span>
+          <span className={styles.zahlWert}>{zaehler.ok}</span>
+          <span>in Ordnung</span>
         </button>
         <button
           type="button"
@@ -167,11 +167,11 @@ export default function Geraete() {
         </button>
         <button
           type="button"
-          className={styles.zahl}
-          onClick={() => setAnsicht("alle")}
+          className={`${styles.zahl} ${zaehler.ueberfaellig ? styles.rot : ""}`}
+          onClick={() => setAnsicht("faellig")}
         >
-          <span className={styles.zahlWert}>{zaehler.ok}</span>
-          <span>in Ordnung</span>
+          <span className={styles.zahlWert}>{zaehler.ueberfaellig}</span>
+          <span>überfällig</span>
         </button>
       </div>
 

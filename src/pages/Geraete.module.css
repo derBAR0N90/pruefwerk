@@ -68,6 +68,10 @@
   line-height: 1.1;
 }
 
+.gruen .zahlWert {
+  color: var(--success);
+}
+
 .rot .zahlWert {
   color: var(--error);
 }
