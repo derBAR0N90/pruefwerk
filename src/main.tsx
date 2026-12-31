@@ -22,6 +22,13 @@ import Ueberfaellig from "./pages/Ueberfaellig";
 
 themaStarten();
 
+// Offline-Hülle, damit die installierte App auch ohne Netz startet.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
 const Hinweise = () => (
   <Toaster position="top-center" richColors theme={useIstDunkel() ? "dark" : "light"} />
 );
