@@ -44,8 +44,7 @@
 
 /* Logo füllt die ganze Kachel; die weiße Fläche scheint nur durch, wo das Logo durchsichtig ist */
 .mitLogo {
-  border-color: transparent;
-  background: var(--k2);
+  background: linear-gradient(160deg, #ffffff, #dbe6ea);
 }
 
 .mitLogo::after {
