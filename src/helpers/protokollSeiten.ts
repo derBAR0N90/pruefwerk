@@ -7,6 +7,8 @@ import { komma } from "./zahl";
     bleibt der Platz frei, damit das erste Gerät überall gleich hoch beginnt) und am Ende die Unterschrift. */
 const PLATZ = 980;
 const KOPF = 134;
+/** Briefkopf des Prüfers samt Abstand, nur auf Seite 1: Dort passen dann sieben statt acht Geräte. */
+const FIRMENKOPF = 72;
 /** Mit beiden Normen (Wiederholung und Reparatur) braucht der Text unter dem Titel eine Zeile mehr. */
 const NORMZEILE = 15;
 const UNTERSCHRIFT = 52;
@@ -55,18 +57,20 @@ const hoehe = (e: SeitenEintrag) =>
 const gesamthoehe = (blatt: SeitenEintrag[]) =>
   blatt.reduce((n, e) => n + hoehe(e), blatt[0].neuerStandort ? 0 : BALKEN);
 
-function aufBlaetter(liste: SeitenEintrag[]) {
+function aufBlaetter(liste: SeitenEintrag[], firmenkopf: boolean) {
   const normen = new Set(liste.map((e) => PRUEFARTEN[e.pruefung?.pruefart ?? "wiederholung"].norm));
-  const platz = PLATZ - KOPF - (normen.size > 1 ? NORMZEILE : 0);
+  const platz = (blatt: number) =>
+    PLATZ - KOPF - (firmenkopf && blatt === 0 ? FIRMENKOPF : 0) - (normen.size > 1 ? NORMZEILE : 0);
   const blaetter: SeitenEintrag[][] = [];
   liste.forEach((e) => {
     const blatt = blaetter.at(-1);
-    if (blatt && gesamthoehe(blatt) + hoehe(e) <= platz) blatt.push(e);
+    if (blatt && gesamthoehe(blatt) + hoehe(e) <= platz(blaetter.length - 1)) blatt.push(e);
     else blaetter.push([e]);
   });
   // Reicht der Platz auf dem Schlussblatt nicht für die Unterschrift, kommt das letzte Gerät auf ein eigenes.
   const schluss = blaetter.at(-1);
-  if (schluss && schluss.length > 1 && gesamthoehe(schluss) > platz - UNTERSCHRIFT) blaetter.push(schluss.splice(-1));
+  if (schluss && schluss.length > 1 && gesamthoehe(schluss) > platz(blaetter.length - 1) - UNTERSCHRIFT)
+    blaetter.push(schluss.splice(-1));
   return blaetter;
 }
 
@@ -84,11 +88,11 @@ export type ProtokollSeite = {
   seiten: number;
 };
 
-export function seitenAufteilen(eintraege: ProtokollEintrag[], kundenIds: string[]): ProtokollSeite[] {
+export function seitenAufteilen(eintraege: ProtokollEintrag[], kundenIds: string[], firmenkopf = false): ProtokollSeite[] {
   return kundenIds.flatMap((kundeId) => {
     const alle = eintraege.filter((e) => e.geraet.kunde_id === kundeId);
     const pruefer = [...new Set(alle.map((e) => e.pruefung?.pruefer?.trim()).filter(Boolean))].join(", ");
-    const blaetter = aufBlaetter(nachOrten(alle));
+    const blaetter = aufBlaetter(nachOrten(alle), firmenkopf);
     return blaetter.map((blatt, i) => ({
       kundeId,
       eintraege: blatt,

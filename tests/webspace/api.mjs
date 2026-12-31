@@ -112,11 +112,11 @@ await g.ok(`aktion=aendern&tabelle=betriebsmittel&id=eq.${a.id}`, { foto_pfad: p
 await g.nein(404, /gefunden/, `aktion=foto&pfad=${pfad}`);
 
 // Einstellungen gehören jedem selbst
-const e = { pruefer: "Max", pruefgeraet: null, pruefspannung: 510, grenzwerte: { sl: 0.3 }, firma: "Elektro Max", firmenlogo: "data:image/webp;base64," + "A".repeat(59000), pruefgeraet_bild: null };
+const e = { pruefer: "Max", pruefgeraet: null, pruefspannung: 510, grenzwerte: { sl: 0.3 }, firma: "Elektro Max", firmenlogo: "data:image/webp;base64," + "A".repeat(59000), pruefgeraet_bild: null, firma_anschrift: "Weg 1\nOrt", firma_telefon: "0123", firma_email: "a@example.com", firma_web: "example.com" };
 assert.deepEqual(await g.ok("aktion=zeilen&tabelle=einstellungen&select=*"), []);
 await g.ok("aktion=einstellungen", { ...e, geaendert: "2026-01-01T00:00:00Z" });
 const [e1] = await g.ok("aktion=einstellungen", { ...e, pruefer: "Eva" });
-assert.equal(e1.pruefer, "Eva"); assert.equal(e1.firma, e.firma); assert.equal(e1.firmenlogo, e.firmenlogo); assert.equal(e1.pruefgeraet_bild, null); assert.equal(e1.pruefspannung, 510); assert.deepEqual(e1.grenzwerte, { sl: 0.3 });
+assert.equal(e1.pruefer, "Eva"); assert.equal(e1.firma, e.firma); assert.equal(e1.firmenlogo, e.firmenlogo); assert.equal(e1.pruefgeraet_bild, null); assert.equal(e1.firma_anschrift, e.firma_anschrift); assert.equal(e1.firma_web, "example.com"); assert.equal(e1.pruefspannung, 510); assert.deepEqual(e1.grenzwerte, { sl: 0.3 });
 await g.nein(400, /größer als 0/, "aktion=einstellungen", { ...e, pruefspannung: 0 });
 assert.equal((await g.ok("aktion=zeilen&tabelle=einstellungen"))[0].pruefer, "Eva");
 

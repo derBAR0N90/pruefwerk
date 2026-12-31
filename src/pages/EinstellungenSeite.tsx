@@ -12,10 +12,11 @@ import { Input } from "../components/Input";
 import { MitEinstellungen } from "../components/MitEinstellungen";
 import { PasswortBlock } from "../components/PasswortBlock";
 import { SicherungBlock } from "../components/SicherungBlock";
+import { Textarea } from "../components/Textarea";
 import { ThemaWahl } from "../components/ThemaWahl";
 import { daten } from "../helpers/daten";
 import { alsOhm, Grenzwerte, grenzwerteFehler, STANDARD_GRENZWERTE } from "../helpers/grenzwerte";
-import { Einstellungen, einstellungenSpeichern } from "../helpers/useEinstellungen";
+import { Einstellungen, Firma, einstellungenSpeichern } from "../helpers/useEinstellungen";
 import { toast } from "../helpers/toast";
 import { komma, zahl } from "../helpers/zahl";
 
@@ -57,13 +58,18 @@ const Formular = ({ start }: { start: Einstellungen }) => {
   const queryClient = useQueryClient();
   const [pruefer, setPruefer] = useState(start.pruefer);
   const [firma, setFirma] = useState(start.firma);
-  const [firmenlogo, setFirmenlogo] = useState(start.firmenlogo);
   const [pruefgeraetBild, setPruefgeraetBild] = useState(start.pruefgeraetBild);
   const [pruefgeraet, setPruefgeraet] = useState(start.pruefgeraet);
   const [pruefgeraetNr, setPruefgeraetNr] = useState(start.pruefgeraetNr);
   const [kalibriertBis, setKalibriertBis] = useState(start.kalibriertBis);
   const [spannung, setSpannung] = useState(komma(start.pruefspannung));
   const [grenzen, setGrenzen] = useState(() => alsTexte(start.grenzwerte));
+
+  const firmenfeld = (feld: Exclude<keyof Firma, "firmenlogo">) => ({
+    value: firma[feld],
+    maxLength: 200,
+    onChange: (e: { target: { value: string } }) => setFirma((alt) => ({ ...alt, [feld]: e.target.value })),
+  });
 
   const werte = Object.fromEntries(
     Object.entries(grenzen).map(([k, v]) => [k, zahl(v)]),
@@ -78,8 +84,7 @@ const Formular = ({ start }: { start: Einstellungen }) => {
     mutationFn: () =>
       einstellungenSpeichern({
         pruefer: pruefer.trim(),
-        firma: firma.trim(),
-        firmenlogo,
+        firma,
         pruefgeraetBild,
         pruefgeraet: pruefgeraet.trim(),
         pruefgeraetNr: pruefgeraetNr.trim(),
@@ -105,10 +110,10 @@ const Formular = ({ start }: { start: Einstellungen }) => {
     >
       <section className={styles.block}>
         <div>
-          <BlockTitel Symbol={ClipboardCheck}>Vorgaben für Prüfungen</BlockTitel>
+          <BlockTitel Symbol={Building2}>Prüfer und Firma</BlockTitel>
           <p className={styles.text}>
-            Bei neuen Prüfungen und Protokollen schon ausgefüllt. Dort kannst du sie im Einzelfall ändern.
-            Firma, Logo und Bild erscheinen auf der Visitenkarte im Menü.
+            Erscheint auf der Visitenkarte im Menü und als Firmenkopf auf dem Prüfprotokoll. Leere Felder werden
+            weggelassen.
           </p>
         </div>
         <div className={styles.raster}>
@@ -116,6 +121,52 @@ const Formular = ({ start }: { start: Einstellungen }) => {
             <span>Name des Prüfers</span>
             <Input value={pruefer} onChange={(e) => setPruefer(e.target.value)} autoComplete="name" />
           </label>
+          <label className={styles.feld}>
+            <span>Firma</span>
+            <Input {...firmenfeld("firma")} autoComplete="organization" />
+          </label>
+          <div className={styles.breit}>
+            <BildWahl
+              titel="Firmenlogo"
+              art="Logo"
+              bild={firma.firmenlogo}
+              freistellen
+              onBild={(firmenlogo) => setFirma((alt) => ({ ...alt, firmenlogo }))}
+              vorschau={
+                <span className={bildStil.vorschau}>
+                  {firma.firmenlogo ? <FreiesBild src={firma.firmenlogo} alt="Firmenlogo" /> : <Building2 size={24} />}
+                </span>
+              }
+            />
+          </div>
+          <label className={`${styles.feld} ${styles.breit}`}>
+            <span>Adresse</span>
+            <Textarea rows={2} {...firmenfeld("anschrift")} placeholder="Straße Nr., PLZ Ort" />
+          </label>
+          <label className={styles.feld}>
+            <span>Telefonnummer</span>
+            <Input type="tel" {...firmenfeld("telefon")} autoComplete="tel" />
+          </label>
+          <label className={styles.feld}>
+            <span>E-Mail</span>
+            <Input type="email" {...firmenfeld("email")} autoComplete="email" />
+          </label>
+          <label className={styles.feld}>
+            <span>Internetseite</span>
+            <Input inputMode="url" {...firmenfeld("web")} placeholder="www.beispiel.de" />
+          </label>
+        </div>
+      </section>
+
+      <section className={styles.block}>
+        <div>
+          <BlockTitel Symbol={ClipboardCheck}>Vorgaben für Prüfungen</BlockTitel>
+          <p className={styles.text}>
+            Bei neuen Prüfungen und Protokollen schon ausgefüllt. Dort kannst du sie im Einzelfall ändern.
+            Das Bild erscheint auf der Visitenkarte im Menü.
+          </p>
+        </div>
+        <div className={styles.raster}>
           <label className={styles.feld}>
             <span>Prüfspannung</span>
             <span className={styles.eingabe}>
@@ -127,24 +178,6 @@ const Formular = ({ start }: { start: Einstellungen }) => {
               <span className={styles.einheit}>V</span>
             </span>
           </label>
-          <label className={`${styles.feld} ${styles.breit}`}>
-            <span>Firma des Prüfers</span>
-            <Input value={firma} maxLength={200} onChange={(e) => setFirma(e.target.value)} autoComplete="organization" />
-          </label>
-          <div className={styles.breit}>
-            <BildWahl
-              titel="Firmenlogo"
-              art="Logo"
-              bild={firmenlogo}
-              freistellen
-              onBild={setFirmenlogo}
-              vorschau={
-                <span className={bildStil.vorschau}>
-                  {firmenlogo ? <FreiesBild src={firmenlogo} alt="Firmenlogo" /> : <Building2 size={24} />}
-                </span>
-              }
-            />
-          </div>
           <label className={`${styles.feld} ${styles.breit}`}>
             <span>Prüfgerät (Hersteller, Typ)</span>
             <Input

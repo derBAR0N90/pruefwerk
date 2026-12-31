@@ -52,6 +52,13 @@ test("Balken, Kommentare, Kopf und Unterschrift brauchen Platz, kein Gerät geht
   expect(anzahl(gemischt)).toEqual([7, 1]);
 });
 
+test("mit Firmenkopf sieben Geräte auf Seite 1, danach weiter acht", () => {
+  const je = (n: number) => seitenAufteilen(reihe(n), ["a"], true).map((s) => s.eintraege.length);
+  expect(je(22)).toEqual([7, 8, 7]);
+  expect(je(7)).toEqual([7]);
+  expect(je(8)).toEqual([7, 1]);
+});
+
 test("teilt lange Listen in Pakete und behält die Reihenfolge", async () => {
   const gesehen: number[] = [];
   const r = await inPaketen([1, 2, 3, 4, 5], 2, async (p) => {

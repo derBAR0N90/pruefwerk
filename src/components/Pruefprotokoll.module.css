@@ -37,6 +37,47 @@
   visibility: hidden;
 }
 
+/* Briefkopf des Prüfers: feste Höhe, damit die Seitenaufteilung stimmt */
+.firmenkopf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4mm;
+  height: 17mm;
+  overflow: hidden;
+}
+
+.firmenkopf img {
+  display: block;
+  flex: none;
+  max-width: 60mm;
+  max-height: 17mm;
+}
+
+.firmenkopf strong {
+  flex: 1;
+  min-width: 40mm;
+  font-size: 13pt;
+  line-height: 1.2;
+}
+
+.firmenkopf .langerName {
+  font-size: 9pt;
+}
+
+.firmenkontakt {
+  min-width: 0;
+  max-width: 95mm;
+  color: #333;
+  text-align: right;
+}
+
+.firmenkontakt div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .titel {
   margin: 1mm 0 0;
   font-family: inherit;

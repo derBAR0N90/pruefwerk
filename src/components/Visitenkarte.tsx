@@ -17,10 +17,10 @@ export const Visitenkarte = () => {
 
   return (
     <Link to="/einstellungen" className={styles.karte} title="In den Einstellungen ändern">
-      {(e.firmenlogo || e.firma) && (
+      {(e.firma.firmenlogo || e.firma.firma) && (
         <span className={styles.firma}>
-          {e.firmenlogo && <FreiesBild src={e.firmenlogo} alt="" className={styles.logo} />}
-          {e.firma && <span className={styles.name}>{e.firma}</span>}
+          {e.firma.firmenlogo && <FreiesBild src={e.firma.firmenlogo} alt="" className={styles.logo} />}
+          {e.firma.firma && <span className={styles.name}>{e.firma.firma}</span>}
         </span>
       )}
       <span className={styles.zeile}>

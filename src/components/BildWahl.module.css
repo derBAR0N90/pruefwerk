@@ -40,3 +40,8 @@
   min-height: 0;
   object-fit: contain;
 }
+
+/* Dunkle Logos heben sich sonst nicht vom dunklen Grund ab. */
+:global(:root[data-thema='dunkel']) .vorschau img {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.6));
+}

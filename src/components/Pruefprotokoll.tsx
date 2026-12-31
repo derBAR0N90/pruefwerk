@@ -6,6 +6,8 @@ import { PRUEFARTEN, stromName, VERFAHREN } from "../helpers/pruefangaben";
 import { komma } from "../helpers/zahl";
 import { naechstePruefung } from "../helpers/naechstePruefung";
 import { mitFi, zusatzzeile, type SeitenEintrag } from "../helpers/protokollSeiten";
+import { Firmenkopf, hatFirmenkopf } from "./Firmenkopf";
+import type { Firma } from "../helpers/useEinstellungen";
 import type { Betriebsmittel, Kunde, Pruefung } from "../helpers/dbTypes";
 
 export type ProtokollKopf = {
@@ -20,6 +22,8 @@ export type ProtokollEintrag = {
 };
 
 type Props = {
+  /** Briefkopf des Prüfers; ohne Angaben entfällt er. */
+  firma: Firma;
   /** Kundendaten für den Kopf auf Seite 1 */
   kunde: Kunde | undefined;
   eintraege: SeitenEintrag[];
@@ -204,11 +208,12 @@ function Kundendaten({ kunde, auftragNr }: { kunde: Kunde; auftragNr: string }) 
   );
 }
 
-export function Pruefprotokoll({ kunde, eintraege, alle, kopf, grenzwerte, seite, seiten, letzteSeite, pruefer }: Props) {
+export function Pruefprotokoll({ firma, kunde, eintraege, alle, kopf, grenzwerte, seite, seiten, letzteSeite, pruefer }: Props) {
   const ohnePruefgeraet = alle.some((e) => !e.pruefung?.pruefgeraet);
   return (
     <article className={`${styles.blatt} ${letzteSeite ? styles.letzte : ""}`}>
       <div className={`${styles.kopf} ${seite > 1 ? styles.unsichtbar : ""}`} aria-hidden={seite > 1}>
+        {seite === 1 && hatFirmenkopf(firma) && <Firmenkopf firma={firma} />}
         <h1 className={styles.titel}>Prüfbericht der elektrischen Geräte / Maschinen</h1>
         <p className={styles.untertitel}>
           Prüfung ortsveränderlicher elektrischer Betriebsmittel nach DGUV Vorschrift 3 und {normenVon(alle)}

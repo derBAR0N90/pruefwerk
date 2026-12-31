@@ -9,6 +9,7 @@ import { Checkbox } from "../components/Checkbox";
 import { Skeleton } from "../components/Skeleton";
 import { StatusBadge } from "../components/StatusBadge";
 import { Pruefprotokoll, ProtokollKopf } from "../components/Pruefprotokoll";
+import { hatFirmenkopf } from "../components/Firmenkopf";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
 import { OrtFilter } from "../components/OrtFilter";
 import { daten } from "../helpers/daten";
@@ -146,9 +147,10 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         ? seitenAufteilen(
             auswahl.map((g) => ({ geraet: g, pruefung: pruefungen.data.get(g.id) ?? null })),
             (alleKunden ?? []).map((k) => k.id),
+            hatFirmenkopf(vorgaben.firma),
           )
         : [],
-    [auswahl, pruefungen.data, alleKunden],
+    [auswahl, pruefungen.data, alleKunden, vorgaben.firma],
   );
 
   if (vorschau) {
@@ -178,6 +180,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
         {seiten.map((s) => (
           <Pruefprotokoll
             key={`${s.kundeId}-${s.seite}`}
+            firma={vorgaben.firma}
             kunde={alleKunden?.find((k) => k.id === s.kundeId)}
             eintraege={s.eintraege}
             alle={s.alle}
@@ -209,7 +212,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
       <section className={styles.kopfKarte}>
         <h2 className={styles.h2}>Angaben auf dem Protokoll</h2>
         <p className={styles.kopfText}>
-          Name, Anschrift und Kontakt kommen automatisch aus den Kundendaten.
+          Name, Anschrift und Kontakt kommen automatisch aus den Kundendaten, dein Firmenkopf aus den Einstellungen.
           {!kunde && " Für eine Auftragsnummer wähle im Menü zuerst den Kunden."}
         </p>
         <div className={styles.kopfRaster}>
