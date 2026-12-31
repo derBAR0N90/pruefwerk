@@ -16,6 +16,8 @@ import { daten } from "../helpers/daten";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { useKunden } from "../helpers/useKunden";
 import { inPaketen } from "../helpers/inPaketen";
+import { drucken, zurueckBelegen } from "../helpers/huelle";
+import { toast } from "../helpers/toast";
 import { pfad } from "../helpers/pfad";
 import { pruefgeraetText } from "../helpers/pruefangaben";
 import { seitenAufteilen } from "../helpers/protokollSeiten";
@@ -153,6 +155,8 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
     [auswahl, pruefungen.data, alleKunden, vorgaben.firma],
   );
 
+  useEffect(() => (vorschau ? zurueckBelegen(() => setVorschau(false)) : undefined), [vorschau]);
+
   if (vorschau) {
     return (
       <div className={styles.vorschau}>
@@ -165,7 +169,7 @@ function ProtokollSeite({ vorgaben }: { vorgaben: Einstellungen }) {
             {auswahl.length} {auswahl.length === 1 ? "Gerät" : "Geräte"} auf {seiten.length}{" "}
             {seiten.length === 1 ? "Seite" : "Seiten"} · A4 hoch, 10 mm Rand
           </span>
-          <Button size="lg" onClick={() => window.print()} disabled={pruefungen.isLoading}>
+          <Button size="lg" onClick={() => drucken().catch((e) => toast.error(e.message))} disabled={pruefungen.isLoading}>
             <Printer size={20} /> Drucken / als PDF speichern
           </Button>
         </div>

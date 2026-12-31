@@ -3,3 +3,6 @@ dist
 dist-webspace
 dist-lokal
 *.zip
+android/schluessel.properties
+*.jks
+*.keystore

@@ -19,6 +19,7 @@ import {
   sicherungHerunterladen,
   sicherungLesen,
 } from "../helpers/sicherung";
+import { istApp } from "../helpers/huelle";
 import { toast } from "../helpers/toast";
 
 const inhalt = (s: Sicherung) =>
@@ -31,7 +32,7 @@ export const SicherungBlock = () => {
 
   const herunterladen = useMutation({
     mutationFn: sicherungHerunterladen,
-    onSuccess: (s) => toast.success("Sicherung erstellt", { description: inhalt(s) }),
+    onSuccess: (s) => s && toast.success("Sicherung erstellt", { description: inhalt(s) }),
     onError: (e) => toast.error(e.message),
   });
 
@@ -72,7 +73,7 @@ export const SicherungBlock = () => {
           onClick={() => herunterladen.mutate()}
         >
           <Download size={18} />
-          {herunterladen.isPending ? "Wird erstellt …" : "Sicherung herunterladen"}
+          {herunterladen.isPending ? "Wird erstellt …" : istApp ? "Sicherung speichern" : "Sicherung herunterladen"}
         </Button>
         {daten.wiederherstellen && (
           <>
@@ -82,7 +83,8 @@ export const SicherungBlock = () => {
             <input
               ref={dateiwahl}
               type="file"
-              accept=".json,application/json"
+              // In der App graut Android sonst Dateien aus, die per Mail oder Messenger kamen
+              accept={istApp ? undefined : ".json,application/json"}
               hidden
               aria-label="Sicherungsdatei"
               onChange={(e) => {

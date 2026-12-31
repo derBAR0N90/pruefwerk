@@ -1,0 +1,14 @@
+{
+  "appId": "de.pruefwerk.app",
+  "appName": "PrüfWerk",
+  "webDir": "dist-lokal",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#0c3640"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

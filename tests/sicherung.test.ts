@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { alsBase64, ausBase64, sicherungLesen } from "../src/helpers/sicherung";
+import { alsBase64 } from "../src/helpers/huelle";
+import { ausBase64, sicherungLesen } from "../src/helpers/sicherung";
 
 const gut = {
   format: "pruefwerk-sicherung",

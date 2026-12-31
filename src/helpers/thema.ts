@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { leisteFaerben } from "./huelle";
 
 export type Thema = "auto" | "hell" | "dunkel";
 
@@ -28,6 +29,7 @@ function anwenden() {
   const name = istDunkel(thema, geraet().matches) ? "dunkel" : "hell";
   document.documentElement.dataset.thema = name;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", KOPFFARBE[name]);
+  leisteFaerben(KOPFFARBE[name]);
   zuhoerer.forEach((f) => f());
 }
 

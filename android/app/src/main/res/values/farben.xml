@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="marke">#0F4C57</color>
+    <!-- Wie die Kopfzeile der App, siehe KOPFFARBE in src/helpers/thema.ts -->
+    <color name="kopf">#0C3640</color>
+</resources>

@@ -7,6 +7,8 @@ import { Skeleton } from "../components/Skeleton";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { geraetename, listenSeiten, ueberfaelligeListe, type ListenZeile } from "../helpers/ueberfaelligeListe";
 import { formatDatum, pruefStatus } from "../helpers/pruefStatus";
+import { drucken } from "../helpers/huelle";
+import { toast } from "../helpers/toast";
 import { pfad } from "../helpers/pfad";
 import { useAuswahl } from "./KundeRahmen";
 import type { Kunde } from "../helpers/dbTypes";
@@ -34,7 +36,7 @@ export default function Ueberfaellig() {
             <ArrowLeft size={18} /> Zurück zu Geräte
           </Link>
         </Button>
-        <Button size="lg" onClick={() => window.print()} disabled={anzahl === 0}>
+        <Button size="lg" onClick={() => drucken().catch((e) => toast.error(e.message))} disabled={anzahl === 0}>
           <Printer size={20} /> Drucken / als PDF speichern
         </Button>
       </div>

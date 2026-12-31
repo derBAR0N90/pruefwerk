@@ -1,5 +1,6 @@
 import { daten } from "./daten";
 import { heuteIso } from "./heuteIso";
+import { alsBase64, dateiSpeichern } from "./huelle";
 
 /** Alle Tabellen in der Reihenfolge, in der sie aufeinander aufbauen. */
 export const TABELLEN = ["kunden", "containers", "betriebsmittel", "pruefungen"] as const;
@@ -11,14 +12,6 @@ export type Sicherung = {
   erstellt: string;
   tabellen: Record<(typeof TABELLEN)[number] | "einstellungen", Zeile[]>;
   fotos: { pfad: string; typ: string; base64: string }[];
-};
-
-export const alsBase64 = async (blob: Blob): Promise<string> => {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  let text = "";
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(text);
 };
 
 export const ausBase64 = (base64: string, typ: string): Blob =>
@@ -53,16 +46,11 @@ export async function sicherungErstellen(): Promise<Sicherung> {
   };
 }
 
-export async function sicherungHerunterladen(): Promise<Sicherung> {
+/** null = der Speicherort wurde nicht gewählt, es gibt also keine neue Sicherung. */
+export async function sicherungHerunterladen(): Promise<Sicherung | null> {
   const s = await sicherungErstellen();
-  const url = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `pruefwerk-sicherung-${heuteIso()}.json`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  const datei = new Blob([JSON.stringify(s)], { type: "application/json" });
+  if (!(await dateiSpeichern(datei, `pruefwerk-sicherung-${heuteIso()}.json`))) return null;
   daten.lokal?.gesichert();
   return s;
 }

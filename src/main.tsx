@@ -7,6 +7,7 @@ import "./schriften.css";
 import "./base.css";
 import "./global.css";
 import { daten } from "./helpers/daten";
+import { huelleStarten, istApp } from "./helpers/huelle";
 import { themaStarten, useIstDunkel } from "./helpers/thema";
 import { AuthGate } from "./components/AuthGate";
 import Kunden from "./pages/Kunden";
@@ -21,9 +22,10 @@ import Protokoll from "./pages/Protokoll";
 import Ueberfaellig from "./pages/Ueberfaellig";
 
 themaStarten();
+huelleStarten();
 
 // Offline-Hülle, damit die installierte App auch ohne Netz startet.
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (!istApp && import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });

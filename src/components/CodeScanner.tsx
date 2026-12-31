@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./Dialog";
+import { istApp } from "../helpers/huelle";
 import { toast } from "../helpers/toast";
 import { codeZuEtikett } from "../helpers/codeZuEtikett";
 
@@ -24,7 +25,9 @@ const lichtStellen = (spur: MediaStreamTrack, an: boolean) =>
 function kameraFehler(e: unknown): string {
   const name = e instanceof Error ? e.name : "";
   if (name === "NotAllowedError")
-    return "Die Kamera ist nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite freigeben.";
+    return istApp
+      ? "Die Kamera ist nicht erlaubt. Bitte in den Einstellungen des Handys unter Apps bei PrüfWerk freigeben."
+      : "Die Kamera ist nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite freigeben.";
   if (name === "NotFoundError") return "An diesem Gerät wurde keine Kamera gefunden.";
   if (name === "NotReadableError")
     return "Die Kamera wird gerade von einer anderen App benutzt.";

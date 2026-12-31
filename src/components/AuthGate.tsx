@@ -14,13 +14,14 @@ import { Visitenkarte } from "./Visitenkarte";
 import { KundenMenue } from "./KundenMenue";
 import { SicherungHinweis } from "./SicherungHinweis";
 import { useSession } from "../helpers/useSession";
+import { istApp } from "../helpers/huelle";
 import { toast } from "../helpers/toast";
 
 const Marke = () => (
   <div className={styles.marke}>
     <Logo size={32} animiert />
     <span>PrüfWerk</span>
-    {daten.lokal && <span className={styles.zusatz}>lokal</span>}
+    {daten.lokal && !istApp && <span className={styles.zusatz}>lokal</span>}
   </div>
 );
 

@@ -16,7 +16,7 @@ export const SicherungHinweis = () => {
   const [spaeter, setSpaeter] = useState(false);
   const sichern = useMutation({
     mutationFn: sicherungHerunterladen,
-    onSuccess: () => toast.success("Sicherung erstellt"),
+    onSuccess: (s) => s && toast.success("Sicherung erstellt"),
     onError: (e) => toast.error(e.message),
   });
   const tage = seit === null ? 0 : Math.floor((Date.now() - seit) / TAG);
