@@ -19,7 +19,7 @@ import { toast } from "../helpers/toast";
 
 const Marke = () => (
   <div className={styles.marke}>
-    <Logo size={32} />
+    <Logo size={32} animiert />
     <span>PrüfWerk</span>
     {daten.lokal && <span className={styles.zusatz}>lokal</span>}
   </div>

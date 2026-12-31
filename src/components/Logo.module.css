@@ -1,0 +1,48 @@
+/*
+ * Ein Durchlauf dauert 4,5 s: Der Ring dreht sich dreimal im Uhrzeigersinn,
+ * gleichzeitig wächst der Haken aus dem Mini-Format. Dann 15 s Pause, endlos von vorn.
+ * Gesamtdauer 19,5 s; 4,5 / 19,5 = 23,08 %.
+ */
+.ring,
+.haken {
+  transform-origin: 50px 50px;
+  animation-duration: 19.5s;
+  animation-iteration-count: infinite;
+}
+
+.ring {
+  animation-name: drehen;
+}
+
+.haken {
+  animation-name: wachsen;
+}
+
+@keyframes drehen {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  23.08%,
+  100% {
+    transform: rotate(1080deg);
+  }
+}
+
+@keyframes wachsen {
+  0% {
+    transform: scale(0.12);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1.25);
+  }
+  23.08%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .haken {
+    animation: none;
+  }
+}
