@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Gauge, UserRound } from "lucide-react";
 import styles from "./Visitenkarte.module.css";
+import { FreiesBild } from "./FreiesBild";
 import { Skeleton } from "./Skeleton";
 import { heuteIso } from "../helpers/heuteIso";
 import { useEinstellungen } from "../helpers/useEinstellungen";
@@ -18,7 +19,7 @@ export const Visitenkarte = () => {
     <Link to="/einstellungen" className={styles.karte} title="In den Einstellungen ändern">
       {(e.firmenlogo || e.firma) && (
         <span className={styles.firma}>
-          {e.firmenlogo && <img src={e.firmenlogo} alt="" className={styles.logo} />}
+          {e.firmenlogo && <FreiesBild src={e.firmenlogo} alt="" className={styles.logo} />}
           {e.firma && <span className={styles.name}>{e.firma}</span>}
         </span>
       )}
@@ -33,7 +34,7 @@ export const Visitenkarte = () => {
       </span>
       <span className={styles.zeile}>
         <span className={`${styles.symbol} ${e.pruefgeraetBild ? styles.mitBild : ""}`}>
-          {e.pruefgeraetBild ? <img src={e.pruefgeraetBild} alt="" /> : <Gauge size={20} />}
+          {e.pruefgeraetBild ? <FreiesBild src={e.pruefgeraetBild} alt="" /> : <Gauge size={20} />}
         </span>
         <span className={styles.text}>
           <span className={styles.art}>Prüfgerät</span>

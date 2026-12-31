@@ -7,6 +7,7 @@ import { BlockTitel } from "../components/BlockTitel";
 import layout from "./Orte.module.css";
 import styles from "./EinstellungenSeite.module.css";
 import { Button } from "../components/Button";
+import { FreiesBild } from "../components/FreiesBild";
 import { Input } from "../components/Input";
 import { MitEinstellungen } from "../components/MitEinstellungen";
 import { PasswortBlock } from "../components/PasswortBlock";
@@ -135,10 +136,11 @@ const Formular = ({ start }: { start: Einstellungen }) => {
               titel="Firmenlogo"
               art="Logo"
               bild={firmenlogo}
+              freistellen
               onBild={setFirmenlogo}
               vorschau={
                 <span className={bildStil.vorschau}>
-                  {firmenlogo ? <img src={firmenlogo} alt="Firmenlogo" /> : <Building2 size={24} />}
+                  {firmenlogo ? <FreiesBild src={firmenlogo} alt="Firmenlogo" /> : <Building2 size={24} />}
                 </span>
               }
             />
@@ -164,10 +166,11 @@ const Formular = ({ start }: { start: Einstellungen }) => {
               titel="Bild des Prüfgeräts"
               art="Bild"
               bild={pruefgeraetBild}
+              freistellen
               onBild={setPruefgeraetBild}
               vorschau={
                 <span className={bildStil.vorschau}>
-                  {pruefgeraetBild ? <img src={pruefgeraetBild} alt="Prüfgerät" /> : <Gauge size={24} />}
+                  {pruefgeraetBild ? <FreiesBild src={pruefgeraetBild} alt="Prüfgerät" /> : <Gauge size={24} />}
                 </span>
               }
             />

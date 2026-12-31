@@ -12,15 +12,17 @@ type Props = {
   bild: string | null;
   onBild: (bild: string | null) => void;
   vorschau: ReactNode;
+  /** Weißen Hintergrund entfernen */
+  freistellen?: boolean;
 };
 
 /** Kleines Bild (Data-URL) wählen, ändern oder entfernen. */
-export const BildWahl = ({ titel, art, bild, onBild, vorschau }: Props) => {
+export const BildWahl = ({ titel, art, bild, onBild, vorschau, freistellen }: Props) => {
   const dateiRef = useRef<HTMLInputElement>(null);
   const waehlen = async (datei: File | undefined) => {
     if (!datei) return;
     try {
-      onBild(await logoKomprimieren(datei));
+      onBild(await logoKomprimieren(datei, freistellen));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Das Bild konnte nicht gelesen werden.");
     }
