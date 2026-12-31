@@ -1,6 +1,8 @@
 import { FormEvent, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ClipboardCheck, Gauge, Palette, RotateCcw } from "lucide-react";
+import { Building2, ClipboardCheck, Gauge, Palette, RotateCcw } from "lucide-react";
+import { BildWahl } from "../components/BildWahl";
+import bildStil from "../components/BildWahl.module.css";
 import { BlockTitel } from "../components/BlockTitel";
 import layout from "./Orte.module.css";
 import styles from "./EinstellungenSeite.module.css";
@@ -53,6 +55,9 @@ const alsTexte = (g: Grenzwerte) =>
 const Formular = ({ start }: { start: Einstellungen }) => {
   const queryClient = useQueryClient();
   const [pruefer, setPruefer] = useState(start.pruefer);
+  const [firma, setFirma] = useState(start.firma);
+  const [firmenlogo, setFirmenlogo] = useState(start.firmenlogo);
+  const [pruefgeraetBild, setPruefgeraetBild] = useState(start.pruefgeraetBild);
   const [pruefgeraet, setPruefgeraet] = useState(start.pruefgeraet);
   const [pruefgeraetNr, setPruefgeraetNr] = useState(start.pruefgeraetNr);
   const [kalibriertBis, setKalibriertBis] = useState(start.kalibriertBis);
@@ -72,6 +77,9 @@ const Formular = ({ start }: { start: Einstellungen }) => {
     mutationFn: () =>
       einstellungenSpeichern({
         pruefer: pruefer.trim(),
+        firma: firma.trim(),
+        firmenlogo,
+        pruefgeraetBild,
         pruefgeraet: pruefgeraet.trim(),
         pruefgeraetNr: pruefgeraetNr.trim(),
         kalibriertBis,
@@ -99,6 +107,7 @@ const Formular = ({ start }: { start: Einstellungen }) => {
           <BlockTitel Symbol={ClipboardCheck}>Vorgaben für Prüfungen</BlockTitel>
           <p className={styles.text}>
             Bei neuen Prüfungen und Protokollen schon ausgefüllt. Dort kannst du sie im Einzelfall ändern.
+            Firma, Logo und Bild erscheinen auf der Visitenkarte im Menü.
           </p>
         </div>
         <div className={styles.raster}>
@@ -118,6 +127,23 @@ const Formular = ({ start }: { start: Einstellungen }) => {
             </span>
           </label>
           <label className={`${styles.feld} ${styles.breit}`}>
+            <span>Firma des Prüfers</span>
+            <Input value={firma} maxLength={200} onChange={(e) => setFirma(e.target.value)} autoComplete="organization" />
+          </label>
+          <div className={styles.breit}>
+            <BildWahl
+              titel="Firmenlogo"
+              art="Logo"
+              bild={firmenlogo}
+              onBild={setFirmenlogo}
+              vorschau={
+                <span className={bildStil.vorschau}>
+                  {firmenlogo ? <img src={firmenlogo} alt="Firmenlogo" /> : <Building2 size={24} />}
+                </span>
+              }
+            />
+          </div>
+          <label className={`${styles.feld} ${styles.breit}`}>
             <span>Prüfgerät (Hersteller, Typ)</span>
             <Input
               value={pruefgeraet}
@@ -133,6 +159,19 @@ const Formular = ({ start }: { start: Einstellungen }) => {
             <span>Kalibriert bis</span>
             <Input type="date" value={kalibriertBis} onChange={(e) => setKalibriertBis(e.target.value)} />
           </label>
+          <div className={styles.breit}>
+            <BildWahl
+              titel="Bild des Prüfgeräts"
+              art="Bild"
+              bild={pruefgeraetBild}
+              onBild={setPruefgeraetBild}
+              vorschau={
+                <span className={bildStil.vorschau}>
+                  {pruefgeraetBild ? <img src={pruefgeraetBild} alt="Prüfgerät" /> : <Gauge size={24} />}
+                </span>
+              }
+            />
+          </div>
         </div>
       </section>
 

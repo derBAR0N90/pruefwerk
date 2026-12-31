@@ -36,6 +36,7 @@ const TABELLEN = [
     'einstellungen' => [
         'nutzer' => 'uuid!', 'pruefer' => 'kurz', 'pruefgeraet' => 'text', 'pruefspannung' => 'zahl',
         'grenzwerte' => 'json', 'geaendert' => 'zeit!', 'pruefgeraet_nr' => 'kurz', 'kalibriert_bis' => 'datum',
+        'firma' => 'kurz', 'firmenlogo' => 'text', 'pruefgeraet_bild' => 'text',
     ],
 ];
 

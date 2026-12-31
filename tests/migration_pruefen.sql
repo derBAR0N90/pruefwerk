@@ -70,6 +70,9 @@ set request.jwt.claims = '{"email":"zwei@example.com","sub":"00000000-0000-0000-
 do $$ begin assert (select count(*) from einstellungen) = 0, 'fremde Einstellungen unsichtbar'; end $$;
 insert into einstellungen (pruefer) values ('Zwei');
 update einstellungen set pruefspannung = 510;
+update einstellungen set firma = 'Elektro Zwei', firmenlogo = 'data:image/webp;base64,AA', pruefgeraet_bild = null;
+select pg_temp.soll_scheitern($q$update einstellungen set firmenlogo = repeat('x', 100001)$q$, '23514');
+select pg_temp.soll_scheitern($q$update einstellungen set pruefgeraet_bild = repeat('x', 100001)$q$, '23514');
 set request.jwt.claims = '{"email":"test@example.com","sub":"00000000-0000-0000-0000-000000000001"}';
 do $$ begin assert (select pruefer = 'Eins neu' and pruefspannung is null from einstellungen), 'eigene Einstellungen unberührt'; end $$;
 set request.jwt.claims = '{"email":"fremd@example.com","sub":"00000000-0000-0000-0000-000000000002"}';

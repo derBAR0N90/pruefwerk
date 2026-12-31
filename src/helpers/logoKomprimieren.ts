@@ -24,7 +24,9 @@ function inhalt(rgba: Uint8ClampedArray, breite: number, hoehe: number) {
  * damit das Logo später die ganze Kachel füllt.
  */
 export async function logoKomprimieren(datei: File): Promise<string> {
-  const bitmap = await createImageBitmap(datei);
+  const bitmap = await createImageBitmap(datei).catch(() => {
+    throw new Error("Dieses Bild kann nicht gelesen werden. Bitte ein PNG oder JPG wählen.");
+  });
   try {
     const voll = document.createElement("canvas");
     voll.width = bitmap.width;

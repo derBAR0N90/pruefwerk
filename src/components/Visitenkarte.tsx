@@ -16,6 +16,12 @@ export const Visitenkarte = () => {
 
   return (
     <Link to="/einstellungen" className={styles.karte} title="In den Einstellungen ändern">
+      {(e.firmenlogo || e.firma) && (
+        <span className={styles.firma}>
+          {e.firmenlogo && <img src={e.firmenlogo} alt="" className={styles.logo} />}
+          {e.firma && <span className={styles.name}>{e.firma}</span>}
+        </span>
+      )}
       <span className={styles.zeile}>
         <span className={styles.symbol}>
           <UserRound size={20} />
@@ -26,8 +32,8 @@ export const Visitenkarte = () => {
         </span>
       </span>
       <span className={styles.zeile}>
-        <span className={styles.symbol}>
-          <Gauge size={20} />
+        <span className={`${styles.symbol} ${e.pruefgeraetBild ? styles.mitBild : ""}`}>
+          {e.pruefgeraetBild ? <img src={e.pruefgeraetBild} alt="" /> : <Gauge size={20} />}
         </span>
         <span className={styles.text}>
           <span className={styles.art}>Prüfgerät</span>

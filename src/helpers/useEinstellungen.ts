@@ -5,6 +5,10 @@ import { useSession } from "./useSession";
 
 export type Einstellungen = {
   pruefer: string;
+  firma: string;
+  /** Kleine Bilder (Data-URL), null = keines */
+  firmenlogo: string | null;
+  pruefgeraetBild: string | null;
   pruefgeraet: string;
   pruefgeraetNr: string;
   /** JJJJ-MM-TT oder leer */
@@ -17,6 +21,9 @@ type Zeile = {
   pruefer: string | null;
   pruefgeraet: string | null;
   pruefgeraet_nr: string | null;
+  firma: string | null;
+  firmenlogo: string | null;
+  pruefgeraet_bild: string | null;
   kalibriert_bis: string | null;
   pruefspannung: number | null;
   grenzwerte: Record<string, unknown> | null;
@@ -50,6 +57,9 @@ export const useEinstellungen = ({ immerFrisch = true } = {}) => {
       return {
         pruefer: alt?.pruefer ?? z?.pruefer ?? "",
         pruefgeraet: alt?.pruefgeraet ?? z?.pruefgeraet ?? "",
+        firma: z?.firma ?? "",
+        firmenlogo: z?.firmenlogo ?? null,
+        pruefgeraetBild: z?.pruefgeraet_bild ?? null,
         pruefgeraetNr: z?.pruefgeraet_nr ?? "",
         kalibriertBis: z?.kalibriert_bis ?? "",
         pruefspannung: z?.pruefspannung ?? STANDARD_SPANNUNG,
@@ -63,6 +73,9 @@ export const einstellungenSpeichern = (e: Einstellungen) =>
   daten.einstellungenSpeichern({
     pruefer: e.pruefer || null,
     pruefgeraet: e.pruefgeraet || null,
+    firma: e.firma || null,
+    firmenlogo: e.firmenlogo,
+    pruefgeraet_bild: e.pruefgeraetBild,
     pruefgeraet_nr: e.pruefgeraetNr || null,
     kalibriert_bis: e.kalibriertBis || null,
     pruefspannung: e.pruefspannung,

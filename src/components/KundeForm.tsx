@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, X } from "lucide-react";
 import styles from "../pages/Orte.module.css";
-import logoStil from "./KundeForm.module.css";
+import { BildWahl } from "./BildWahl";
 import { KundenKachel } from "./KundenKachel";
 import {
   Dialog,
@@ -17,7 +16,6 @@ import { Input } from "./Input";
 import { Textarea } from "./Textarea";
 import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
-import { logoKomprimieren } from "../helpers/logoKomprimieren";
 import type { Kunde } from "../helpers/dbTypes";
 
 const FELDER = [
@@ -51,7 +49,6 @@ export const KundeForm = ({ kunde, onSchliessen, onAngelegt }: Props) => {
   const queryClient = useQueryClient();
   const [werte, setWerte] = useState<Werte>(() => werteVon(null));
   const [logo, setLogo] = useState<string | null>(null);
-  const dateiRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (kunde) {
@@ -59,15 +56,6 @@ export const KundeForm = ({ kunde, onSchliessen, onAngelegt }: Props) => {
       setLogo(kunde === "neu" ? null : kunde.logo);
     }
   }, [kunde]);
-
-  const logoWaehlen = async (datei: File | undefined) => {
-    if (!datei) return;
-    try {
-      setLogo(await logoKomprimieren(datei));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Das Bild konnte nicht gelesen werden.");
-    }
-  };
 
   const speichern = useMutation({
     mutationFn: async () => {
@@ -111,32 +99,13 @@ export const KundeForm = ({ kunde, onSchliessen, onAngelegt }: Props) => {
           }}
         >
           <div className={styles.form}>
-            <div className={logoStil.logo}>
-              <KundenKachel name={werte.name || "?"} logo={logo} groesse="gross" />
-              <div className={logoStil.knoepfe}>
-                <span className={logoStil.titel}>Firmenlogo</span>
-                <div className={logoStil.reihe}>
-                  <Button type="button" variant="outline" size="sm" onClick={() => dateiRef.current?.click()}>
-                    <ImagePlus size={16} /> {logo ? "Logo ändern" : "Logo wählen"}
-                  </Button>
-                  {logo && (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setLogo(null)}>
-                      <X size={16} /> Entfernen
-                    </Button>
-                  )}
-                </div>
-                <input
-                  ref={dateiRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => {
-                    logoWaehlen(e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </div>
-            </div>
+            <BildWahl
+              titel="Firmenlogo"
+              art="Logo"
+              bild={logo}
+              onBild={setLogo}
+              vorschau={<KundenKachel name={werte.name || "?"} logo={logo} groesse="gross" />}
+            />
             {FELDER.map((f) => {
               const gemeinsam = {
                 value: werte[f.name],
