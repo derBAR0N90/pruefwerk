@@ -16,10 +16,15 @@ import { Select } from "./Select";
 import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
 import { CodeScanner } from "./CodeScanner";
 import { FotoAufnahme } from "./FotoAufnahme";
+import { VorschlagFeld } from "./VorschlagFeld";
+import { GeraeteSymbol, gruppeFuer } from "./GeraeteSymbol";
 import { fotoEndung } from "../helpers/bildKomprimieren";
 import { daten } from "../helpers/daten";
 import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
+import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
+import { platzhalterBild } from "../helpers/platzhalterBild";
+import { fotoVonGleichen, vorschlaege } from "../helpers/vorschlaege";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 import { merkmaleVon } from "../helpers/grenzwerte";
 import { ROEMISCH } from "../helpers/pruefangaben";
@@ -39,6 +44,12 @@ type Props = {
 };
 
 const KEIN_ORT = "__keiner";
+
+const fotoLaden = async (pfad: string): Promise<Blob> => {
+  const antwort = await fetch(await daten.fotoUrl(pfad));
+  if (!antwort.ok) throw new Error("Das vorgeschlagene Bild konnte nicht geladen werden.");
+  return antwort.blob();
+};
 
 export const BetriebsmittelForm = ({
   open,
@@ -67,7 +78,16 @@ export const BetriebsmittelForm = ({
   const [bemerkung, setBemerkung] = useState("");
   const [foto, setFoto] = useState<Blob | null>(null);
   const [fotoVorschau, setFotoVorschau] = useState<string | null>(null);
-  const bestehendesFoto = useFotoUrl(geraet?.foto_pfad);
+  /** Vorgeschlagenes Foto, das nicht übernommen werden soll */
+  const [abgelehnt, setAbgelehnt] = useState<string | null>(null);
+  // Vorschläge kommen aus den Geräten aller Kunden.
+  const bekannte = useBetriebsmittelListe(null, open).data ?? [];
+  const beispielbild = platzhalterBild(gruppeFuer(`${geraeteart} ${hersteller}`).name, geraeteart, hersteller, bemerkung);
+  const gleichesFoto = geraet
+    ? null
+    : fotoVonGleichen(bekannte, { geraeteart, hersteller, typenbezeichnung: typ }, !!beispielbild);
+  const uebernommen = foto || gleichesFoto === abgelehnt ? null : gleichesFoto;
+  const bestehendesFoto = useFotoUrl(geraet?.foto_pfad ?? uebernommen);
 
   useEffect(() => {
     if (!open) return;
@@ -88,6 +108,7 @@ export const BetriebsmittelForm = ({
     setBemerkung(geraet?.bemerkungen ?? "");
     setFoto(null);
     setFotoVorschau(null);
+    setAbgelehnt(null);
   }, [open, geraet]);
 
   useEffect(() => {
@@ -103,9 +124,11 @@ export const BetriebsmittelForm = ({
     mutationFn: async () => {
       const id = geraet?.id ?? crypto.randomUUID();
       let fotoPfad = geraet?.foto_pfad ?? null;
-      if (foto) {
-        fotoPfad = `${id}/${Date.now()}.${fotoEndung(foto)}`;
-        await daten.uploadFoto(fotoPfad, foto);
+      // Eigene Kopie: Wird das andere Gerät gelöscht, bleibt das Bild hier erhalten.
+      const bild = foto ?? (uebernommen && (await fotoLaden(uebernommen)));
+      if (bild) {
+        fotoPfad = `${id}/${Date.now()}.${fotoEndung(bild)}`;
+        await daten.uploadFoto(fotoPfad, bild);
       }
       const werte = {
         etiketten_id: etikett.trim(),
@@ -151,7 +174,13 @@ export const BetriebsmittelForm = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={styles.inhalt}>
+      <DialogContent
+        className={styles.inhalt}
+        // Escape schließt zuerst die offene Vorschlagsliste, erst danach das Formular.
+        onEscapeKeyDown={(e) => {
+          if ((e.target as HTMLElement).getAttribute("aria-expanded") === "true") e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {geraet ? "Gerät bearbeiten" : "Neues Betriebsmittel"}
@@ -166,6 +195,8 @@ export const BetriebsmittelForm = ({
             <div className={styles.fotoFlaeche}>
               {anzeigeFoto ? (
                 <img src={anzeigeFoto} alt="Foto des Geräts" className={styles.foto} />
+              ) : beispielbild ? (
+                <GeraeteSymbol geraeteart={geraeteart} hersteller={hersteller} bemerkungen={bemerkung} groesse="gross" />
               ) : (
                 <span className={styles.kein}>Noch kein Foto</span>
               )}
@@ -174,6 +205,11 @@ export const BetriebsmittelForm = ({
               beschriftung={anzeigeFoto ? "Neues Foto" : "Foto aufnehmen"}
               onFoto={setFoto}
             />
+            {uebernommen && (
+              <Button variant="ghost" onClick={() => setAbgelehnt(uebernommen)}>
+                Bild nicht übernehmen
+              </Button>
+            )}
           </div>
 
           <div className={styles.felder}>
@@ -212,23 +248,26 @@ export const BetriebsmittelForm = ({
                 <CodeScanner onCode={setEtikett} />
               </div>
             </div>
-            <label className={styles.feld}>
-              <span>Bezeichnung</span>
-              <Input
-                value={geraeteart}
-                onChange={(e) => setGeraeteart(e.target.value)}
-                placeholder="z. B. Bohrhammer"
-              />
-            </label>
+            <VorschlagFeld
+              label="Bezeichnung"
+              value={geraeteart}
+              onChange={setGeraeteart}
+              vorschlaege={vorschlaege(bekannte, "geraeteart", geraeteart)}
+              placeholder="z. B. Bohrhammer"
+            />
             <div className={styles.zwei}>
-              <label className={styles.feld}>
-                <span>Hersteller</span>
-                <Input value={hersteller} onChange={(e) => setHersteller(e.target.value)} />
-              </label>
-              <label className={styles.feld}>
-                <span>Typ</span>
-                <Input value={typ} onChange={(e) => setTyp(e.target.value)} />
-              </label>
+              <VorschlagFeld
+                label="Hersteller"
+                value={hersteller}
+                onChange={setHersteller}
+                vorschlaege={vorschlaege(bekannte, "hersteller", hersteller, { geraeteart })}
+              />
+              <VorschlagFeld
+                label="Typ"
+                value={typ}
+                onChange={setTyp}
+                vorschlaege={vorschlaege(bekannte, "typenbezeichnung", typ, { geraeteart, hersteller })}
+              />
             </div>
             <div className={styles.zwei}>
               <div className={styles.feld}>

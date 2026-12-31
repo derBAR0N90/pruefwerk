@@ -3,8 +3,9 @@ import { daten } from "./daten";
 import type { Betriebsmittel } from "./dbTypes";
 
 /** kundeId null = Geräte aller Kunden */
-export const useBetriebsmittelListe = (kundeId: string | null) =>
+export const useBetriebsmittelListe = (kundeId: string | null, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ["betriebsmittel", kundeId ?? "alle"],
     queryFn: () =>
       daten.selectAlle<Betriebsmittel>(

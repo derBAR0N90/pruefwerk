@@ -8,10 +8,10 @@ export const DialogTitle = ({ className, ...p }: D.DialogTitleProps) => <D.Title
 export const DialogDescription = ({ className, ...p }: D.DialogDescriptionProps) => <D.Description className={[styles.desc, className].filter(Boolean).join(" ")} {...p} />;
 export const DialogHeader = (p: HTMLAttributes<HTMLDivElement>) => <div className={styles.header} {...p} />;
 export const DialogFooter = (p: HTMLAttributes<HTMLDivElement>) => <div className={styles.footer} {...p} />;
-export const DialogContent = ({ children, className }: { children: ReactNode; className?: string }) => (
+export const DialogContent = ({ children, className, onEscapeKeyDown }: { children: ReactNode; className?: string; onEscapeKeyDown?: D.DialogContentProps["onEscapeKeyDown"] }) => (
   <D.Portal>
     <D.Overlay className={styles.overlay} />
-    <D.Content className={[styles.content, className].filter(Boolean).join(" ")}>
+    <D.Content className={[styles.content, className].filter(Boolean).join(" ")} onEscapeKeyDown={onEscapeKeyDown}>
       {children}
       <D.Close className={styles.close} aria-label="Schließen"><X size={20} /></D.Close>
     </D.Content>

@@ -1,0 +1,40 @@
+.feld {
+  position: relative;
+  scroll-margin-top: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.liste {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--spacing-1);
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popup);
+  box-shadow: var(--shadow-md);
+}
+
+.eintrag {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.eintrag:hover,
+.eintrag[aria-selected="true"] {
+  background: var(--muted);
+}
