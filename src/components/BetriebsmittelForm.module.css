@@ -103,3 +103,9 @@
   margin: 0;
   font-size: 0.875rem;
 }
+
+.hinweis {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fotoVonGleichen, vorschlaege } from "../src/helpers/vorschlaege";
+import { fotoVonGleichen, klasseVonGleichen, vorschlaege } from "../src/helpers/vorschlaege";
 
 const g = (geraeteart: string, hersteller: string | null = null, typenbezeichnung: string | null = null, foto_pfad: string | null = null) =>
   ({ geraeteart, hersteller, typenbezeichnung, foto_pfad });
@@ -38,4 +38,19 @@ test("Zeigen die meisten das Beispielbild, bleibt es dabei", () => {
   const mit = [...alle, g("Kabeltrommel", "HEDI", null, "a/100.jpg")];
   expect(fotoVonGleichen(mit, { geraeteart: "Kabeltrommel", hersteller: "Hedi" }, true)).toBeNull();
   expect(fotoVonGleichen(mit, { geraeteart: "Kabeltrommel", hersteller: "Hedi" }, false)).toBe("a/100.jpg");
+});
+
+test("Schutzklasse der gleichen Geräte, nur bei klarer Mehrheit", () => {
+  const k = (hersteller: string, typenbezeichnung: string | null, schutzklasse: 1 | 2 | 3 | null) => ({
+    ...g("Ladegerät", hersteller, typenbezeichnung),
+    schutzklasse,
+  });
+  const liste = [k("Hilti", null, 2), k("Hilti", null, 2), k("Hilti", "C4", 1), k("Hilti", null, null), k("Bosch", null, 1), k("Bosch", null, 2)];
+  const klasse = (hersteller: string, typenbezeichnung = "") =>
+    klasseVonGleichen(liste, { geraeteart: "ladegerät", hersteller, typenbezeichnung });
+  expect(klasse("hilti")).toBe(2);
+  expect(klasse("Hilti", "c4")).toBe(1);
+  expect(klasse("Bosch")).toBeNull();
+  expect(klasse("Makita")).toBeNull();
+  expect(klasseVonGleichen(liste, {})).toBeNull();
 });

@@ -44,7 +44,6 @@
 }
 
 .kunde,
-.neu,
 .seite {
   display: flex;
   align-items: center;
@@ -194,48 +193,8 @@
     0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
-/* Neuer Kunde: goldene Taste, hebt sich als einzige Handlung ab */
-.neu {
-  padding: var(--spacing-1) var(--spacing-3) var(--spacing-1) var(--spacing-2);
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #f0bd4a, #d99a12);
-  color: #2b1d00;
-  font-weight: 700;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 3px 0 #8a5f00,
-    0 6px 12px rgba(0, 0, 0, 0.3);
-  transition:
-    transform var(--animation-duration-fast),
-    box-shadow var(--animation-duration-fast);
-}
-
-.neu:hover {
-  background: linear-gradient(180deg, #f6c75c, #e2a41f);
-}
-
-.neu:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.25),
-    0 1px 0 #8a5f00;
-}
-
-.plus {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12);
-}
-
 .titel:focus-visible,
 .kunde:focus-visible,
-.neu:focus-visible,
 .seite:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -243,7 +202,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kunde,
-  .neu,
   .seite,
   .pfeil {
     transition: none;

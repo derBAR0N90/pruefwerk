@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { CircleHelp, LogOut, Menu, RefreshCw, Settings, ShieldAlert } from "lucide-react";
 import styles from "./AuthGate.module.css";
@@ -7,11 +7,9 @@ import { Button } from "./Button";
 import { Input } from "./Input";
 import { Skeleton } from "./Skeleton";
 import { daten } from "../helpers/daten";
-import { pfad } from "../helpers/pfad";
-import { istSchmal, useMenue } from "../helpers/useMenue";
+import { useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { Logo } from "./Logo";
-import { KundeForm } from "./KundeForm";
 import { KundenMenue } from "./KundenMenue";
 import { SicherungHinweis } from "./SicherungHinweis";
 import { useSession } from "../helpers/useSession";
@@ -114,14 +112,12 @@ const navKlasse = ({ isActive }: { isActive: boolean }) =>
 
 const Navigation = ({
   kundeId,
-  onNeuerKunde,
 }: {
   kundeId: string | undefined;
-  onNeuerKunde: () => void;
 }) => {
   return (
     <nav className={styles.nav} aria-label="Seiten">
-      <KundenMenue kundeId={kundeId} onNeuerKunde={onNeuerKunde} />
+      <KundenMenue kundeId={kundeId} />
       <div className={styles.unten}>
         <NavLink to="/hilfe" className={(z) => `${navKlasse(z)} ${styles.hilfe}`}>
           <CircleHelp size={20} /> Hilfe
@@ -153,8 +149,6 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
   const session = useSession();
   const menue = useMenue();
   const kundeId = useAktuelleKundeId();
-  const navigate = useNavigate();
-  const [neuerKunde, setNeuerKunde] = useState(false);
   const [logoLauf, setLogoLauf] = useState(0);
   const zulassung = useQuery({
     queryKey: ["zugelassen", session?.email],
@@ -238,13 +232,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
           <>
             <div className={styles.abdunklung} onClick={menue.schliessen} />
             <aside id="seitenmenue" className={styles.menue}>
-              <Navigation
-                kundeId={kundeId}
-                onNeuerKunde={() => {
-                  if (istSchmal()) menue.schliessen();
-                  setNeuerKunde(true);
-                }}
-              />
+              <Navigation kundeId={kundeId} />
             </aside>
           </>
         )}
@@ -253,11 +241,6 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
           {children}
         </main>
       </div>
-      <KundeForm
-        kunde={neuerKunde ? "neu" : null}
-        onSchliessen={() => setNeuerKunde(false)}
-        onAngelegt={(id) => navigate(pfad("orte", id))}
-      />
     </div>
   );
 };

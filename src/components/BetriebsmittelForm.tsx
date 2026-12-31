@@ -24,7 +24,7 @@ import { toast } from "../helpers/toast";
 import { useOrte } from "../helpers/useOrte";
 import { useBetriebsmittelListe } from "../helpers/useBetriebsmittelListe";
 import { platzhalterBild } from "../helpers/platzhalterBild";
-import { fotoVonGleichen, vorschlaege } from "../helpers/vorschlaege";
+import { fotoVonGleichen, klasseVonGleichen, vorschlaege } from "../helpers/vorschlaege";
 import { useFotoUrl } from "../helpers/useFotoUrl";
 import { merkmaleVon } from "../helpers/grenzwerte";
 import { ROEMISCH } from "../helpers/pruefangaben";
@@ -68,7 +68,8 @@ export const BetriebsmittelForm = ({
   const [geraeteart, setGeraeteart] = useState("");
   const [hersteller, setHersteller] = useState("");
   const [typ, setTyp] = useState("");
-  const [klasse, setKlasse] = useState<Klasse>(1);
+  /** null = noch nicht selbst gewählt, dann gilt die der gleichen Geräte */
+  const [gewaehlteKlasse, setGewaehlteKlasse] = useState<Klasse | null>(null);
   const [laenge, setLaenge] = useState("");
   const [querschnitt, setQuerschnitt] = useState("");
   const [heizleistung, setHeizleistung] = useState("");
@@ -82,10 +83,13 @@ export const BetriebsmittelForm = ({
   const [abgelehnt, setAbgelehnt] = useState<string | null>(null);
   // Vorschläge kommen aus den Geräten aller Kunden.
   const bekannte = useBetriebsmittelListe(null, open).data ?? [];
+  const angaben = { geraeteart, hersteller, typenbezeichnung: typ };
+  const bekannteKlasse = gewaehlteKlasse ? null : klasseVonGleichen(bekannte, angaben);
+  const klasse = gewaehlteKlasse ?? bekannteKlasse ?? 1;
   const beispielbild = platzhalterBild(gruppeFuer(`${geraeteart} ${hersteller}`).name, geraeteart, hersteller, bemerkung);
   const gleichesFoto = geraet
     ? null
-    : fotoVonGleichen(bekannte, { geraeteart, hersteller, typenbezeichnung: typ }, !!beispielbild);
+    : fotoVonGleichen(bekannte, angaben, !!beispielbild);
   const uebernommen = foto || gleichesFoto === abgelehnt ? null : gleichesFoto;
   const bestehendesFoto = useFotoUrl(geraet?.foto_pfad ?? uebernommen);
 
@@ -98,7 +102,7 @@ export const BetriebsmittelForm = ({
     setTyp(geraet?.typenbezeichnung ?? "");
     const m = geraet && merkmaleVon(geraet);
     const text = (n?: number | null) => (n == null ? "" : komma(n));
-    setKlasse(m?.klasse ?? 1);
+    setGewaehlteKlasse(m?.klasse ?? null);
     setLaenge(text(m?.laenge));
     setQuerschnitt(text(m?.querschnitt));
     setHeizleistung(text(m?.heizleistung));
@@ -277,7 +281,8 @@ export const BetriebsmittelForm = ({
                   size="lg"
                   aria-label="Schutzklasse"
                   value={String(klasse)}
-                  onValueChange={(v) => v && setKlasse(Number(v) as Klasse)}
+                  // Leer = die schon markierte Klasse wurde angetippt und damit bestätigt.
+                  onValueChange={(v) => setGewaehlteKlasse(v ? (Number(v) as Klasse) : klasse)}
                 >
                   {([1, 2, 3] as const).map((k) => (
                     <ToggleGroupItem key={k} value={String(k)} aria-label={`Klasse ${ROEMISCH[k]}`}>
@@ -285,6 +290,9 @@ export const BetriebsmittelForm = ({
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
+                {bekannteKlasse && (
+                  <span className={styles.hinweis}>Wie bei gleichen Geräten, bitte mit dem Typenschild vergleichen.</span>
+                )}
               </div>
               <label className={styles.feld}>
                 <span>Prüfintervall (Monate)</span>

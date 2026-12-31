@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { ChevronDown, ClipboardCheck, MapPin, Plus, Printer } from "lucide-react";
+import { ChevronDown, ClipboardCheck, MapPin, Printer } from "lucide-react";
 import styles from "./KundenMenue.module.css";
 import { pfad } from "../helpers/pfad";
 import { useKunden } from "../helpers/useKunden";
@@ -12,10 +12,10 @@ const SEITEN = [
   { reiter: "protokoll", name: "Protokolle", Symbol: Printer },
 ] as const;
 
-type Props = { kundeId: string | undefined; onNeuerKunde: () => void };
+type Props = { kundeId: string | undefined };
 
 /** Kundenliste im Menü: Jeder Kunde klappt seine Seiten auf, immer nur einer ist offen. */
-export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
+export const KundenMenue = ({ kundeId }: Props) => {
   const kunden = useKunden();
   const [offen, setOffen] = useState<string | null>(kundeId ?? null);
   // Wird der Kunde woanders gewechselt (z. B. in der Übersicht), klappt er auch hier auf.
@@ -66,14 +66,6 @@ export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
           </li>
           );
         })}
-        <li>
-          <button type="button" className={styles.neu} onClick={onNeuerKunde}>
-            <span className={styles.plus}>
-              <Plus size={18} />
-            </span>
-            Neuer Kunde
-          </button>
-        </li>
       </ul>
     </div>
   );

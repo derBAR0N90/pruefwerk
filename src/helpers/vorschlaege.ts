@@ -1,4 +1,4 @@
-import type { Betriebsmittel } from "./dbTypes";
+import type { Betriebsmittel, Klasse } from "./dbTypes";
 
 type Feld = "geraeteart" | "hersteller" | "typenbezeichnung";
 export type Angaben = Partial<Pick<Betriebsmittel, Feld>>;
@@ -44,16 +44,30 @@ export function vorschlaege(geraete: Geraet[], feld: Feld, eingabe: string, rest
   return liste.length === 1 && liste[0] === eingabe.trim() ? [] : liste;
 }
 
+/** Geräte mit gleicher Bezeichnung und gleichem Hersteller, wenn möglich auch gleichem Typ */
+function gleiche<T extends Angaben>(geraete: T[], angaben: Angaben): T[] {
+  if (!norm(angaben.geraeteart)) return [];
+  const gleich = (f: Feld) => (g: T) => norm(g[f]) === norm(angaben[f]);
+  const alle = geraete.filter(gleich("geraeteart")).filter(gleich("hersteller"));
+  const mitTyp = norm(angaben.typenbezeichnung) ? alle.filter(gleich("typenbezeichnung")) : [];
+  return mitTyp.length > 0 ? mitTyp : alle;
+}
+
+/** Schutzklasse, die mehr als die Hälfte der gleichen Geräte hat; sonst null. */
+export function klasseVonGleichen(
+  geraete: (Angaben & Pick<Betriebsmittel, "schutzklasse">)[],
+  angaben: Angaben,
+): Klasse | null {
+  const klassen = gleiche(geraete, angaben).flatMap((g) => g.schutzklasse ?? []);
+  return ([1, 2, 3] as const).find((k) => klassen.filter((x) => x === k).length > klassen.length / 2) ?? null;
+}
+
 /**
- * Das bei gleichen Geräten (Bezeichnung und Hersteller, wenn möglich auch Typ) meistgenutzte eigene Foto.
+ * Das bei gleichen Geräten meistgenutzte eigene Foto.
  * null = keines, oder die meisten zeigen das eingebaute Beispielbild.
  */
 export function fotoVonGleichen(geraete: Geraet[], angaben: Angaben, hatBeispielbild: boolean): string | null {
-  if (!norm(angaben.geraeteart)) return null;
-  const gleich = (f: Feld) => (g: Geraet) => norm(g[f]) === norm(angaben[f]);
-  const alle = geraete.filter(gleich("geraeteart")).filter(gleich("hersteller"));
-  const mitTyp = norm(angaben.typenbezeichnung) ? alle.filter(gleich("typenbezeichnung")) : [];
-  const auswahl = mitTyp.length > 0 ? mitTyp : alle;
+  const auswahl = gleiche(geraete, angaben);
   const fotos = auswahl.map((g) => g.foto_pfad).filter((p): p is string => !!p);
   if (fotos.length === 0 || (hatBeispielbild && auswahl.length - fotos.length > fotos.length)) return null;
   const zeit = (p: string) => Number(/\/(\d+)\./.exec(p)?.[1] ?? 0);
