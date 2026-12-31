@@ -82,9 +82,16 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
   let p;
   const neu = async () => {
     start();
-    p = await (await d.webView({ pkg: PKG }, { timeout: T })).page();
+    // Nach einem Neustart meldet das Gerät kurz noch die alte Ansicht
+    const pid = Number(adb("shell", "pidof", PKG));
+    let ansicht;
+    for (let i = 0; !(ansicht = d.webViews().find((w) => w.pid() === pid)); i++) {
+      assert(i < 60, "App nicht gefunden");
+      await warte(500);
+    }
+    p = await ansicht.page();
     p.setDefaultTimeout(T);
-    await p.locator("header").waitFor();
+    await p.locator("header, h1").first().waitFor();
     return p;
   };
   const gehe = (h) =>
@@ -101,6 +108,13 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
   };
   const inApp = () => vorn(new RegExp(PKG));
   await neu();
+  // Auf Geräten mit zu altem WebView kommt nur der Hinweis
+  if (Number((await p.evaluate(() => navigator.userAgent)).match(/Chrome\/(\d+)/)[1]) < 111) {
+    await p.getByText("Android System WebView").waitFor();
+    bild("veraltet");
+    console.log("ok Hinweis auf veraltetes WebView");
+    return;
+  }
   await teil("start", async () => {
     await p.getByText("Noch keine aktiven Kunden").waitFor();
     bild("start");
@@ -137,10 +151,10 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await gehe("#/einstellungen");
     const k = p.getByRole("button", { name: "Sicherung einspielen" });
     await k.scrollIntoViewIfNeeded();
-    await k.tap();
+    await k.click();
     await vorn(/documentsui/);
     await tippe(/test-sicherung/);
-    await p.getByRole("button", { name: "Alles ersetzen" }).tap();
+    await p.getByRole("button", { name: "Alles ersetzen" }).click();
     await p.getByText("Sicherung eingespielt").waitFor();
     await inApp();
   });
@@ -149,7 +163,7 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await neu();
     await gehe("#/geraete");
     await p.getByText("Knetmaschine").first().waitFor();
-    await p.getByText("Knetmaschine").first().tap();
+    await p.getByText("Knetmaschine").first().click();
     await p.waitForURL(/geraet\//);
     await p.waitForFunction(() =>
       [...document.images].some((i) => i.src.startsWith("blob:") && i.naturalWidth > 50),
@@ -161,14 +175,14 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await gehe("#/einstellungen");
     const k = p.getByRole("button", { name: "Sicherung speichern" });
     await k.scrollIntoViewIfNeeded();
-    await k.tap();
+    await k.click();
     await vorn(/documentsui/);
     await warte(1500);
     zurueck();
     await inApp();
     await warte(1000);
     assert.equal(await p.getByText("Sicherung erstellt").count(), 0);
-    await k.tap();
+    await k.click();
     await vorn(/documentsui/);
     bild("sichern");
     await tippe(/text="(SAVE|Save|SPEICHERN|Speichern)"/);
@@ -191,7 +205,7 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await warte(500);
     await gehe("#/geraete");
     await warte(500);
-    await p.getByRole("button", { name: "Menü aufklappen" }).tap();
+    await p.getByRole("button", { name: "Menü aufklappen" }).click();
     await p.locator("#seitenmenue").waitFor();
     bild("menue");
     zurueck();
@@ -201,14 +215,14 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await p
       .getByRole("button", { name: /wählen/ })
       .first()
-      .tap();
-    await p.getByRole("button", { name: /Protokolle? ansehen/ }).tap();
+      .click();
+    await p.getByRole("button", { name: /Protokolle? ansehen/ }).click();
     await p.locator("article").first().waitFor();
     zurueck();
     await p.getByText("Angaben auf dem Protokoll").waitFor();
     zurueck();
     await p.waitForURL(/geraete/);
-    await p.getByRole("button", { name: "Neues Gerät" }).tap();
+    await p.getByRole("button", { name: "Neues Gerät" }).click();
     await p.getByRole("dialog").waitFor();
     await warte(700);
     for (let i = 0; i < 3 && (await p.getByRole("dialog").count()); i++) {
@@ -231,10 +245,10 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await p
       .getByRole("button", { name: /wählen/ })
       .first()
-      .tap();
-    await p.getByRole("button", { name: /Protokolle? ansehen/ }).tap();
+      .click();
+    await p.getByRole("button", { name: /Protokolle? ansehen/ }).click();
     await p.locator("article").first().waitFor();
-    await p.getByRole("button", { name: /Drucken/ }).tap();
+    await p.getByRole("button", { name: /Drucken/ }).click();
     await vorn(/printspooler/);
     await warte(4000);
     bild("druck");
@@ -258,7 +272,7 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
   await teil("scanner", async () => {
     await gehe("#/geraete");
     const k = p.getByRole("button", { name: /Scannen/ }).first();
-    await k.tap();
+    await k.click();
     await tippe(/While using the app|Bei Nutzung/i);
     await p.waitForFunction(() => {
       const v = document.querySelector("video");
@@ -290,10 +304,10 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
   });
   await teil("kamera", async () => {
     await gehe("#/geraete");
-    await p.getByRole("button", { name: "Neues Gerät" }).tap();
+    await p.getByRole("button", { name: "Neues Gerät" }).click();
     const k = p.getByRole("dialog").getByRole("button", { name: /Foto/ }).first();
     await k.scrollIntoViewIfNeeded();
-    await k.tap();
+    await k.click();
     await warte(3000);
     const x = baum();
     if (/permission_allow/.test(x)) await tippe(/permission_allow_foreground/);

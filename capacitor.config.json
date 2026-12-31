@@ -4,11 +4,15 @@
   "webDir": "dist-lokal",
   "loggingBehavior": "debug",
   "android": {
-    "backgroundColor": "#0c3640"
+    "backgroundColor": "#0c3640",
+    "minWebViewVersion": 111
   },
   "plugins": {
     "SystemBars": {
       "style": "DARK"
     }
+  },
+  "server": {
+    "errorPath": "veraltet.html"
   }
 }
