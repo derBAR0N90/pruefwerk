@@ -187,8 +187,9 @@ function Kundendaten({ kunde, auftragNr }: { kunde: Kunde; auftragNr: string }) 
     ].filter(Boolean).join(" · "),
   ].filter(Boolean);
   return (
-    <div className={styles.kunde}>
+    <div className={`${styles.kunde} ${kunde.logo ? styles.mitLogo : ""}`}>
       <span>Kunde:</span>
+      {kunde.logo && <img src={kunde.logo} alt="" className={styles.logo} />}
       <div>
         <strong>{kunde.name}</strong>
         {zeilen.map((z) => (

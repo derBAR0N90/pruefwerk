@@ -61,6 +61,19 @@
   --shadow-lg: 0 16px 48px rgba(12, 54, 64, 0.2);
   --shadow-focus: 0 0 0 2px var(--background), 0 0 0 4px #2b8a9b;
   --logo-haken-karte: #1d9a63;
+  /* Glas: halbtransparente Fläche mit heller Kante, Glanz oben und farbiger Unterkante */
+  --glas: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(222, 234, 237, 0.78));
+  --glas-hover: linear-gradient(180deg, #ffffff, rgba(205, 224, 229, 0.9));
+  --glas-kante: rgba(255, 255, 255, 0.9);
+  --glas-glanz: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  --glas-unten: #a9bec4;
+  --glas-schatten: 0 6px 14px rgba(12, 54, 64, 0.12);
+  --taste-primaer: linear-gradient(180deg, #2f8294, #0f4c57);
+  --taste-primaer-hover: linear-gradient(180deg, #3a93a6, #135a67);
+  --taste-primaer-unten: #082c33;
+  --taste-gefahr: linear-gradient(180deg, #d4493f, #a3231b);
+  --taste-gefahr-hover: linear-gradient(180deg, #de5a50, #b32a21);
+  --taste-gefahr-unten: #5e100b;
   --overlay: rgba(8, 30, 36, 0.55);
 
   --radius-sm: 0.375rem;
@@ -107,6 +120,18 @@
     --border: #2f4248;
     --field-border: #536a71;
     --line: #24343a;
+    --glas: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    --glas-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09));
+    --glas-kante: rgba(255, 255, 255, 0.16);
+    --glas-glanz: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+    --glas-unten: rgba(0, 0, 0, 0.55);
+    --glas-schatten: 0 6px 14px rgba(0, 0, 0, 0.35);
+    --taste-primaer: linear-gradient(180deg, #a5dde7, #6bbccb);
+    --taste-primaer-hover: linear-gradient(180deg, #b8e6ee, #7ec8d6);
+    --taste-primaer-unten: #2d6d79;
+    --taste-gefahr: linear-gradient(180deg, #e2685d, #b02c23);
+    --taste-gefahr-hover: linear-gradient(180deg, #ea7a70, #c0352c);
+    --taste-gefahr-unten: #4a0d09;
     --shadow: none;
     --shadow-md: none;
     --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);

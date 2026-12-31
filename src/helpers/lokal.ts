@@ -12,7 +12,7 @@ const leer = (...spalten: string[]) => Object.fromEntries(spalten.map((s) => [s,
 /** Alle Spalten mit ihrer Vorgabe, damit jede Zeile vollständig ist. */
 const VORGABEN: Record<Tabelle, Record<string, unknown>> = {
   kunden: {
-    ...leer("name", "kunden_nr", "anschrift", "ansprechpartner", "telefon", "email", "bemerkungen"),
+    ...leer("name", "kunden_nr", "anschrift", "ansprechpartner", "telefon", "email", "bemerkungen", "logo"),
     archiviert: false,
   },
   containers: { ...leer("kunde_id", "name", "etiketten_id", "bemerkungen"), typ: "container" },

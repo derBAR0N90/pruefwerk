@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download, Upload } from "lucide-react";
+import { Download, ShieldCheck, Upload } from "lucide-react";
+import { BlockTitel } from "./BlockTitel";
 import styles from "../pages/EinstellungenSeite.module.css";
 import { Button } from "./Button";
 import {
@@ -56,7 +57,7 @@ export const SicherungBlock = () => {
   return (
     <section className={styles.block}>
       <div>
-        <h2 className={styles.h2}>Sicherung</h2>
+        <BlockTitel Symbol={ShieldCheck}>Sicherung</BlockTitel>
         <p className={styles.text}>
           {daten.lokal && "Deine Daten liegen nur auf diesem Gerät. "}
           Alle Kunden, Orte, Geräte, Prüfungen und Fotos in einer Datei. Bewahre sie an einem

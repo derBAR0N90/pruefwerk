@@ -1,0 +1,60 @@
+.kachel {
+  --k1: #7d9fbe;
+  --k2: #46688a;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(160deg, var(--k1), var(--k2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 3px 6px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.klein {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+}
+
+.gross {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+  font-size: 1.5rem;
+}
+
+/* Glanz auf der oberen Hälfte */
+.kachel::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 48% 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.04));
+  pointer-events: none;
+}
+
+/* Logo füllt die ganze Kachel; die weiße Fläche scheint nur durch, wo das Logo durchsichtig ist */
+.mitLogo {
+  background: linear-gradient(160deg, #ffffff, #dbe6ea);
+}
+
+.mitLogo::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+}
+
+.bild {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* leicht überfüllen, damit am Rand nichts durchblitzt */
+  transform: scale(1.08);
+}

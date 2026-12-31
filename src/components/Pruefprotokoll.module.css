@@ -59,6 +59,19 @@
   background: #eef2f7;
 }
 
+.mitLogo {
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+}
+
+/* Firmenlogo links vom Namen, nicht höher als der Kundenblock */
+.logo {
+  display: block;
+  max-width: 16mm;
+  max-height: 11mm;
+  object-fit: contain;
+}
+
 .nummern {
   text-align: right;
 }
