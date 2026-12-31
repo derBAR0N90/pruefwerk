@@ -104,41 +104,6 @@
     0 1px 0 var(--taste-kante);
 }
 
-/* Farbige Kachel mit Anfangsbuchstabe, wie ein kleiner Schalter */
-.kachel {
-  --k1: #7d9fbe;
-  --k2: #46688a;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius);
-  background: linear-gradient(160deg, var(--k1), var(--k2));
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
-    0 3px 6px rgba(0, 0, 0, 0.28);
-  overflow: hidden;
-  position: relative;
-  isolation: isolate;
-  color: #fff;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
-}
-
-.kachel::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 48% 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.04));
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
 .text {
   flex: 1;
   min-width: 0;

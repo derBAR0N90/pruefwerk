@@ -4,7 +4,7 @@ import { ChevronDown, ClipboardCheck, MapPin, Plus, Printer } from "lucide-react
 import styles from "./KundenMenue.module.css";
 import { pfad } from "../helpers/pfad";
 import { useKunden } from "../helpers/useKunden";
-import { kundenFarbe } from "../helpers/kundenFarbe";
+import { KundenKachel } from "./KundenKachel";
 
 const SEITEN = [
   { reiter: "geraete", name: "Geräte", Symbol: ClipboardCheck },
@@ -34,7 +34,6 @@ export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
       </NavLink>
       <ul className={styles.liste}>
         {sichtbar?.map((k) => {
-          const farbe = kundenFarbe(k.name);
           return (
           <li key={k.id}>
             <button
@@ -43,13 +42,7 @@ export const KundenMenue = ({ kundeId, onNeuerKunde }: Props) => {
               aria-expanded={offen === k.id}
               onClick={() => setOffen(offen === k.id ? null : k.id)}
             >
-              <span
-                className={styles.kachel}
-                style={farbe.stil as React.CSSProperties}
-                aria-hidden="true"
-              >
-                {farbe.buchstabe}
-              </span>
+              <KundenKachel name={k.name} logo={k.logo} />
               <span className={styles.text}>
                 {k.kunden_nr && <span className={styles.nummer}>{k.kunden_nr}</span>}
                 <span>{k.name}</span>

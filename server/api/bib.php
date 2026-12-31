@@ -10,7 +10,7 @@ const PASSWORT_MIN = 10;
 const TABELLEN = [
     'kunden' => [
         'id' => 'uuid!', 'name' => 'kurz!', 'kunden_nr' => 'kurz', 'anschrift' => 'text',
-        'ansprechpartner' => 'kurz', 'telefon' => 'kurz', 'email' => 'kurz', 'bemerkungen' => 'text',
+        'ansprechpartner' => 'kurz', 'telefon' => 'kurz', 'email' => 'kurz', 'bemerkungen' => 'text', 'logo' => 'text',
         'archiviert' => 'ja!', 'created_at' => 'zeit!',
     ],
     'containers' => [
@@ -112,6 +112,13 @@ function tabellenAnlegen(PDO $db): void
             $zeilen[] = "$name " . SQL_TYP[rtrim($typ, '!')] . (str_ends_with($typ, '!') ? ' NOT NULL ' : ' NULL ') . $vorgabe;
         }
         $db->exec("CREATE TABLE IF NOT EXISTS $tabelle (" . implode(', ', $zeilen) . ', ' . SCHLUESSEL[$tabelle] . $ende);
+        // Spalten, die es in älteren Einrichtungen noch nicht gibt, nachträglich ergänzen.
+        $vorhanden = array_column($db->query("SHOW COLUMNS FROM $tabelle")->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        foreach ($spalten as $name => $typ) {
+            if (!in_array($name, $vorhanden, true) && !str_ends_with($typ, '!')) {
+                $db->exec("ALTER TABLE $tabelle ADD COLUMN $name " . SQL_TYP[rtrim($typ, '!')] . ' NULL');
+            }
+        }
     }
 }
 

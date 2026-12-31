@@ -16,6 +16,8 @@ export type Kunde = {
   telefon: string | null;
   email: string | null;
   bemerkungen: string | null;
+  /** Firmenlogo als kleines Bild (Data-URL), null = Anfangsbuchstabe */
+  logo: string | null;
   archiviert: boolean;
 };
 

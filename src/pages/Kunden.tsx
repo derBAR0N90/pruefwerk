@@ -21,7 +21,7 @@ import { toast } from "../helpers/toast";
 import { useKunden } from "../helpers/useKunden";
 import { useKundenStatistik } from "../helpers/useKundenStatistik";
 import { KEINE_ZAHLEN } from "../helpers/kundenStatistik";
-import { kundenFarbe } from "../helpers/kundenFarbe";
+import { KundenKachel } from "../components/KundenKachel";
 import type { Kunde } from "../helpers/dbTypes";
 
 export default function Kunden() {
@@ -87,17 +87,10 @@ export default function Kunden() {
           ))}
         {sichtbar?.map((k) => {
           const z = statistik.data && (statistik.data.get(k.id) ?? KEINE_ZAHLEN);
-          const farbe = kundenFarbe(k.name);
           return (
             <article key={k.id} className={`${styles.karte} ${k.archiviert ? styles.archiviert : ""}`}>
               <div className={styles.kopf}>
-                <span
-                  className={styles.kachel}
-                  style={farbe.stil as React.CSSProperties}
-                  aria-hidden="true"
-                >
-                  {farbe.buchstabe}
-                </span>
+                <KundenKachel name={k.name} logo={k.logo} groesse="gross" />
                 <div className={styles.titelblock}>
                   <h2 className={styles.name}>
                     <Link to={`/kunde/${k.id}`}>{k.name}</Link>
