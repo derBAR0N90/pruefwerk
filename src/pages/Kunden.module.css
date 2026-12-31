@@ -1,27 +1,99 @@
-.reihe {
-  position: relative;
+.raster {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) 10rem minmax(0, 1fr) 8.5rem;
-  align-items: center;
-  gap: var(--spacing-3) var(--spacing-4);
-  min-height: 5rem;
-  padding: var(--spacing-4) var(--spacing-5);
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: var(--spacing-5);
 }
 
-.reihe:last-child {
-  border-bottom: 0;
+.leer {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--spacing-8);
+  color: var(--muted-foreground);
+  text-align: center;
 }
 
-.reihe:hover {
-  background: var(--surface);
+/* Erhabene Karte: heller Rand oben, dunkle Kante unten, hebt sich beim Darüberfahren */
+.karte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--card) 90%, var(--primary) 10%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 4px 0 color-mix(in srgb, var(--primary) 16%, var(--border)),
+    0 12px 24px rgba(12, 54, 64, 0.12);
+  transition:
+    transform var(--animation-duration-normal),
+    box-shadow var(--animation-duration-normal);
+}
+
+.karte:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 7px 0 color-mix(in srgb, var(--primary) 20%, var(--border)),
+    0 18px 32px rgba(12, 54, 64, 0.18);
+}
+
+.karte:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(12, 54, 64, 0.15),
+    0 2px 0 color-mix(in srgb, var(--primary) 16%, var(--border));
+}
+
+:global(:root[data-thema='dunkel']) .karte {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 4px 0 rgba(0, 0, 0, 0.45),
+    0 12px 24px rgba(0, 0, 0, 0.35);
+}
+
+.archiviert {
+  opacity: 0.72;
+}
+
+.kopf {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.kachel {
+  --h: 190;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, hsl(var(--h) 55% 58%), hsl(var(--h) 60% 34%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+    0 3px 6px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.titelblock {
+  flex: 1;
+  min-width: 0;
 }
 
 .name {
+  margin: 0;
   overflow-wrap: anywhere;
-  font-size: 1.1875rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 650;
   letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .name a {
@@ -29,11 +101,12 @@
   text-decoration: none;
 }
 
-/* Die ganze Zeile öffnet den Kunden, die Knöpfe liegen darüber. */
+/* Die ganze Karte öffnet den Kunden, die Tasten liegen darüber. */
 .name a::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
+  border-radius: var(--radius-lg);
 }
 
 .name a:focus-visible {
@@ -41,47 +114,129 @@
 }
 
 .name a:focus-visible::after {
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 2px var(--primary);
+  box-shadow: 0 0 0 3px var(--primary);
+}
+
+.weiter {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--muted-foreground);
+  transition: transform var(--animation-duration-fast);
+}
+
+.karte:hover .weiter {
+  transform: translateX(3px);
+  color: var(--primary);
+}
+
+.klein {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  white-space: pre-line;
+}
+
+.zahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  box-shadow: inset 0 1px 2px rgba(12, 54, 64, 0.15);
+  color: var(--primary-soft-foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.fuss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-top: auto;
+  padding-top: var(--spacing-4);
+  border-top: 1px dashed var(--border);
 }
 
 .badges {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
-}
-
-.klein {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.9375rem;
-  white-space: pre-line;
+  min-width: 0;
 }
 
 .aktionen {
   position: relative;
   z-index: 1;
   display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-1);
+  flex: none;
+  gap: var(--spacing-2);
+  margin-left: auto;
 }
 
-.aktionen button {
+/* Kleine 3D-Taste */
+.taste {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--card), var(--muted));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 var(--field-border);
   color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    transform var(--animation-duration-fast),
+    box-shadow var(--animation-duration-fast),
+    color var(--animation-duration-fast);
 }
 
-@container (max-width: 760px) {
-  .reihe {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--spacing-2);
-    padding-inline: var(--spacing-4);
+.taste:hover:not(:disabled) {
+  color: var(--primary);
+}
+
+.taste:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 3px rgba(12, 54, 64, 0.2);
+}
+
+.taste:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.taste:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gefahr:hover:not(:disabled) {
+  color: var(--error);
+}
+
+:global(:root[data-thema='dunkel']) .taste {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karte,
+  .weiter,
+  .taste {
+    transition: none;
   }
-  .zahlen,
-  .badges {
-    grid-column: 1 / -1;
-  }
-  .aktionen {
-    grid-area: 1 / 2;
-    align-self: start;
+  .karte:hover {
+    transform: none;
   }
 }

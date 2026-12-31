@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronRight, ClipboardCheck, MapPin, Pencil, Trash2 } from "lucide-react";
 import layout from "./Orte.module.css";
 import styles from "./Kunden.module.css";
 import { Badge } from "../components/Badge";
@@ -21,6 +21,7 @@ import { toast } from "../helpers/toast";
 import { useKunden } from "../helpers/useKunden";
 import { useKundenStatistik } from "../helpers/useKundenStatistik";
 import { KEINE_ZAHLEN } from "../helpers/kundenStatistik";
+import { kundenFarbe } from "../helpers/kundenFarbe";
 import type { Kunde } from "../helpers/dbTypes";
 
 export default function Kunden() {
@@ -78,67 +79,87 @@ export default function Kunden() {
       {statistik.isError && (
         <p>Die Gerätezahlen konnten nicht geladen werden: {statistik.error.message}</p>
       )}
-      <div className={layout.liste}>
-        {sichtbar?.length === 0 && <p>Noch keine aktiven Kunden. Im Menü legst du über das Plus einen an.</p>}
+      <div className={styles.raster}>
+        {sichtbar?.length === 0 && <p className={styles.leer}>Noch keine aktiven Kunden. Im Menü legst du über das Plus einen an.</p>}
         {kunden.isLoading &&
           Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} style={{ height: "5rem", margin: "0.5rem" }} />
+            <Skeleton key={i} style={{ height: "9rem", borderRadius: "var(--radius-lg)" }} />
           ))}
         {sichtbar?.map((k) => {
           const z = statistik.data && (statistik.data.get(k.id) ?? KEINE_ZAHLEN);
+          const farbe = kundenFarbe(k.name);
           return (
-            <article key={k.id} className={styles.reihe}>
-              <div>
-                <h2 className={styles.name}>
-                  <Link to={`/kunde/${k.id}`}>{k.name}</Link>
-                </h2>
-                {k.anschrift && <p className={styles.klein}>{k.anschrift}</p>}
-              </div>
-              <p className={`${styles.klein} ${styles.zahlen}`}>
-                {z &&
-                  `${z.geraete} ${z.geraete === 1 ? "Gerät" : "Geräte"}, ${z.orte} ${z.orte === 1 ? "Ort" : "Orte"}`}
-              </p>
-              <div className={styles.badges}>
-                {z && z.ueberfaellig > 0 && (
-                  <Badge variant="destructive">{z.ueberfaellig} überfällig</Badge>
-                )}
-                {z && z.bald > 0 && <Badge variant="warning">{z.bald} bald fällig</Badge>}
-                {z && z.geraete > 0 && z.ueberfaellig + z.bald === 0 && (
-                  <Badge variant="success">Nichts fällig</Badge>
-                )}
-                {k.archiviert && <Badge variant="outline">Archiviert</Badge>}
-              </div>
-              <div className={styles.aktionen}>
-                <Button
-                  variant="ghost"
-                  size="icon-md"
-                  aria-label={`${k.name} bearbeiten`}
-                  title="Bearbeiten"
-                  onClick={() => setBearbeiten(k)}
+            <article key={k.id} className={`${styles.karte} ${k.archiviert ? styles.archiviert : ""}`}>
+              <div className={styles.kopf}>
+                <span
+                  className={styles.kachel}
+                  style={{ "--h": farbe.farbton } as React.CSSProperties}
+                  aria-hidden="true"
                 >
-                  <Pencil size={18} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-md"
-                  aria-label={`${k.name} ${k.archiviert ? "wieder aktivieren" : "archivieren"}`}
-                  title={k.archiviert ? "Wieder aktivieren" : "Archivieren"}
-                  disabled={archivieren.isPending}
-                  onClick={() => archivieren.mutate(k)}
-                >
-                  {k.archiviert ? <ArchiveRestore size={18} /> : <Archive size={18} />}
-                </Button>
-                {z?.geraete === 0 && (
-                  <Button
-                    variant="ghost"
-                    size="icon-md"
-                    aria-label={`${k.name} löschen`}
-                    title="Löschen"
-                    onClick={() => setZuLoeschen(k)}
+                  {farbe.buchstabe}
+                </span>
+                <div className={styles.titelblock}>
+                  <h2 className={styles.name}>
+                    <Link to={`/kunde/${k.id}`}>{k.name}</Link>
+                  </h2>
+                  {k.kunden_nr && <p className={styles.klein}>Kunden-Nr. {k.kunden_nr}</p>}
+                  {k.anschrift && <p className={styles.klein}>{k.anschrift}</p>}
+                </div>
+                <ChevronRight size={22} className={styles.weiter} aria-hidden="true" />
+              </div>
+              <div className={styles.zahlen}>
+                <span className={styles.chip}>
+                  <ClipboardCheck size={16} />
+                  {z ? `${z.geraete} ${z.geraete === 1 ? "Gerät" : "Geräte"}` : "…"}
+                </span>
+                <span className={styles.chip}>
+                  <MapPin size={16} />
+                  {z ? `${z.orte} ${z.orte === 1 ? "Ort" : "Orte"}` : "…"}
+                </span>
+              </div>
+              <div className={styles.fuss}>
+                <div className={styles.badges}>
+                  {z && z.ueberfaellig > 0 && (
+                    <Badge variant="destructive">{z.ueberfaellig} überfällig</Badge>
+                  )}
+                  {z && z.bald > 0 && <Badge variant="warning">{z.bald} bald fällig</Badge>}
+                  {z && z.geraete > 0 && z.ueberfaellig + z.bald === 0 && (
+                    <Badge variant="success">Nichts fällig</Badge>
+                  )}
+                  {k.archiviert && <Badge variant="outline">Archiviert</Badge>}
+                </div>
+                <div className={styles.aktionen}>
+                  <button
+                    type="button"
+                    className={styles.taste}
+                    aria-label={`${k.name} bearbeiten`}
+                    title="Bearbeiten"
+                    onClick={() => setBearbeiten(k)}
                   >
-                    <Trash2 size={18} />
-                  </Button>
-                )}
+                    <Pencil size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.taste}
+                    aria-label={`${k.name} ${k.archiviert ? "wieder aktivieren" : "archivieren"}`}
+                    title={k.archiviert ? "Wieder aktivieren" : "Archivieren"}
+                    disabled={archivieren.isPending}
+                    onClick={() => archivieren.mutate(k)}
+                  >
+                    {k.archiviert ? <ArchiveRestore size={18} /> : <Archive size={18} />}
+                  </button>
+                  {z?.geraete === 0 && (
+                    <button
+                      type="button"
+                      className={`${styles.taste} ${styles.gefahr}`}
+                      aria-label={`${k.name} löschen`}
+                      title="Löschen"
+                      onClick={() => setZuLoeschen(k)}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
               </div>
             </article>
           );
