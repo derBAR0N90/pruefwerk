@@ -8,12 +8,15 @@ import hobelBosch from "../assets/hobel-bosch.webp";
 import hobelMakita from "../assets/hobel-makita.webp";
 import kabeltrommel from "../assets/kabeltrommel.webp";
 import kartenleser from "../assets/kartenleser.webp";
+import kopierer from "../assets/kopierer.webp";
 import ladegeraetHilti from "../assets/ladegeraet-hilti.webp";
 import ladegeraetMakita from "../assets/ladegeraet-makita.webp";
 import ladegeraetMilwaukee from "../assets/ladegeraet-milwaukee.webp";
+import mikrowelle from "../assets/mikrowelle.webp";
 import monitor from "../assets/monitor.webp";
 import netzwerkSwitch from "../assets/netzwerk-switch.webp";
 import pc from "../assets/pc.webp";
+import scanner from "../assets/scanner.webp";
 import schreibtischlampe from "../assets/schreibtischlampe.webp";
 import schuko from "../assets/schuko.webp";
 import steckdosenleiste from "../assets/steckdosenleiste.webp";
@@ -27,7 +30,7 @@ import winkelschleifer from "../assets/winkelschleifer.webp";
 import zentrifuge from "../assets/zentrifuge.webp";
 
 /** Weiße und kräftig farbige Geräte brauchen im Dunkelmodus keine Aufhellung. */
-const HELLE = [ekg, hobelBosch, hobelMakita, kartenleser, ladegeraetHilti, ladegeraetMilwaukee, sterilisator, unterbauleuchte, wasserkocher, winkelschleifer, zentrifuge];
+const HELLE = [ekg, hobelBosch, hobelMakita, kartenleser, kopierer, ladegeraetHilti, ladegeraetMilwaukee, sterilisator, unterbauleuchte, wasserkocher, winkelschleifer, zentrifuge];
 export const istHellesBild = (bild: string) => HELLE.includes(bild);
 
 /**
@@ -50,6 +53,9 @@ export function platzhalterBild(
       ? telefonSchnurlos
       : telefon;
   if (gruppe === "Wasserkocher") return wasserkocher;
+  if (gruppe === "Mikrowelle") return mikrowelle;
+  if (gruppe === "Kopierer") return kopierer;
+  if (gruppe === "Scanner") return scanner;
   if (gruppe === "Aktenvernichter") return aktenvernichter;
   if (gruppe === "Netzwerk-Switch") return netzwerkSwitch;
   if (gruppe === "Sterilisator") return sterilisator;
