@@ -17,6 +17,7 @@ import { Skeleton } from "../components/Skeleton";
 import { StatusBadge } from "../components/StatusBadge";
 import { GeraeteBild } from "../components/GeraeteSymbol";
 import { BetriebsmittelForm } from "../components/BetriebsmittelForm";
+import { GeraetScannen } from "../components/GeraetScannen";
 import { ToggleGroup, ToggleGroupItem } from "../components/ToggleGroup";
 import { Select } from "../components/Select";
 import { OrtFilter } from "../components/OrtFilter";
@@ -48,7 +49,8 @@ export default function Geraete() {
   const [ortFilter, setOrtFilter] = useState("alle");
   const [ansicht, setAnsicht] = useState<Ansicht>("alle");
   const [gewaehlteSortierung, setGewaehlteSortierung] = useState(gemerkt);
-  const [neu, setNeu] = useState(false);
+  /** Etiketten-ID des neuen Geräts („“ = noch leer), null = Formular zu */
+  const [neu, setNeu] = useState<string | null>(null);
   const [zuLoeschen, setZuLoeschen] = useState<Betriebsmittel | null>(null);
   const queryClient = useQueryClient();
 
@@ -138,9 +140,12 @@ export default function Geraete() {
             {sichtbar ? `${kunde?.name ?? "Alle Kunden"}, ${sichtbar.length} Betriebsmittel` : "Wird geladen …"}
           </p>
         </div>
-        <Button size="lg" onClick={() => setNeu(true)}>
-          <Plus size={20} /> Neues Gerät
-        </Button>
+        <div className={styles.aktionen}>
+          <GeraetScannen kunde={kunde} onAnlegen={setNeu} />
+          <Button size="lg" onClick={() => setNeu("")}>
+            <Plus size={20} /> Neues Gerät
+          </Button>
+        </div>
       </div>
 
       <div className={styles.kennzahlen}>
@@ -349,8 +354,9 @@ export default function Geraete() {
       <BetriebsmittelForm
         kundeId={kunde?.id ?? null}
         kunden={kunden}
-        open={neu}
-        onOpenChange={setNeu}
+        open={neu !== null}
+        neuesEtikett={neu ?? ""}
+        onOpenChange={(offen) => !offen && setNeu(null)}
         onGespeichert={(id) => navigate(`/geraet/${id}`)}
       />
     </div>

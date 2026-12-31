@@ -119,7 +119,13 @@ const Kamera = ({ onCode }: { onCode: (code: string) => void }) => {
 };
 
 /** Knopf, der die Kamera öffnet und den Inhalt eines QR- oder Barcodes meldet. */
-export const CodeScanner = ({ onCode }: { onCode: (code: string) => void }) => {
+export const CodeScanner = ({
+  onCode,
+  hinweis = "Die Nummer wird automatisch übernommen.",
+}: {
+  onCode: (code: string) => void;
+  hinweis?: string;
+}) => {
   const [offen, setOffen] = useState(false);
   return (
     <>
@@ -131,7 +137,7 @@ export const CodeScanner = ({ onCode }: { onCode: (code: string) => void }) => {
           <DialogHeader>
             <DialogTitle>Etikett scannen</DialogTitle>
             <DialogDescription>
-              QR-Code oder Barcode in den Rahmen halten. Die Nummer wird automatisch übernommen.
+              QR-Code oder Barcode in den Rahmen halten. {hinweis}
             </DialogDescription>
           </DialogHeader>
           <Kamera

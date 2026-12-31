@@ -33,6 +33,8 @@ type Props = {
   kunden?: Kunde[];
   onOpenChange: (offen: boolean) => void;
   geraet?: Betriebsmittel | null;
+  /** Vorbelegte Etiketten-ID beim Anlegen, z. B. nach dem Scannen */
+  neuesEtikett?: string;
   onGespeichert?: (id: string) => void;
 };
 
@@ -44,6 +46,7 @@ export const BetriebsmittelForm = ({
   kunden = [],
   onOpenChange,
   geraet,
+  neuesEtikett = "",
   onGespeichert,
 }: Props) => {
   const queryClient = useQueryClient();
@@ -69,7 +72,7 @@ export const BetriebsmittelForm = ({
   useEffect(() => {
     if (!open) return;
     setGewaehlterKunde(kunden.length === 1 ? kunden[0].id : "");
-    setEtikett(geraet?.etiketten_id ?? "");
+    setEtikett(geraet?.etiketten_id ?? neuesEtikett);
     setGeraeteart(geraet?.geraeteart ?? "");
     setHersteller(geraet?.hersteller ?? "");
     setTyp(geraet?.typenbezeichnung ?? "");

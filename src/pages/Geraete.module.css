@@ -6,6 +6,7 @@
 
 .kopfzeile {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--spacing-4);
@@ -16,6 +17,11 @@
   font-family: var(--font-family-display);
   font-size: 2.25rem;
   line-height: 1.1;
+}
+
+.aktionen {
+  display: flex;
+  gap: var(--spacing-3);
 }
 
 .untertitel {
@@ -311,6 +317,12 @@
 }
 
 @media (max-width: 720px) {
+  .aktionen {
+    width: 100%;
+  }
+  .aktionen > * {
+    flex: 1;
+  }
   .kennzahlen {
     justify-content: space-between;
     gap: 0;
