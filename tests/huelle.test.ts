@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { zurueck, zurueckBelegen } from "../src/helpers/huelle";
 
-const verlassen = vi.fn();
 const back = vi.fn();
 const taste = vi.fn();
 let da: { dialog?: boolean; menue?: boolean };
@@ -9,7 +8,7 @@ let schmal: boolean;
 let ort: { hash: string };
 
 beforeEach(() => {
-  [verlassen, back, taste].forEach((f) => f.mockClear());
+  [back, taste].forEach((f) => f.mockClear());
   da = {};
   schmal = true;
   ort = { hash: "#/geraet/1" };
@@ -25,9 +24,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("schließt zuerst ein offenes Fenster oder das Menü am Handy", () => {
   da = { dialog: true };
-  zurueck(true, verlassen);
+  zurueck(true);
   da = { menue: true };
-  zurueck(true, verlassen);
+  zurueck(true);
   expect(taste.mock.calls).toEqual([["Escape"], ["Escape"]]);
   expect(back).not.toHaveBeenCalled();
 });
@@ -35,25 +34,24 @@ test("schließt zuerst ein offenes Fenster oder das Menü am Handy", () => {
 test("ein festes Menü auf breitem Bildschirm hält die Zurück-Taste nicht auf", () => {
   da = { menue: true };
   schmal = false;
-  zurueck(true, verlassen);
+  zurueck(true);
   expect(back).toHaveBeenCalledOnce();
 });
 
 test("eine belegte Taste geht vor, danach gilt wieder die Seite", () => {
   const eigen = vi.fn();
   const frei = zurueckBelegen(eigen);
-  zurueck(true, verlassen);
+  zurueck(true);
   expect(eigen).toHaveBeenCalledOnce();
   expect(back).not.toHaveBeenCalled();
   frei();
-  zurueck(true, verlassen);
+  zurueck(true);
   expect(back).toHaveBeenCalledOnce();
 });
 
 test("auf der Startseite verlässt sie die App, ohne Verlauf geht es zur Startseite", () => {
-  zurueck(false, verlassen);
+  expect(zurueck(false)).toBe(true);
   expect(ort.hash).toBe("#/");
-  zurueck(true, verlassen);
-  expect(verlassen).toHaveBeenCalledOnce();
+  expect(zurueck(true)).toBe(false);
   expect(back).not.toHaveBeenCalled();
 });

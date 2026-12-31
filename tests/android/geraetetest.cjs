@@ -82,16 +82,19 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
   let p;
   const neu = async () => {
     start();
-    // Nach einem Neustart meldet das Gerät kurz noch die alte Ansicht
-    const pid = Number(adb("shell", "pidof", PKG));
-    let ansicht;
-    for (let i = 0; !(ansicht = d.webViews().find((w) => w.pid() === pid)); i++) {
-      assert(i < 60, "App nicht gefunden");
-      await warte(500);
+    // Nach einem Neustart meldet das Gerät kurz noch die alte Ansicht, und die Hinweisseite ersetzt die erste
+    for (let i = 0; ; i++) {
+      try {
+        const pid = Number(adb("shell", "pidof", PKG));
+        p = await d.webViews().find((w) => w.pid() === pid).page();
+        p.setDefaultTimeout(T);
+        await p.locator("header, h1").first().waitFor({ timeout: 5000 });
+        break;
+      } catch (e) {
+        if (i > 40) throw e;
+        await warte(500);
+      }
     }
-    p = await ansicht.page();
-    p.setDefaultTimeout(T);
-    await p.locator("header, h1").first().waitFor();
     return p;
   };
   const gehe = (h) =>
@@ -340,7 +343,10 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     // auch nach einem Neustart im Dunkeln
     adb("shell", "am", "force-stop", PKG);
     await neu();
-    assert.equal(await p.evaluate(() => document.documentElement.dataset.thema), "dunkel");
+    await warte(1000);
+    const stand = () => [document.documentElement.dataset.thema, matchMedia("(prefers-color-scheme: dark)").matches];
+    console.log(JSON.stringify(await p.evaluate(stand)));
+    assert.equal((await p.evaluate(stand))[0], "dunkel");
     adb("shell", "cmd", "uimode", "night", "no");
   });
 })()

@@ -10,6 +10,7 @@ import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.DocumentsContract;
 import android.util.Base64;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -27,6 +28,40 @@ public class HuellePlugin extends Plugin {
     private Integer leistenfarbe;
     private Uri ziel;
     private OutputStream ausgabe;
+
+    // Beides geht direkt an die Seite: Ältere WebViews melden jeden Seitenwechsel als neue Seite, und Capacitor
+    // wirft dann alle angemeldeten Zuhörer weg.
+    @Override
+    public void load() {
+        getActivity()
+            .getOnBackPressedDispatcher()
+            .addCallback(
+                getActivity(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        String frage =
+                            "!window.dispatchEvent(new CustomEvent('huelle-zurueck', { cancelable: true, detail: " +
+                            getBridge().getWebView().canGoBack() +
+                            " }))";
+                        getBridge()
+                            .getWebView()
+                            .evaluateJavascript(frage, (erledigt) -> {
+                                if (!"true".equals(erledigt)) getActivity().moveTaskToBack(true);
+                            });
+                    }
+                }
+            );
+    }
+
+    private static boolean istDunkel(Configuration stand) {
+        return (stand.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    @PluginMethod
+    public void darstellung(PluginCall call) {
+        call.resolve(new JSObject().put("dunkel", istDunkel(getContext().getResources().getConfiguration())));
+    }
 
     @PluginMethod
     public void drucken(PluginCall call) {
@@ -64,8 +99,12 @@ public class HuellePlugin extends Plugin {
     protected void handleOnConfigurationChanged(Configuration neu) {
         super.handleOnConfigurationChanged(neu);
         // Die Ansicht selbst merkt den Wechsel zwischen hell und dunkel erst nach einem Neustart
-        boolean dunkel = (neu.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        notifyListeners("darstellung", new JSObject().put("dunkel", dunkel));
+        getBridge()
+            .getWebView()
+            .evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('huelle-darstellung', { detail: " + istDunkel(neu) + " }))",
+                null
+            );
         // Erst nachdem Capacitor selbst die Grundfarbe gesetzt hat
         getActivity().getWindow().getDecorView().post(() -> getActivity().getWindow().getDecorView().post(this::faerben));
     }

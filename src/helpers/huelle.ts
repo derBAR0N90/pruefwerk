@@ -1,5 +1,4 @@
-import { App } from "@capacitor/app";
-import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { istSchmal } from "./useMenue";
 
 /** Läuft PrüfWerk als installierte App (Ordner android/) statt im Browser? */
@@ -12,7 +11,7 @@ const huelle = registerPlugin<{
   dateiAnlegen(o: { name: string; typ: string }): Promise<{ angelegt: boolean }>;
   dateiSchreiben(o: { base64: string }): Promise<void>;
   dateiFertig(): Promise<void>;
-  addListener(ereignis: "darstellung", f: (e: { dunkel: boolean }) => void): Promise<PluginListenerHandle>;
+  darstellung(): Promise<{ dunkel: boolean }>;
 }>("Huelle");
 
 export const alsBase64 = async (blob: Blob): Promise<string> => {
@@ -32,9 +31,11 @@ export function leisteFaerben(farbe: string) {
   if (istApp) huelle.leiste({ farbe }).catch(() => {});
 }
 
-/** Meldet in der App, wenn das Handy zwischen hell und dunkel wechselt. */
+/** Meldet in der App, ob das Handy auf dunkel steht: einmal beim Start und bei jedem Wechsel. */
 export function beiDarstellung(f: (dunkel: boolean) => void) {
-  if (istApp) huelle.addListener("darstellung", (e) => f(e.dunkel)).catch(() => {});
+  if (!istApp) return;
+  window.addEventListener("huelle-darstellung", (e) => f((e as CustomEvent<boolean>).detail));
+  huelle.darstellung().then((e) => f(e.dunkel), () => {});
 }
 
 const STUECK = 768 * 1024;
@@ -69,18 +70,22 @@ export const zurueckBelegen = (f: () => void) => {
   };
 };
 
-/** Zurück-Taste: erst Fenster, dann Menü, dann Seite; auf der Startseite geht die App in den Hintergrund. */
-export function zurueck(kannZurueck: boolean, verlassen: () => void) {
+/** Zurück-Taste: erst Fenster, dann Menü, dann Seite. false = Startseite, die App geht in den Hintergrund. */
+export function zurueck(kannZurueck: boolean): boolean {
   if (document.querySelector('[role="dialog"]') || (istSchmal() && document.getElementById("seitenmenue")))
     (document.activeElement ?? document.body).dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
     );
   else if (eigenesZurueck) eigenesZurueck();
-  else if (["", "#", "#/"].includes(window.location.hash)) verlassen();
+  else if (["", "#", "#/"].includes(window.location.hash)) return false;
   else if (kannZurueck) window.history.back();
   else window.location.hash = "#/";
+  return true;
 }
 
 export function huelleStarten() {
-  if (istApp) App.addListener("backButton", ({ canGoBack }) => zurueck(canGoBack, () => App.minimizeApp()));
+  if (!istApp) return;
+  window.addEventListener("huelle-zurueck", (e) => {
+    if (zurueck((e as CustomEvent<boolean>).detail)) e.preventDefault();
+  });
 }
