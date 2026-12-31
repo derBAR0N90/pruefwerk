@@ -37,6 +37,8 @@ public class HuellePlugin extends Plugin {
                 .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                 .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
                 .build();
+            // Die Grundfarbe der Ansicht würde sonst als Seitenrand mitgedruckt
+            getBridge().getWebView().setBackgroundColor(Color.WHITE);
             try {
                 drucker.print(titel, getBridge().getWebView().createPrintDocumentAdapter(titel), blatt);
                 call.resolve();
@@ -61,6 +63,9 @@ public class HuellePlugin extends Plugin {
     @Override
     protected void handleOnConfigurationChanged(Configuration neu) {
         super.handleOnConfigurationChanged(neu);
+        // Die Ansicht selbst merkt den Wechsel zwischen hell und dunkel erst nach einem Neustart
+        boolean dunkel = (neu.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        notifyListeners("darstellung", new JSObject().put("dunkel", dunkel));
         // Erst nachdem Capacitor selbst die Grundfarbe gesetzt hat
         getActivity().getWindow().getDecorView().post(() -> getActivity().getWindow().getDecorView().post(this::faerben));
     }

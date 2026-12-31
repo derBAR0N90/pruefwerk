@@ -184,6 +184,7 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     assert.equal(await p.getByText("Sicherung erstellt").count(), 0);
     await k.click();
     await vorn(/documentsui/);
+    await warte(1500);
     bild("sichern");
     await tippe(/text="(SAVE|Save|SPEICHERN|Speichern)"/);
     await p.getByText("Sicherung erstellt").waitFor();
@@ -191,7 +192,7 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
       .split(/\s+/)
       .filter((x) => /^pruefwerk-sicherung/.test(x));
     console.log(n.join());
-    const ort = adb("shell", "find", "/sdcard", "-name", "pruefwerk-sicherung*").trim().split("\n").at(-1);
+    const ort = adb("shell", "find", "/sdcard/", "-name", "pruefwerk-sicherung*").trim().split("\n").at(-1);
     adb("pull", ort, O + "/zurueck.json");
     const a = JSON.parse(fs.readFileSync(O + "/zurueck.json")),
       b = JSON.parse(fs.readFileSync(DATEI));
@@ -264,7 +265,7 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await tippe(/text="(SAVE|Save|SPEICHERN|Speichern)"/);
     await inApp();
     await warte(2500);
-    const ort = adb("shell", "find", "/sdcard", "-name", "*.pdf").trim().split("\n");
+    const ort = adb("shell", "find", "/sdcard/", "-name", "*.pdf").trim().split("\n");
     console.log(ort.join(" | "));
     adb("pull", ort.at(-1), O + "/druck.pdf");
     zurueck();
@@ -336,6 +337,10 @@ const start = () => adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivit
     await gehe("#/");
     await warte(500);
     bild("dunkel");
+    // auch nach einem Neustart im Dunkeln
+    adb("shell", "am", "force-stop", PKG);
+    await neu();
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.thema), "dunkel");
     adb("shell", "cmd", "uimode", "night", "no");
   });
 })()

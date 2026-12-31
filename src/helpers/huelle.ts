@@ -1,5 +1,5 @@
 import { App } from "@capacitor/app";
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { istSchmal } from "./useMenue";
 
 /** Läuft PrüfWerk als installierte App (Ordner android/) statt im Browser? */
@@ -12,6 +12,7 @@ const huelle = registerPlugin<{
   dateiAnlegen(o: { name: string; typ: string }): Promise<{ angelegt: boolean }>;
   dateiSchreiben(o: { base64: string }): Promise<void>;
   dateiFertig(): Promise<void>;
+  addListener(ereignis: "darstellung", f: (e: { dunkel: boolean }) => void): Promise<PluginListenerHandle>;
 }>("Huelle");
 
 export const alsBase64 = async (blob: Blob): Promise<string> => {
@@ -29,6 +30,11 @@ export async function drucken(): Promise<void> {
 
 export function leisteFaerben(farbe: string) {
   if (istApp) huelle.leiste({ farbe }).catch(() => {});
+}
+
+/** Meldet in der App, wenn das Handy zwischen hell und dunkel wechselt. */
+export function beiDarstellung(f: (dunkel: boolean) => void) {
+  if (istApp) huelle.addListener("darstellung", (e) => f(e.dunkel)).catch(() => {});
 }
 
 const STUECK = 768 * 1024;

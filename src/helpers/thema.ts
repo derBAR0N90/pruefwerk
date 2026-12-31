@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { leisteFaerben } from "./huelle";
+import { beiDarstellung, leisteFaerben } from "./huelle";
 
 export type Thema = "auto" | "hell" | "dunkel";
 
@@ -15,6 +15,7 @@ export const istDunkel = (thema: Thema, geraetDunkel: boolean) =>
 
 let thema: Thema = "auto";
 const zuhoerer = new Set<() => void>();
+let gemeldet: boolean | null = null;
 const geraet = () => window.matchMedia("(prefers-color-scheme: dark)");
 
 function lesen(): Thema {
@@ -26,7 +27,7 @@ function lesen(): Thema {
 }
 
 function anwenden() {
-  const name = istDunkel(thema, geraet().matches) ? "dunkel" : "hell";
+  const name = istDunkel(thema, gemeldet ?? geraet().matches) ? "dunkel" : "hell";
   document.documentElement.dataset.thema = name;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", KOPFFARBE[name]);
   leisteFaerben(KOPFFARBE[name]);
@@ -38,6 +39,10 @@ export function themaStarten() {
   thema = lesen();
   anwenden();
   geraet().addEventListener("change", anwenden);
+  beiDarstellung((dunkel) => {
+    gemeldet = dunkel;
+    anwenden();
+  });
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY && e.key !== null) return;
     thema = lesen();
