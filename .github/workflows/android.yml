@@ -1,0 +1,58 @@
+name: Android-App prüfen
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["android/**", "src/**", "tests/android/**", "capacitor.config.json", ".github/workflows/android.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  geraetetest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [31, 36]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci && npm i --no-save playwright-core@1.63.0
+      - run: npm run app:sync
+      - name: Nachgebildetes Gerät laden
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager emulator platform-tools "system-images;android-${{ matrix.android }};google_apis;x86_64" > /dev/null
+          echo no | avdmanager create avd -n t -k "system-images;android-${{ matrix.android }};google_apis;x86_64" -d pixel_5
+          echo "hw.camera.back=virtualscene" >> ~/.android/avd/t.avd/config.ini
+      - run: ./gradlew assembleDebug --console=plain
+        working-directory: android
+      - name: Gerät starten und App prüfen
+        run: |
+          PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+          node tests/android/geraetetest.cjs
+      - if: always()
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH; mkdir -p geraetetest; timeout 30 adb logcat -d > geraetetest/protokoll.txt || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geraetetest-${{ matrix.android }}
+          path: geraetetest
