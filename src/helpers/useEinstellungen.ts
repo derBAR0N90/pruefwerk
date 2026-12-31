@@ -37,12 +37,12 @@ function ausDemBrowser() {
   }
 }
 
-export const useEinstellungen = () => {
+export const useEinstellungen = ({ immerFrisch = true } = {}) => {
   const email = useSession()?.email;
   return useQuery({
     queryKey: ["einstellungen", email],
     enabled: !!email,
-    refetchOnMount: "always",
+    refetchOnMount: immerFrisch && "always",
     queryFn: async (): Promise<Einstellungen> => {
       // Die Datenbank liefert nur die eigene Zeile.
       const [z] = await daten.select<Zeile>("einstellungen");

@@ -10,6 +10,7 @@ import { daten } from "../helpers/daten";
 import { useMenue } from "../helpers/useMenue";
 import { useAktuelleKundeId } from "../helpers/useAktuelleKundeId";
 import { Logo } from "./Logo";
+import { Visitenkarte } from "./Visitenkarte";
 import { KundenMenue } from "./KundenMenue";
 import { SicherungHinweis } from "./SicherungHinweis";
 import { useSession } from "../helpers/useSession";
@@ -117,6 +118,7 @@ const Navigation = ({
 }) => {
   return (
     <nav className={styles.nav} aria-label="Seiten">
+      <Visitenkarte />
       <KundenMenue kundeId={kundeId} />
       <div className={styles.unten}>
         <NavLink to="/hilfe" className={(z) => `${navKlasse(z)} ${styles.hilfe}`}>
