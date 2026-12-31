@@ -42,7 +42,7 @@
   pointer-events: none;
 }
 
-/* Logo: weiße Glasfläche, damit auch dunkle Logos zu sehen sind */
+/* Logo füllt die ganze Kachel; die weiße Fläche scheint nur durch, wo das Logo durchsichtig ist */
 .mitLogo {
   background: linear-gradient(160deg, #ffffff, #dbe6ea);
 }
@@ -54,6 +54,5 @@
 .bild {
   width: 100%;
   height: 100%;
-  padding: 12%;
-  object-fit: contain;
+  object-fit: cover;
 }
