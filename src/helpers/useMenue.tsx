@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 const KEY = "pruefwerk.menue";
-export const istSchmal = () => window.matchMedia("(max-width: 900px)").matches;
+const SCHMAL = "(max-width: 900px)";
+export const istSchmal = () => window.matchMedia(SCHMAL).matches;
 
 function anfangs(): boolean {
   if (istSchmal()) return false;
@@ -33,6 +34,14 @@ export const useMenue = () => {
   useEffect(() => {
     if (istSchmal()) setOffen(false);
   }, [key]);
+
+  // Wird das Fenster schmal (Handy gedreht, Fenster verkleinert), verdeckt ein offenes Menü die Seite.
+  useEffect(() => {
+    const breite = window.matchMedia(SCHMAL);
+    const schmaler = () => breite.matches && setOffen(false);
+    breite.addEventListener("change", schmaler);
+    return () => breite.removeEventListener("change", schmaler);
+  }, []);
 
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
